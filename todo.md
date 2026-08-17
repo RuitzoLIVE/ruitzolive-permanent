@@ -8,3 +8,4 @@
 - [x] Verificar el resultado en 390px y un ancho intermedio.
 - [x] Guardar un checkpoint de la versión móvil validada.
 - [x] Corregir la visibilidad completa del menú móvil y verificar sus opciones.
+- [x] Añadir entrada del menú móvil de derecha a izquierda y verificar la animación.
