@@ -6,4 +6,5 @@
 - [x] Hacer que la barra de búsqueda y el filtro tengan una composición clara en móvil.
 - [x] Revisar la densidad visual de las cards y el orden de la imagen frente al texto.
 - [x] Verificar el resultado en 390px y un ancho intermedio.
-- [ ] Guardar un checkpoint de la versión móvil validada.
+- [x] Guardar un checkpoint de la versión móvil validada.
+- [x] Corregir la visibilidad completa del menú móvil y verificar sus opciones.
