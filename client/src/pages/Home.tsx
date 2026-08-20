@@ -159,6 +159,7 @@ export default function Home() {
             <a href="#archivo" onClick={() => setMenuOpen(false)}>Archivo</a>
             <a href="#sobre" onClick={() => setMenuOpen(false)}>Sobre Ruitzo</a>
             <a href="#social" onClick={() => setMenuOpen(false)}>Redes</a>
+            <a href="/ruitzolistening" onClick={() => setMenuOpen(false)}>Listening</a>
           </nav>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
