@@ -34,3 +34,68 @@ describe("Last.fm API credentials", () => {
     expect(payload.user?.name?.toLowerCase()).toBe("ruitzo");
   }, 15_000);
 });
+
+
+import { vi } from "vitest";
+import { appRouter } from "./routers";
+
+const responseJson = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+
+describe("Last.fm retry policy", () => {
+  it.each([
+    [11, "Service Offline"],
+    [16, "Temporary error"],
+    [29, "Rate limit exceeded"],
+  ])("retries Last.fm error %s and succeeds", async (code, message) => {
+    const attempts = new Map<string, number>();
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const method = new URL(String(input)).searchParams.get("method") ?? "unknown";
+      const count = (attempts.get(method) ?? 0) + 1;
+      attempts.set(method, count);
+      if (method === "user.getTopArtists" && count === 1) {
+        return responseJson({ error: code, message }, code === 29 ? 429 : 503);
+      }
+      if (method === "user.getTopArtists") {
+        return responseJson({ topartists: { artist: [{ name: "Test Artist", playcount: "3", url: "https://last.fm/test" }] } });
+      }
+      if (method === "user.getTopAlbums") {
+        return responseJson({ topalbums: { album: [{ name: "Test Album", artist: { name: "Test Artist" }, playcount: "2", url: "https://last.fm/album" }] } });
+      }
+      return responseJson({ user: { playcount: "5" } });
+    }) as typeof fetch;
+
+    try {
+      const caller = appRouter.createCaller({ user: null, req: {} as any, res: {} as any });
+      const result = await caller.lastfm.stats({ period: "7day" });
+      expect(result.available).toBe(true);
+      expect(attempts.get("user.getTopArtists")).toBe(2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  }, 10_000);
+
+  it("does not retry a non-transient API key error", async () => {
+    const originalFetch = globalThis.fetch;
+    const attempts = new Map<string, number>();
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const method = new URL(String(input)).searchParams.get("method") ?? "unknown";
+      attempts.set(method, (attempts.get(method) ?? 0) + 1);
+      return responseJson({ error: 10, message: "Invalid API key" }, 200);
+    }) as typeof fetch;
+
+    try {
+      const caller = appRouter.createCaller({ user: null, req: {} as any, res: {} as any });
+      const result = await caller.lastfm.stats({ period: "7day" });
+      expect(result.available).toBe(false);
+      expect(result.diagnostic.lastfmCode).toBe(10);
+      expect([...attempts.values()]).toEqual([1, 1, 1]);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+});

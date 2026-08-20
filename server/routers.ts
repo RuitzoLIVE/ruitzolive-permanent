@@ -32,6 +32,20 @@ const LASTFM_ERROR_HINTS: Record<number, string> = {
   29: "Se excedió el límite de solicitudes desde esta IP.",
 };
 
+const RETRYABLE_LASTFM_CODES = new Set([11, 16, 29]);
+const LASTFM_MAX_ATTEMPTS = 3;
+const LASTFM_RETRY_DELAYS_MS = [350, 900] as const;
+
+function shouldRetryLastfm(error: unknown): error is LastfmRequestError {
+  if (!(error instanceof LastfmRequestError)) return false;
+  return RETRYABLE_LASTFM_CODES.has(error.lastfmCode ?? -1)
+    || [429, 502, 503, 504].includes(error.httpStatus);
+}
+
+function wait(ms: number) {
+  return new Promise<void>(resolve => setTimeout(resolve, ms));
+}
+
 async function lastfm(method: string, period?: string): Promise<LastfmResponse> {
   if (!ENV.lastfmApiKey) {
     throw new Error("LASTFM_API_KEY is not configured");
@@ -45,28 +59,48 @@ async function lastfm(method: string, period?: string): Promise<LastfmResponse> 
   url.searchParams.set("limit", "8");
   if (period) url.searchParams.set("period", period);
 
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "RuitzoLIVE/1.0 (+https://ruitzolive.blogspot.com)",
-    },
-  });
-  let payload: LastfmPayload = {};
-  try {
-    payload = await response.json() as LastfmPayload;
-  } catch {
-    throw new LastfmRequestError(method, response.status, undefined, "Last.fm devolvió una respuesta no JSON");
+  for (let attempt = 1; attempt <= LASTFM_MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "RuitzoLIVE/1.0 (+https://ruitzolive.blogspot.com)",
+        },
+      });
+      let payload: LastfmPayload = {};
+      try {
+        payload = await response.json() as LastfmPayload;
+      } catch {
+        throw new LastfmRequestError(method, response.status, undefined, "Last.fm devolvió una respuesta no JSON");
+      }
+
+      if (!response.ok || payload.error) {
+        throw new LastfmRequestError(
+          method,
+          response.status,
+          payload.error,
+          payload.message ?? (payload.error ? LASTFM_ERROR_HINTS[payload.error] : undefined),
+        );
+      }
+      return payload;
+    } catch (error) {
+      const isLastAttempt = attempt === LASTFM_MAX_ATTEMPTS;
+      if (!shouldRetryLastfm(error) || isLastAttempt) throw error;
+
+      const delay = LASTFM_RETRY_DELAYS_MS[attempt - 1] ?? LASTFM_RETRY_DELAYS_MS.at(-1)!;
+      console.warn("[Last.fm] Retrying request:", {
+        method,
+        attempt,
+        nextAttempt: attempt + 1,
+        delayMs: delay,
+        httpStatus: error.httpStatus,
+        lastfmCode: error.lastfmCode,
+      });
+      await wait(delay);
+    }
   }
 
-  if (!response.ok || payload.error) {
-    throw new LastfmRequestError(
-      method,
-      response.status,
-      payload.error,
-      payload.message ?? (payload.error ? LASTFM_ERROR_HINTS[payload.error] : undefined),
-    );
-  }
-  return payload;
+  throw new Error("Last.fm retry loop ended unexpectedly");
 }
 
 const lastfmRouter = router({

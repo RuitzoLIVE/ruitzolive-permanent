@@ -6,6 +6,8 @@
 - [x] Continuar la integración en modo diagnóstico; comprobarla desde el dominio publicado queda pendiente.
 - [x] Implementar proxy, artistas, estadísticas y álbumes con filtros semana/mes/año.
 - [x] Validar estados de carga, error, ausencia de datos y responsive; los datos reales quedan pendientes de superar el bloqueo HTTP 403 de Last.fm.
-- [ ] Guardar un checkpoint estable.
+- [x] Guardar un checkpoint estable.
 - [x] Auditar todos los errores de API, proxy, credenciales, entorno de pruebas y producción.
 - [x] Documentar los errores reparables y los bloqueos externos de Last.fm.
+- [x] Implementar reintentos automáticos con backoff seguro para los errores Last.fm 11, 16 y 29.
+- [x] Añadir pruebas de reintentos, límite de intentos y propagación del diagnóstico final.
