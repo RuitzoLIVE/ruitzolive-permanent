@@ -8,6 +8,29 @@ import { z } from "zod";
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
 type LastfmResponse = Record<string, any>;
+type LastfmPayload = LastfmResponse & { error?: number; message?: string };
+
+class LastfmRequestError extends Error {
+  constructor(
+    public readonly method: string,
+    public readonly httpStatus: number,
+    public readonly lastfmCode?: number,
+    public readonly lastfmMessage?: string,
+  ) {
+    super(lastfmMessage ?? `Last.fm request failed (${httpStatus})`);
+    this.name = "LastfmRequestError";
+  }
+}
+
+const LASTFM_ERROR_HINTS: Record<number, string> = {
+  4: "La solicitud requiere autenticación o permisos adicionales.",
+  6: "Faltan parámetros requeridos para la solicitud.",
+  10: "La API key es inválida.",
+  11: "Last.fm informa que el servicio está temporalmente fuera de línea.",
+  16: "Last.fm informa que el servicio no está disponible temporalmente.",
+  26: "La API key está suspendida.",
+  29: "Se excedió el límite de solicitudes desde esta IP.",
+};
 
 async function lastfm(method: string, period?: string): Promise<LastfmResponse> {
   if (!ENV.lastfmApiKey) {
@@ -28,9 +51,20 @@ async function lastfm(method: string, period?: string): Promise<LastfmResponse> 
       "User-Agent": "RuitzoLIVE/1.0 (+https://ruitzolive.blogspot.com)",
     },
   });
-  const payload = await response.json() as LastfmResponse;
+  let payload: LastfmPayload = {};
+  try {
+    payload = await response.json() as LastfmPayload;
+  } catch {
+    throw new LastfmRequestError(method, response.status, undefined, "Last.fm devolvió una respuesta no JSON");
+  }
+
   if (!response.ok || payload.error) {
-    throw new Error(`Last.fm unavailable (${response.status})`);
+    throw new LastfmRequestError(
+      method,
+      response.status,
+      payload.error,
+      payload.message ?? (payload.error ? LASTFM_ERROR_HINTS[payload.error] : undefined),
+    );
   }
   return payload;
 }
@@ -64,8 +98,33 @@ const lastfmRouter = router({
           })),
         };
       } catch (error) {
-        console.warn("[Last.fm] Stats unavailable:", error instanceof Error ? error.message : error);
-        return { available: false as const, period: input.period, reason: "Last.fm no está disponible desde este entorno." };
+        if (error instanceof LastfmRequestError) {
+          console.warn("[Last.fm] Stats unavailable:", {
+            method: error.method,
+            httpStatus: error.httpStatus,
+            lastfmCode: error.lastfmCode,
+            message: error.lastfmMessage ?? error.message,
+          });
+          return {
+            available: false as const,
+            period: input.period,
+            reason: error.lastfmMessage ?? "Last.fm no está disponible desde este entorno.",
+            diagnostic: {
+              method: error.method,
+              httpStatus: error.httpStatus,
+              lastfmCode: error.lastfmCode ?? null,
+              hint: error.lastfmCode ? (LASTFM_ERROR_HINTS[error.lastfmCode] ?? null) : null,
+            },
+          };
+        }
+
+        console.warn("[Last.fm] Unexpected error:", error);
+        return {
+          available: false as const,
+          period: input.period,
+          reason: "No se pudo completar la consulta a Last.fm.",
+          diagnostic: { method: "unknown", httpStatus: null, lastfmCode: null, hint: null },
+        };
       }
     }),
 });

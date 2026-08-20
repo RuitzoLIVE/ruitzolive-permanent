@@ -120,7 +120,17 @@ export default function Listening() {
 
           {!stats.isLoading && (!stats.data || !stats.data.available) && (
             <div className="stats-status stats-status--warning" role="status">
-              <div><strong>La consulta directa está en modo diagnóstico.</strong><p>Last.fm está bloqueando el endpoint desde el entorno actual con HTTP 403. No mostramos datos inventados: cuando el dominio publicado pueda acceder al servicio, aquí aparecerán tus artistas, scrobbles y álbumes reales.</p></div>
+              <div>
+                <strong>La consulta directa está en modo diagnóstico.</strong>
+                <p>{stats.data?.reason ?? "No se pudo consultar Last.fm."}</p>
+                {stats.data?.diagnostic && (
+                  <small className="stats-diagnostic">
+                    Método: {stats.data.diagnostic.method} · HTTP: {stats.data.diagnostic.httpStatus ?? "sin respuesta"} · Código Last.fm: {stats.data.diagnostic.lastfmCode ?? "sin código"}
+                    {stats.data.diagnostic.hint ? ` · ${stats.data.diagnostic.hint}` : ""}
+                  </small>
+                )}
+                <p>No mostramos datos inventados. Si el dominio publicado obtiene acceso al servicio, aquí aparecerán tus artistas, scrobbles y álbumes reales.</p>
+              </div>
             </div>
           )}
         </section>

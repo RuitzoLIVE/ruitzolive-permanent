@@ -164,6 +164,7 @@ button { cursor: pointer; }
 .stats-status--warning { align-items:flex-start; }
 .stats-status--warning strong { color:var(--lime); }
 .stats-status--warning p { margin:.45rem 0 0; max-width:720px; color:color-mix(in srgb, var(--paper) 72%, transparent); }
+.stats-diagnostic { display:block; margin-top:.75rem; padding:.65rem .75rem; border-left:2px solid var(--lime); font-family:'IBM Plex Mono', monospace; font-size:.72rem; line-height:1.55; overflow-wrap:anywhere; }
 @keyframes stats-spin { to { transform:rotate(360deg); } }
 @media (max-width: 760px) {
   .listening-stats { padding:2.8rem 1rem 2rem; }
