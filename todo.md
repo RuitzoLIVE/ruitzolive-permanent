@@ -141,3 +141,17 @@
 - [x] Documentar pasos oficiales para crear la aplicación OAuth de X.
 - [x] Documentar pasos oficiales para crear la aplicación OAuth de Discord.
 - [x] Indicar callbacks, permisos, credenciales y buenas prácticas de seguridad para RuitzoLIVE.
+
+# Implementación confirmada de login social
+
+- [ ] Auditar qué credenciales y callbacks de Google, X y Discord están disponibles y cuáles faltan.
+- [ ] Solicitar o configurar únicamente los secretos OAuth que falten.
+- [ ] Implementar los flujos aprobados sin reemplazar Manus OAuth.
+- [ ] Probar cancelación, error, callback y login correcto de cada proveedor activo.
+
+# Guía para cargar secretos OAuth
+
+- [x] Explicar cómo crear el Client ID y Client Secret de Google.
+- [x] Explicar cómo crear el Client ID y Client Secret de X.
+- [x] Explicar cómo crear el Client ID y Client Secret de Discord.
+- [x] Mapear cada valor al campo seguro correspondiente del proyecto y explicar la validación.
