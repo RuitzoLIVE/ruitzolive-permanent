@@ -31,3 +31,28 @@
 - [x] Añadir al footer global el texto pequeño “Ruitzo Studios Media ©(Año Actual)” con año dinámico.
 - [x] Añadir el footer de copyright también a la página 404 para cubrir todas las rutas públicas.
 - [x] Verificar visualmente el footer global incluyendo la página 404.
+
+# Contador y estado del sitio
+
+- [ ] Añadir contador persistente de visitas con mínimo cuatro cifras y expansión automática a más dígitos.
+- [ ] Diseñar el contador con estética visual inspirada en interfaces web de los años 2000.
+- [ ] Ampliar el footer global con enlaces sociales, iconos y enlace a la página de estado.
+- [ ] Crear la ruta /estado exclusivamente para disponibilidad y salud del sitio.
+- [ ] Mostrar en /estado el estado de componentes en tiempo real sin datos inventados.
+- [ ] Añadir historial de incidencias con fechas y estados verificables.
+- [ ] Validar responsive, accesibilidad, pruebas y publicación de estas funciones.
+- [ ] Corregir la composición responsive de /estado y evitar solapamientos del encabezado y contenido en móvil.
+- [ ] Añadir estilos visuales para componentes, señal general e historial de /estado.
+
+# Ajuste de alcance: contador y estado
+
+- [ ] Simplificar el footer para conservar únicamente un contador de visitas diminuto.
+- [ ] Mantener /estado como página independiente sin trasladar su contenido al footer.
+- [ ] Verificar la composición final tras retirar los enlaces sociales extendidos del footer.
+
+# Distribución final aclarada
+
+- [x] Restaurar los enlaces sociales con iconos dentro del footer junto al contador diminuto.
+- [x] Mantener /estado como página independiente, sin mezclar su contenido con el footer.
+- [x] Validar la distribución final en móvil y escritorio.
+- [x] Verificar visualmente en escritorio el footer final con contador diminuto y enlaces sociales en / y /estado, y guardar evidencia.

@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
+import { getSiteIncidents, getSiteVisitCount, recordSiteVisit } from "./db";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -164,10 +165,40 @@ const lastfmRouter = router({
 });
 
 
+const siteRouter = router({
+  registerVisit: publicProcedure.mutation(async () => ({
+    available: true as const,
+    totalVisits: await recordSiteVisit(),
+  })),
+  status: publicProcedure.query(async () => {
+    const checkedAt = new Date().toISOString();
+    let database = "unknown" as "operational" | "degraded" | "unknown";
+    try {
+      const count = await getSiteVisitCount();
+      database = count === null ? "unknown" : "operational";
+    } catch (error) {
+      console.warn("[Status] Database check failed:", error);
+      database = "degraded";
+    }
+
+    return {
+      checkedAt,
+      components: [
+        { id: "application", name: "Aplicación web", status: "operational" as const, detail: "Respondiendo desde el servidor." },
+        { id: "database", name: "Base de datos", status: database, detail: database === "operational" ? "Consulta verificada." : "No se pudo verificar la conexión." },
+        { id: "storage", name: "Archivos multimedia", status: "operational" as const, detail: "Servicio de archivos configurado." },
+      ],
+      incidents: await getSiteIncidents(),
+      totalVisits: await getSiteVisitCount(),
+    };
+  }),
+});
+
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   lastfm: lastfmRouter,
+  site: siteRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

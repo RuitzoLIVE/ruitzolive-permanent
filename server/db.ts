@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,32 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function recordSiteVisit(): Promise<number | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  await db.insert(siteVisitCounter).values({ id: 1, totalVisits: 1 }).onDuplicateKeyUpdate({
+    set: { totalVisits: sql`${siteVisitCounter.totalVisits} + 1` },
+  });
+  const rows = await db.select({ totalVisits: siteVisitCounter.totalVisits })
+    .from(siteVisitCounter)
+    .where(eq(siteVisitCounter.id, 1))
+    .limit(1);
+  return rows[0]?.totalVisits ?? null;
+}
+
+export async function getSiteVisitCount(): Promise<number | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select({ totalVisits: siteVisitCounter.totalVisits })
+    .from(siteVisitCounter)
+    .where(eq(siteVisitCounter.id, 1))
+    .limit(1);
+  return rows[0]?.totalVisits ?? 0;
+}
+
+export async function getSiteIncidents() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(siteIncidents).orderBy(desc(siteIncidents.startedAt)).limit(25);
+}
