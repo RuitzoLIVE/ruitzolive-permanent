@@ -204,3 +204,42 @@
 # Validación de menú móvil legal
 
 - [x] Añadir una prueba de interacción que abra el menú móvil y confirme la visibilidad efectiva de los enlaces legales.
+
+# Reorganización del acceso de sesión
+
+- [x] Crear la página exclusiva `/login` con Manus, Google y Discord y enlaces legales visibles.
+- [x] Sustituir los accesos OAuth de la cabecera por un único botón circular de perfil junto a Menú.
+- [x] Verificar navegación, accesibilidad, responsive y regresiones de los tres métodos de sesión.
+- [x] Guardar y publicar la reorganización del acceso de sesión.
+
+# Cierre de validación del acceso `/login`
+
+- [x] Añadir una prueba específica del botón Manus en `/login` sin romper Google ni Discord.
+- [x] Añadir una prueba de navegación que confirme que el botón circular de perfil lleva a `/login` en escritorio y móvil.
+- [x] Automatizar una verificación accesible mínima de `/login` y del botón circular: nombre, foco visible y orden de navegación.
+
+# Validación profunda del acceso `/login`
+
+- [x] Probar navegación efectiva desde el botón circular hacia `/login` en contextos de escritorio y móvil.
+- [x] Probar el orden de tabulación entre Manus, Google, Discord y los enlaces legales.
+- [x] Verificar mediante aserciones automatizadas las clases o estilos de foco visible de los controles principales.
+
+# Validación estricta del acceso `/login`
+
+- [x] Hacer clic en el botón circular y confirmar navegación real a `/login` en escritorio y móvil.
+- [x] Simular tabulación real y verificar el foco secuencial Manus → Google → Discord → enlaces legales.
+- [x] Verificar en runtime los hooks de foco visible de profile-toggle y login-method.
+
+# Cierre de integración visual del acceso
+
+- [x] Añadir una prueba de integración con router/DOM que haga clic en el botón circular y renderice realmente `/login` en escritorio y móvil.
+- [x] Añadir una prueba DOM que enfoque profile-toggle y cada login-method y verifique un hook observable de foco visible en runtime.
+
+# Cobertura explícita de viewport en integración `/login`
+
+- [x] Parametrizar la prueba de router/DOM para hacer clic en el botón circular y renderizar `/login` en anchos 1280px y 390px.
+
+# Publicación final del acceso `/login`
+
+- [ ] Guardar un nuevo checkpoint/publicación después de la reorganización de autenticación.
+- [ ] Comprobar en la versión publicada el botón circular junto a Menú y `/login` con Manus, Google, Discord y enlaces legales en escritorio y móvil.

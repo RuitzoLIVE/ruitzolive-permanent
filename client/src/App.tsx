@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import Redes from "./pages/Redes";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Login from "./pages/Login";
 export function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
@@ -23,6 +24,7 @@ export function Router() {
       <Route path="/terminos-de-servicio" component={TermsOfService} />
       <Route path="/politica-de-Privacidad" component={PrivacyPolicy} />
       <Route path="/politica-de-privacidad" component={PrivacyPolicy} />
+      <Route path="/login" component={Login} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

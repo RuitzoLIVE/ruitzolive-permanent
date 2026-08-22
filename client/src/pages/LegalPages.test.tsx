@@ -6,7 +6,14 @@ vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
 
+vi.mock("wouter", () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode; [key: string]: unknown }) => (
+    <a href={href} {...props}>{children}</a>
+  ),
+}));
+
 import Home, { authLegalLinks } from "./Home";
+import Login from "./Login";
 import PrivacyPolicy from "./PrivacyPolicy";
 import TermsOfService from "./TermsOfService";
 
@@ -18,12 +25,14 @@ describe("Public legal pages", () => {
     ]);
   });
 
-  it("renders the legal links visibly in the pre-login Home markup", () => {
-    const markup = renderToStaticMarkup(<Home />);
-    expect(markup.match(/href="\/terminos-de-servicio"/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(markup.match(/href="\/politica-de-privacidad"/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(markup).toContain("auth-legal-links");
-    expect(markup).toContain("auth-legal-links--mobile");
+  it("renders the legal links visibly on the dedicated login page", () => {
+    const homeMarkup = renderToStaticMarkup(<Home />);
+    const loginMarkup = renderToStaticMarkup(<Login />);
+    expect(homeMarkup).not.toContain("/api/auth/google/start");
+    expect(homeMarkup).not.toContain("/api/auth/discord/start");
+    expect(loginMarkup).toContain('href="/terminos-de-servicio"');
+    expect(loginMarkup).toContain('href="/politica-de-privacidad"');
+    expect(loginMarkup).toContain("Antes de iniciar sesión");
   });
 
   it("renders both independent legal documents with their public headings", () => {

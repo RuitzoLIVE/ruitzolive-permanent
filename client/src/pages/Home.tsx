@@ -1,5 +1,6 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
+import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import {
   ArrowUpRight,
@@ -14,7 +15,10 @@ import {
   Sparkles,
   X,
   Youtube,
+  UserRound,
 } from "lucide-react";
+
+export { authLegalLinks } from "@/lib/authLinks";
 
 const asset = {
   hero: "/manus-storage/ruitzolive-hero-editorial_9219b7f8.png",
@@ -29,11 +33,6 @@ export const primaryNavLinks = [
   { label: "Listening", href: "/ruitzolistening" },
   { label: "Redes", href: "/redes" },
   { label: "Estado", href: "/estado" },
-] as const;
-
-export const authLegalLinks = [
-  { label: "Condiciones del Servicio", href: "/terminos-de-servicio" },
-  { label: "Política de Privacidad", href: "/politica-de-privacidad" },
 ] as const;
 
 const socialLinks = [
@@ -153,26 +152,6 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState("Todos");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<"google" | "discord" | null>(null);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const auth = params.get("auth");
-    const authError = params.get("authError");
-    if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
-    if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
-    if (authError) {
-      const provider = authError.startsWith("discord_") ? "Discord" : "Google";
-      setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
-    }
-    if (auth || authError) window.history.replaceState({}, "", window.location.pathname + window.location.hash);
-  }, []);
-  const startSocialLogin = (provider: "google" | "discord", event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    if (socialLoading) return;
-    setSocialLoading(provider);
-    window.location.assign(`/api/auth/${provider}/start`);
-  };
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
     const haystack = `${post.title} ${post.excerpt} ${post.tags.join(" ")}`.toLowerCase();
@@ -182,7 +161,6 @@ export default function Home() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#archivo">Saltar al archivo</a>
-      {authNotice && <div className="auth-notice" role="status">{authNotice}<button type="button" onClick={() => setAuthNotice(null)} aria-label="Cerrar aviso">×</button></div>}
       <header className="masthead">
         <div className="masthead__utility"><span>RUITZO LIVE / ARCHIVO 001</span><span>VARIEDAD Y REELS / DESDE INTERNET</span></div>
         <div className="masthead__main">
@@ -191,13 +169,10 @@ export default function Home() {
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
+          <Link className="profile-toggle focus-ring" href="/login" aria-label="Abrir inicio de sesión"><UserRound size={19} aria-hidden="true" /></Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-            <a className={`masthead__google masthead__google--mobile ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("google", event); }} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Entrar con Google"}</a>
-            <a className={`masthead__google masthead__google--mobile ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("discord", event); }} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Entrar con Discord"}</a>
-            <div className="auth-legal-links auth-legal-links--mobile"><span>Al iniciar sesión aceptas consultar:</span>{authLegalLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}</div>
           </nav>
-          <div className="masthead__social-desktop"><a className={`masthead__google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Google"}</a><a className={`masthead__google masthead__discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Discord"}</a><div className="auth-legal-links"><span>Antes de iniciar sesión:</span>{authLegalLinks.map(({ label, href }) => <a key={href} href={href}>{label.replace(" del Servicio", "").replace("Política de ", "")}</a>)}</div></div>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
       </header>
