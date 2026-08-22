@@ -210,7 +210,7 @@
 - [x] Crear la página exclusiva `/login` con Manus, Google y Discord y enlaces legales visibles.
 - [x] Sustituir los accesos OAuth de la cabecera por un único botón circular de perfil junto a Menú.
 - [x] Verificar navegación, accesibilidad, responsive y regresiones de los tres métodos de sesión.
-- [ ] Guardar y publicar la reorganización del acceso de sesión.
+- [x] Guardar y publicar la reorganización del acceso de sesión.
 
 # Cierre de validación del acceso `/login`
 
@@ -241,5 +241,9 @@
 
 # Publicación final del acceso `/login`
 
-- [ ] Guardar un nuevo checkpoint/publicación después de la reorganización de autenticación.
-- [ ] Comprobar en la versión publicada el botón circular junto a Menú y `/login` con Manus, Google, Discord y enlaces legales en escritorio y móvil.
+- [x] Guardar un nuevo checkpoint/publicación después de la reorganización de autenticación.
+- [x] Comprobar en la versión publicada el botón circular junto a Menú y `/login` con Manus, Google, Discord y enlaces legales en escritorio y móvil.
+
+# Validación móvil publicada del acceso
+
+- [x] Verificar en la versión publicada móvil (390px) el botón circular junto a Menú, la navegación a `/login` y la visibilidad de los tres métodos y enlaces legales sin desbordes.
