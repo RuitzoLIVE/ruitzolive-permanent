@@ -148,21 +148,25 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState("Todos");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<"google" | "discord" | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const auth = params.get("auth");
     const authError = params.get("authError");
     if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
-    if (authError) setAuthNotice(authError === "google_access_denied" ? "Cancelaste el acceso con Google." : "No se pudo completar el acceso con Google. Inténtalo de nuevo.");
+    if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
+    if (authError) {
+      const provider = authError.startsWith("discord_") ? "Discord" : "Google";
+      setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
+    }
     if (auth || authError) window.history.replaceState({}, "", window.location.pathname + window.location.hash);
   }, []);
-  const startGoogleLogin = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const startSocialLogin = (provider: "google" | "discord", event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    if (googleLoading) return;
-    setGoogleLoading(true);
-    window.location.assign("/api/auth/google/start");
+    if (socialLoading) return;
+    setSocialLoading(provider);
+    window.location.assign(`/api/auth/${provider}/start`);
   };
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
@@ -184,9 +188,10 @@ export default function Home() {
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-            <a className={`masthead__google masthead__google--mobile ${googleLoading ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => { setMenuOpen(false); startGoogleLogin(event); }} aria-disabled={googleLoading}>{googleLoading ? "Conectando..." : "Entrar con Google"}</a>
+            <a className={`masthead__google masthead__google--mobile ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("google", event); }} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Entrar con Google"}</a>
+            <a className={`masthead__google masthead__google--mobile ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("discord", event); }} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Entrar con Discord"}</a>
           </nav>
-          <a className={`masthead__google ${googleLoading ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={startGoogleLogin} aria-disabled={googleLoading}>{googleLoading ? "Conectando..." : "Entrar con Google"}</a>
+          <div className="masthead__social-desktop"><a className={`masthead__google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Google"}</a><a className={`masthead__google masthead__discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Discord"}</a></div>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
       </header>

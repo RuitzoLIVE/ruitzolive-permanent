@@ -170,3 +170,15 @@
 - [x] Mostrar estado de carga y errores de Google OAuth después de la redirección.
 - [x] Añadir pruebas automatizadas de inicio, cancelación y state/nonce inválidos.
 - [x] Verificar explícitamente la regresión del callback Manus OAuth tras la integración de Google.
+
+# Implementación Discord OAuth iniciada
+
+- [x] Implementar autorización y callback de Discord con state, cookie HttpOnly y scopes mínimos.
+- [x] Validar la identidad Discord y reutilizar la sesión local compartida con Manus/Google.
+- [x] Añadir acceso Discord a la UI con estados de carga, cancelación y error.
+- [x] Probar credenciales, callbacks, CSRF, regresiones y responsive antes de publicar.
+
+# Cierre de validación Discord OAuth
+
+- [x] Añadir una prueba del callback exitoso de Discord con mocks de token, identidad y sesión compartida.
+- [ ] Guardar un checkpoint posterior a la integración Discord y validar la versión publicada.

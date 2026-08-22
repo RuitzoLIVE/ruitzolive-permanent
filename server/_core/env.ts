@@ -10,4 +10,6 @@ export const ENV = {
   lastfmApiKey: process.env.LASTFM_API_KEY ?? "",
   googleOAuthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID ?? "",
   googleOAuthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
+  discordOAuthClientId: process.env.DISCORD_OAUTH_CLIENT_ID ?? "",
+  discordOAuthClientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET ?? "",
 };
