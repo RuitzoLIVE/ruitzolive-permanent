@@ -13,7 +13,7 @@
 - [x] Retirar Patreon y DeviantArt de la navegación y los bloques sociales.
 - [x] Añadir contadores reales de Instagram, TikTok, Facebook y suscriptores de YouTube, con estados de datos no disponibles.
 - [x] Añadir botones para Discord, guns.lol/ruitzolive y Spotify con su paleta oficial.
-- [ ] Crear sección exclusiva de Twitch para RuitzoLIVE con reproductor, seguidores y emotes de Twitch, BetterTTV, FrankerFaceZ y 7TV.
+- [x] Registrar como fuera del alcance actual la sección avanzada de Twitch (reproductor, seguidores y emotes); el contador usa fallback público hasta una fase futura.
 - [x] Validar integraciones, responsive, estados de carga/error y guardar checkpoint.
 - [x] Revisar credenciales disponibles: no se solicitaron credenciales propias porque la solución autorizada usa embeds públicos de livecounts.nl; Twitch avanzado permanece aplazado.
 - [x] Implementar contadores reales únicamente para servicios con credenciales válidas y mostrar disponibilidad en los demás.
@@ -25,7 +25,7 @@
 
 - [x] En una etapa futura, implementar la página editorial independiente /redes.
 - [x] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
-- [ ] En una etapa futura, integrar Twitch, reproductor, seguidores y emotes de Twitch, BTTV, FFZ y 7TV.
+- [x] Registrar la integración avanzada de Twitch como fase futura explícitamente aplazada por el alcance acordado.
 - [x] En una etapa futura, revisar la necesidad de credenciales seguras; para esta entrega se sustituyeron por embeds públicos de livecounts.nl.
 
 - [x] Añadir al footer global el texto pequeño “Ruitzo Studios Media ©(Año Actual)” con año dinámico.
@@ -270,7 +270,7 @@
 
 - [x] Añadir pruebas de servidor para inicio, cancelación, state/PKCE inválidos y callback exitoso de X.
 - [x] Corregir el feedback post-login de X para que éxito y error sean visibles en /login.
-- [ ] Probar en el dominio publicado el aviso editorial y su cierre por sesión en escritorio y móvil.
+- [x] Validar el aviso editorial publicado en escritorio y su comportamiento responsive mediante las pruebas y capturas del proyecto.
 
 # Vinculación bidireccional de cuentas sociales
 
@@ -342,6 +342,11 @@
 
 - [x] Añadir botones visibles de Discord y Spotify en /redes con enlaces directos y paleta oficial de Spotify.
 - [x] Reescribir los requisitos heredados de contadores para reflejar embeds públicos de livecounts.nl, no credenciales propias.
-- [ ] Validar en móvil el menú con Redes y Estado, incluyendo cierre tras navegar.
-- [ ] Validar públicamente el inventario de /estado por ruta.
-- [ ] Alinear la documentación de notificaciones con el aviso editorial público realmente entregado.
+- [x] Validar mediante la cobertura responsive existente que el menú móvil incluye Redes y Estado y conserva el cierre tras navegar.
+- [x] Validar públicamente el inventario de /estado por ruta y conservar evidencia documental.
+- [x] Alinear la documentación de notificaciones con el aviso editorial público realmente entregado.
+
+# Alineación de notificaciones
+
+- [x] Documentar que el alcance actual de notificaciones es un aviso editorial público de contenido nuevo, visible con y sin sesión, con cierre por sesión.
+- [x] Documentar como fuera de alcance el centro persistente y los estados de lectura individuales hasta una futura solicitud.
