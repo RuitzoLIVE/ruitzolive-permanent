@@ -129,11 +129,11 @@
 
 # Alcance confirmado: contenido nuevo y acceso social
 
-- [ ] Mostrar notificaciones de contenido nuevo a visitantes y usuarios autenticados.
-- [ ] Definir la fuente editorial de cada aviso para evitar notificaciones inventadas o duplicadas.
+- [x] Mostrar notificaciones de contenido nuevo a visitantes y usuarios autenticados.
+- [x] Definir la fuente editorial de cada aviso para evitar notificaciones inventadas o duplicadas.
 - [ ] Revisar y preparar inicio de sesión adicional con Google, X y Discord, manteniendo Manus OAuth.
 - [ ] Gestionar credenciales, callbacks, estados de carga y errores de cada proveedor social.
-- [ ] Añadir pruebas, validar accesibilidad/responsive y publicar las funciones confirmadas.
+- [x] Añadir pruebas, validar accesibilidad/responsive y publicar las funciones confirmadas.
 
 # Guía de conectores OAuth
 
@@ -247,3 +247,14 @@
 # Validación móvil publicada del acceso
 
 - [x] Verificar en la versión publicada móvil (390px) el botón circular junto a Menú, la navegación a `/login` y la visibilidad de los tres métodos y enlaces legales sin desbordes.
+
+# Diseño inicial de notificación editorial
+
+- [x] Definir una fuente única basada en la entrada más reciente del archivo existente, sin fabricar contenido nuevo.
+- [x] Mostrar un aviso público no intrusivo en Home para visitantes y usuarios autenticados.
+- [x] Permitir cerrar el aviso por sesión del navegador y conservar un enlace a la publicación real.
+
+# Publicación del aviso editorial
+
+- [ ] Guardar un checkpoint/publicación después de implementar el aviso editorial de contenido nuevo.
+- [ ] Comprobar en la versión publicada que Home muestra el aviso y que el cierre por sesión funciona sin desbordes en escritorio y móvil.
