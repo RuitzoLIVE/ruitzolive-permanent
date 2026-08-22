@@ -9,3 +9,14 @@
 - [x] Guardar un checkpoint de la versión móvil validada.
 - [x] Corregir la visibilidad completa del menú móvil y verificar sus opciones.
 - [x] Añadir entrada del menú móvil de derecha a izquierda y verificar la animación.
+- [ ] Separar Redes en una página editorial independiente con ruta /redes.
+- [ ] Retirar Patreon y DeviantArt de la navegación y los bloques sociales.
+- [ ] Añadir contadores reales de Instagram, TikTok, Facebook y suscriptores de YouTube, con estados de datos no disponibles.
+- [ ] Añadir botones para Discord, guns.lol/ruitzolive y Spotify con su paleta oficial.
+- [ ] Crear sección exclusiva de Twitch para RuitzoLIVE con reproductor, seguidores y emotes de Twitch, BetterTTV, FrankerFaceZ y 7TV.
+- [ ] Validar integraciones, responsive, estados de carga/error y guardar checkpoint.
+- [ ] Configurar credenciales seguras de Twitch, YouTube, Meta y TikTok si están disponibles.
+- [ ] Implementar contadores reales únicamente para servicios con credenciales válidas y mostrar disponibilidad en los demás.
+- [x] Crear la ruta /media con estado de construcción y cartel PROXIMAMENTE.
+- [x] Preparar y conectar el fondo visual de construcción original.
+- [x] Verificar /media en escritorio y móvil y guardar checkpoint.

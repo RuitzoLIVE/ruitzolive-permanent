@@ -4,6 +4,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import Listening from "./pages/Listening";
+import Media from "./pages/Media";
 import NotFound from "./pages/NotFound";
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -11,6 +12,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/ruitzolistening" component={Listening} />
+      <Route path="/media" component={Media} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

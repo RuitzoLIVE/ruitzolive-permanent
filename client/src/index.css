@@ -179,3 +179,27 @@ button { cursor: pointer; }
   .period-switch button { transition:none; }
   .stats-status .spin { animation:none; }
 }
+
+/* /media — construction site */
+.media-page { min-height: 100svh; background: #10110f; }
+.brand__mark--type { display: inline-grid; place-items: center; width: 2.15rem; height: 2.15rem; border: 2px solid var(--lime); color: var(--lime); font: 800 0.72rem/1 Arial, sans-serif; letter-spacing: -0.08em; transform: rotate(-8deg); }
+.masthead__nav--static .is-active { color: var(--lime); }
+.media-construction { position: relative; isolation: isolate; min-height: calc(100svh - 8rem); display: grid; place-items: center; overflow: hidden; background-color: #191a17; background-size: cover; background-position: center; padding: clamp(3rem, 8vw, 7rem) clamp(1rem, 5vw, 5rem); }
+.media-construction__veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10,11,10,.82), rgba(10,11,10,.46) 48%, rgba(10,11,10,.78)), repeating-linear-gradient(135deg, transparent 0 4.75rem, rgba(255,209,30,.10) 4.75rem 5rem); }
+.media-construction__meta, .media-construction__bottom { position: absolute; left: clamp(1rem, 4vw, 4rem); right: clamp(1rem, 4vw, 4rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--paper); font: 700 .72rem/1.2 'Arial Narrow', Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.media-construction__meta { top: clamp(1.2rem, 4vw, 3rem); }
+.media-construction__meta span { display: inline-flex; align-items: center; gap: .45rem; }
+.media-construction__bottom { bottom: clamp(1.2rem, 4vw, 3rem); }
+.media-construction__bottom a { display: inline-flex; align-items: center; gap: .45rem; color: var(--paper); text-decoration: none; border-bottom: 1px solid rgba(243,240,232,.7); padding-bottom: .25rem; }
+.construction-sign { width: min(100%, 42rem); background: var(--paper); color: var(--ink); box-shadow: 14px 16px 0 rgba(0,0,0,.5); transform: rotate(-1.2deg); }
+.construction-sign__stripe { height: 1.25rem; background: repeating-linear-gradient(135deg, #11130f 0 1.2rem, #f5c928 1.2rem 2.4rem); }
+.construction-sign__stripe--bottom { margin-top: 1.2rem; }
+.construction-sign__content { padding: clamp(1.4rem, 5vw, 3.25rem); }
+.construction-sign__eyebrow { display: flex; align-items: center; gap: .5rem; color: #555a4c; font: 800 .78rem/1.2 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.construction-sign h1 { margin: .9rem 0 .65rem; font: 900 clamp(2.6rem, 6vw, 4.8rem)/.82 'Arial Narrow', Impact, sans-serif; letter-spacing: -.07em; white-space: nowrap; }
+.construction-sign p { max-width: 28rem; margin: 0; font: 700 clamp(1rem, 2.5vw, 1.35rem)/1.2 Arial, sans-serif; }
+.construction-sign__footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: .85rem; border-top: 2px solid #11130f; font: 800 .7rem/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.construction-sign__footer span { display: inline-flex; align-items: center; gap: .35rem; }
+@media (max-width: 850px) { .masthead__nav--static { display: flex; position: static; visibility: visible; opacity: 1; pointer-events: auto; transform: none; flex-direction: row; gap: 14px; max-height: none; overflow: visible; padding: 0; background: transparent; box-shadow: none; border: 0; } .masthead__nav--static a { min-height: auto; display: inline-flex; padding: 0; border: 0; opacity: 1; transform: none; } }
+@media (max-width: 640px) { .media-construction { min-height: calc(100svh - 6rem); padding: 5rem 1rem 4.5rem; background-position: 58% center; } .media-construction__meta, .media-construction__bottom { font-size: .62rem; } .media-construction__meta span:last-child, .media-construction__bottom span { display: none; } .construction-sign { transform: rotate(-.7deg); } .construction-sign h1 { font-size: clamp(2.15rem, 10.5vw, 4.3rem); white-space: nowrap; } .construction-sign__content { padding: 1.4rem 1.15rem 1.3rem; } .construction-sign__footer { margin-top: 1.4rem; font-size: .58rem; } .masthead__nav--static { gap: 8px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .construction-sign { transform: none; } }

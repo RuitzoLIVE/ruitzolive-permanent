@@ -158,7 +158,7 @@ export default function Home() {
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             <a href="#archivo" onClick={() => setMenuOpen(false)}>Archivo</a>
             <a href="#sobre" onClick={() => setMenuOpen(false)}>Sobre Ruitzo</a>
-            <a href="#social" onClick={() => setMenuOpen(false)}>Redes</a>
+            <a href="/media" onClick={() => setMenuOpen(false)}>Media</a>
             <a href="/ruitzolistening" onClick={() => setMenuOpen(false)}>Listening</a>
           </nav>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
@@ -185,12 +185,13 @@ export default function Home() {
 
         <div className="content-layout" id="archivo">
           <aside className="social-rail" id="social">
-            <div className="social-rail__heading"><span>02</span><strong>REDES</strong><span className="social-rail__line" /></div>
-            <p>Encuentra más rastros de Ruitzo en el resto del internet.</p>
+            <div className="social-rail__heading"><span>02</span><strong>MEDIA</strong><span className="social-rail__line" /></div>
+            <p>El próximo cajón del archivo: reels, videos, clips y VODs en construcción.</p>
             <div className="social-links">
-              {socialLinks.map(({ label, href, icon: Icon }) => <a key={label} href={href} target="_blank" rel="noreferrer"><Icon size={16} /> {label} <ArrowUpRight size={13} /></a>)}
+              <a href="/media"><Sparkles size={16} /> Próximamente <ArrowUpRight size={13} /></a>
+              <a href="/ruitzolistening"><Sparkles size={16} /> Lo que escucha <ArrowUpRight size={13} /></a>
             </div>
-            <div className="rail-note">Si se rompe un embed, probablemente es parte de la experiencia.</div>
+            <div className="rail-note">El archivo crece por capas. Esta puerta abre pronto.</div>
           </aside>
 
           <section className="feed" aria-labelledby="feed-title">
