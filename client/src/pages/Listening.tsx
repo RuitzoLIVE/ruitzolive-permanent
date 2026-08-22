@@ -1,4 +1,5 @@
 /* Style direction: Archivo Op-art — dark editorial listening room, paper panels, acid-lime signal accents. */
+import SiteFooter from "@/components/SiteFooter";
 import { ArrowUpRight, ExternalLink, Headphones, Loader2, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -141,11 +142,7 @@ export default function Listening() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="footer__brand"><img src="/manus-storage/ruitzolive-mark_df40bd4d.png" alt="" /><span>RuitzoLIVE</span></div>
-        <p>El archivo también se escucha.</p>
-        <a href="/">Volver al archivo ↑</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

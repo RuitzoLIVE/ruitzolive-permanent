@@ -27,3 +27,7 @@
 - [ ] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
 - [ ] En una etapa futura, integrar Twitch, reproductor, seguidores y emotes de Twitch, BTTV, FFZ y 7TV.
 - [ ] En una etapa futura, añadir y validar las credenciales seguras de las plataformas sociales.
+
+- [x] Añadir al footer global el texto pequeño “Ruitzo Studios Media ©(Año Actual)” con año dinámico.
+- [x] Añadir el footer de copyright también a la página 404 para cubrir todas las rutas públicas.
+- [x] Verificar visualmente el footer global incluyendo la página 404.

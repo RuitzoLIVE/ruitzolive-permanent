@@ -1,3 +1,4 @@
+import SiteFooter from "@/components/SiteFooter";
 import { ArrowLeft, ArrowUpRight, Construction, HardHat, Sparkles } from "lucide-react";
 
 const constructionAsset = "/manus-storage/ruitzolive-media-construction_551b0584.jpg";
@@ -36,6 +37,7 @@ export default function Media() {
           <div className="media-construction__bottom"><a href="/"><ArrowLeft size={16} /> Volver al archivo</a><span>Reels / YouTube / Twitch / más</span></div>
         </section>
       </main>
+      <SiteFooter description="Reels / YouTube / Twitch / más." />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
 import { useMemo, useState } from "react";
+import SiteFooter from "@/components/SiteFooter";
 import {
   ArrowUpRight,
   Check,
@@ -211,11 +212,11 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="footer">
-        <div className="footer__brand"><img src={asset.mark} alt="" /><span>RuitzoLIVE</span></div>
-        <p>Hecho con demasiadas pestañas abiertas y cero contexto.</p>
-        <a href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Volver arriba ↑</a>
-      </footer>
+      <SiteFooter
+        description="Hecho con demasiadas pestañas abiertas y cero contexto."
+        backHref="#top"
+        backLabel="Volver arriba ↑"
+      />
     </div>
   );
 }
