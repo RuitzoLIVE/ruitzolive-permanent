@@ -1,4 +1,5 @@
 import SiteFooter from "@/components/SiteFooter";
+import SocialCounters from "@/components/SocialCounters";
 import { ArrowUpRight, Check, ExternalLink, Link2 } from "lucide-react";
 import { useEffect } from "react";
 
@@ -88,6 +89,7 @@ export default function Redes() {
           </div>
         </section>
 
+        <SocialCounters />
         <section className="redes-footnote"><span className="redes-footnote__line" /><p>Si una puerta falla, prueba otra. La conexión continúa.</p></section>
       </main>
       <SiteFooter description="Un archivo con varias puertas de entrada." />

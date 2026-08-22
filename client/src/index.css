@@ -466,3 +466,26 @@ button { cursor: pointer; }
 .account-logout { margin-top:24px; border-color:var(--line); color:var(--muted); }
 .account-logout:hover, .account-logout:focus-visible { color:var(--ink); border-color:var(--lime); }
 @media (max-width:560px) { .account-identity { align-items:flex-start; flex-direction:column; gap:12px; } .account-action, .account-logout { width:100%; } }
+
+/* Public social counters: restrained external embeds with explicit source attribution. */
+.social-counters { padding: 5rem clamp(1rem, 5vw, 4rem) 2rem; border-top: 1px solid rgba(232, 255, 42, .22); }
+.social-counters__heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
+.social-counters__heading h2 { margin: .25rem 0 0; font-size: clamp(2.6rem, 7vw, 6rem); line-height: .86; letter-spacing: -.07em; text-transform: uppercase; }
+.social-counters__heading h2 em { color: var(--lime); font-style: normal; }
+.social-counters__intro { max-width: 27rem; margin: 0; color: rgba(245, 244, 238, .68); font-size: .9rem; line-height: 1.55; }
+.social-counters__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.counter-card { min-width: 0; min-height: 13rem; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; background: #171916; border: 1px solid rgba(245, 244, 238, .18); }
+.counter-card--instagram { border-top: 3px solid #f58529; }
+.counter-card--tiktok { border-top: 3px solid #ff0050; }
+.counter-card--facebook { border-top: 3px solid #1877f2; }
+.counter-card--youtube { border-top: 3px solid #ff0033; }
+.counter-card--twitch { border-top: 3px solid #9146ff; }
+.counter-card__meta { display: flex; justify-content: space-between; gap: .5rem; color: rgba(245, 244, 238, .58); font-size: .63rem; letter-spacing: .12em; text-transform: uppercase; }
+.counter-card__profile { display: flex; align-items: center; gap: .35rem; font-size: .86rem; font-weight: 700; }
+.counter-card__embed { width: 100%; height: 5.4rem; border: 0; background: #fff; color-scheme: light; }
+.counter-card__unavailable { min-height: 5.4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; color: rgba(245, 244, 238, .64); font-size: .72rem; line-height: 1.35; text-align: center; background: #20221e; }
+.counter-card__source { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; color: var(--lime); font-size: .68rem; text-decoration: none; }
+.counter-card__source:hover, .counter-card__source:focus-visible { text-decoration: underline; }
+.social-counters__disclaimer { margin: 1.25rem 0 0; color: rgba(245, 244, 238, .46); font-size: .7rem; }
+@media (max-width: 1050px) { .social-counters__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } }

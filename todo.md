@@ -317,3 +317,23 @@
 
 - [x] Buscar referencias de Patreon y DeviantArt en todo el proyecto y retirarlas de cualquier navegación, footer, /redes o bloque social restante.
 - [x] Añadir una prueba o verificación que confirme que las rutas sociales visibles no renderizan Patreon ni DeviantArt.
+
+# Fase futura: contadores sociales de terceros
+
+- [x] Recibir las funciones de terceros para seguidores de Instagram, TikTok, Twitch y Facebook.
+- [x] Recibir la función de terceros para suscriptores de YouTube.
+- [x] Auditar origen, autenticación, límites, privacidad y estabilidad de cada función.
+- [x] Implementar los contadores únicamente después de autorización explícita y validación de requisitos.
+
+# Identificadores confirmados para contadores
+
+- [x] Verificar embed de Instagram para `ruitzolive`.
+- [x] Verificar embed de TikTok para `ruitzolive`.
+- [x] Verificar embed de Facebook para `https://facebook.com/RuitzoLIVE`.
+- [x] Verificar embed de YouTube para `UCKSRe8PvUZ0Q4zbV-CgrExQ`.
+- [x] Verificar disponibilidad de contador/embed de Twitch para `RuitzoLIVE`.
+
+# Cobertura de contadores livecounts.nl
+
+- [x] Añadir pruebas para los cinco perfiles y sus embeds/fallbacks públicos.
+- [x] Validar que los contadores muestran atribución y no presentan cero como valor de error.
