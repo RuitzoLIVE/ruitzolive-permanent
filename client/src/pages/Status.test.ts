@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPageStatus, publicPages } from "./Status";
+import { getPageStatus, publicPages, siteCorrections } from "./Status";
 
 describe("Status public page inventory", () => {
   it("lists each public route exactly once", () => {
@@ -18,5 +18,12 @@ describe("Status public page inventory", () => {
     expect(getPageStatus(200, true)).toBe("operational");
     expect(getPageStatus(503, false)).toBe("degraded");
     expect(getPageStatus(404, false)).toBe("unknown");
+  });
+
+  it("summarizes the visible site corrections", () => {
+    const titles = siteCorrections.map(correction => correction.title);
+    expect(titles).toContain("Visitas sin inflación");
+    expect(titles).toContain("Navegación móvil visible");
+    expect(titles).toContain("Estado transparente");
   });
 });

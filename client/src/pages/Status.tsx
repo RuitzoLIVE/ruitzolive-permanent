@@ -17,6 +17,15 @@ export const publicPages = [
   { name: "Estado", path: "/estado", description: "Salud e incidencias del sitio" },
 ] as const;
 
+export const siteCorrections = [
+  { title: "Visitas sin inflación", description: "El contador fue reiniciado para comenzar un registro limpio; desde esta corrección, una recarga o repetición no se suma como una visita nueva." },
+  { title: "Footer más conectado", description: "Se conservaron los accesos sociales, se destacó guns.lol y se mantuvo el contador retro en formato compacto." },
+  { title: "Navegación móvil visible", description: "Redes y Estado ahora aparecen en el menú del teléfono sin duplicar opciones." },
+  { title: "Archivo audiovisual", description: "Media tiene su espacio propio con una señal de Próximamente para el contenido futuro." },
+  { title: "Escucha en directo", description: "Listening conserva el widget de Last.fm, estadísticas y filtros del archivo musical." },
+  { title: "Estado transparente", description: "Esta página reúne el pulso del sistema, las rutas públicas y el historial verificable de incidencias." },
+] as const;
+
 type PageStatus = keyof typeof statusLabels;
 
 export function getPageStatus(httpStatus: number, ok: boolean): PageStatus {
@@ -120,6 +129,15 @@ export default function Status() {
           <div className="section-kicker"><span className="register-dot" /> 03 / HISTORIAL</div>
           <div className="status-section__heading"><h2 id="history-title"><History size={25} /> Incidencias</h2><span>Fechas en hora local</span></div>
           {status.data?.incidents?.length ? <div className="incident-list">{status.data.incidents.map(incident => <article className="incident" key={incident.id}><div><p className="incident__date">{formatDate(incident.startedAt)} — {incident.resolvedAt ? formatDate(incident.resolvedAt) : "En curso"}</p><h3>{incident.title}</h3><p>{incident.description || "Sin descripción adicional."}</p></div><span className={`incident__status incident__status--${incident.status}`}>{incidentLabels[incident.status]}</span></article>)}</div> : <div className="status-empty status-empty--quiet"><History size={20} /><p>Aún no hay incidencias registradas en el historial.</p><small>Los eventos se mostrarán aquí cuando exista un registro verificable.</small></div>}
+        </section>
+
+        <section className="status-report" aria-labelledby="report-title">
+          <div className="section-kicker"><span className="register-dot" /> 04 / INFORME DE ACTUALIZACIÓN</div>
+          <div className="status-section__heading"><h2 id="report-title">Qué se corrigió</h2><span>Resumen del archivo</span></div>
+          <p className="status-report__intro">Esta actualización reúne los cambios aplicados para que RuitzoLIVE sea más claro, estable y fácil de recorrer.</p>
+          <div className="status-report__grid">
+            {siteCorrections.map((correction, index) => <article className="status-report__item" key={correction.title}><span className="status-report__index">{String(index + 1).padStart(2, "0")}</span><CheckCircle2 size={18} /><div><h3>{correction.title}</h3><p>{correction.description}</p></div></article>)}
+          </div>
         </section>
 
         <section className="status-note"><Activity size={18} /><p>La señal se genera desde el servidor y no utiliza datos simulados. Si un componente no puede verificarse, se muestra como “Sin verificar”.</p></section>

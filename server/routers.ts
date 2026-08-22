@@ -1,5 +1,6 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { parse as parseCookieHeader } from "cookie";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
@@ -7,6 +8,13 @@ import { z } from "zod";
 import { getSiteIncidents, getSiteVisitCount, recordSiteVisit } from "./db";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
+
+export const VISIT_DEDUP_COOKIE = "ruitzo_visit_seen";
+const VISIT_DEDUP_WINDOW_MS = 30 * 60 * 1000;
+
+export function shouldCountVisit(cookieHeader?: string) {
+  return !parseCookieHeader(cookieHeader ?? "")[VISIT_DEDUP_COOKIE];
+}
 
 type LastfmResponse = Record<string, any>;
 type LastfmPayload = LastfmResponse & { error?: number; message?: string };
@@ -166,10 +174,24 @@ const lastfmRouter = router({
 
 
 const siteRouter = router({
-  registerVisit: publicProcedure.mutation(async () => ({
-    available: true as const,
-    totalVisits: await recordSiteVisit(),
-  })),
+  registerVisit: publicProcedure.mutation(async ({ ctx }) => {
+    const alreadyCounted = !shouldCountVisit(ctx.req.headers.cookie);
+    const totalVisits = alreadyCounted ? await getSiteVisitCount() : await recordSiteVisit();
+    if (!alreadyCounted && totalVisits !== null) {
+      ctx.res.cookie(VISIT_DEDUP_COOKIE, "1", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: ctx.req.secure || String(ctx.req.headers["x-forwarded-proto"] ?? "").includes("https"),
+        path: "/",
+        maxAge: VISIT_DEDUP_WINDOW_MS,
+      });
+    }
+    return {
+      available: totalVisits !== null,
+      totalVisits,
+      counted: !alreadyCounted && totalVisits !== null,
+    };
+  }),
   status: publicProcedure.query(async () => {
     const checkedAt = new Date().toISOString();
     let database = "unknown" as "operational" | "degraded" | "unknown";

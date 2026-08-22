@@ -100,3 +100,21 @@
 - [x] Guardar un checkpoint nuevo posterior al inventario y validar la versión publicada.
 - [ ] Guardar un nuevo checkpoint posterior al mapa de páginas de /estado.
 - [ ] Validar la versión publicada del checkpoint y confirmar el inventario con estados por ruta.
+
+# Visitas orgánicas y sin inflación
+
+- [x] Auditar dónde y cuándo se incrementa actualmente el contador de visitas.
+- [x] Evitar incrementos por recargas, renders repetidos, polling y navegación interna.
+- [x] Aplicar deduplicación temporal por visitante sin almacenar datos sensibles innecesarios.
+- [x] Añadir pruebas que demuestren que una misma visita no se cuenta varias veces.
+- [ ] Validar y publicar el contador orgánico corregido.
+
+# Informe editorial de correcciones
+
+- [x] Añadir en /estado un informe de las correcciones aplicadas al sitio, no una explicación técnica del contador.
+- [x] Incluir en el informe la corrección de visitas infladas y las mejoras de navegación, footer, /redes, /media y monitoreo.
+- [x] Validar el texto en responsive, añadir prueba y publicar la actualización.
+- [x] Verificar visualmente el informe de correcciones en /estado también en escritorio antes del checkpoint.
+- [x] Implementar deduplicación temporal real del contador antes de afirmar “Visitas sin inflación” en /estado.
+- [x] Añadir pruebas de que recargas y renders repetidos no incrementan la misma visita.
+- [ ] Guardar un checkpoint/publicación posterior al informe editorial y al contador corregido.
