@@ -46,7 +46,8 @@ export const socialCounters: SocialCounter[] = [
     platform: "Twitch",
     metric: "Seguidores",
     profile: "RuitzoLIVE",
-    sourceUrl: "https://livecounts.nl/twitch-realtime/?u=RuitzoLIVE",
+    embedUrl: "https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive",
+    sourceUrl: "https://livecounts.io/twitch-live-follower-counter/ruitzolive",
     accent: "counter-card--twitch",
   },
 ];
@@ -56,7 +57,7 @@ function CounterEmbed({ counter }: { counter: SocialCounter }) {
     return (
       <div className="counter-card__unavailable" role="status">
         <Radio size={15} />
-        <span>Contador externo disponible en livecounts.nl</span>
+        <span>Contador externo no disponible en este momento</span>
       </div>
     );
   }

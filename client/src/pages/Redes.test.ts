@@ -28,11 +28,11 @@ describe("Social counters", () => {
       "RuitzoLIVE",
     ]);
     expect(socialCounters.slice(0, 4).every(counter => counter.embedUrl?.startsWith("https://livecounts.nl/"))).toBe(true);
-    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBeUndefined();
+    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBe("https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive");
   });
 
   it("keeps an attributed source link for every counter and never encodes errors as zero", () => {
-    expect(socialCounters.every(counter => counter.sourceUrl.startsWith("https://livecounts.nl/"))).toBe(true);
+    expect(socialCounters.every(counter => counter.sourceUrl.startsWith("https://livecounts.nl/") || counter.sourceUrl.startsWith("https://livecounts.io/"))).toBe(true);
     expect(socialCounters.every(counter => !counter.sourceUrl.includes("0"))).toBe(true);
   });
 });

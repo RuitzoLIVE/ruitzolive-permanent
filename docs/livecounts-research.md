@@ -24,3 +24,19 @@ Las páginas públicas de embed de Instagram, TikTok, Facebook y Twitter/X carga
 Los términos consultados están fechados el 13 de junio de 2022. Definen el servicio como el sitio web de LivecountsNL y mencionan que usa datos de terceros, incluyendo datos de la YouTube Data API. También enlazan los términos de YouTube y la política de privacidad. En la página consultada no se encontró una autorización explícita para redistribuir los contadores dentro de otra aplicación ni una especificación de API estable; por ello, la integración más prudente es enlazar o embeber únicamente las páginas públicas de embed, con atribución visible y sin replicar sus endpoints internos.
 
 Una integración inicial viable debe tratar cada widget externo como contenido no confiable: usar `iframe` con `title`, `loading="lazy"`, `referrerPolicy="strict-origin-when-cross-origin"`, dimensiones responsive y un enlace de respaldo a livecounts.nl. No se deben presentar fallos del tercero como cero seguidores ni prometer exactitud propia de RuitzoLIVE.
+
+## Alternativa livecounts.io para Twitch
+
+Fuente consultada: https://livecounts.io/twitch-live-follower-counter (22 de agosto de 2026).
+
+La página pública ofrece un buscador por nombre de canal, URL de canal o nombre de usuario, sin distinguir mayúsculas y minúsculas. La documentación visible afirma que el contador obtiene el dato desde la API oficial de la red social y que actualiza el número aproximadamente cada diez segundos. También afirma que existe un widget embebible para superposiciones y OBS, pero la página revisada no expuso en el contenido visible un snippet HTML5 ni una URL de embed autónoma. La búsqueda de `RuitzoLIVE` quedó introducida en el buscador y requiere pulsar el botón para confirmar la resolución del canal.
+
+La integración debe usar únicamente un embed o URL pública que el sitio exponga explícitamente. No se debe copiar su API interna ni presentar un fallo como cero seguidores. Si no se descubre una URL de embed estable, el fallback correcto es enlazar a la página pública de livecounts.io, manteniendo el contador anterior como alternativa.
+
+## Embed Twitch confirmado en livecounts.io
+
+La búsqueda pública resolvió `RuitzoLIVE` como `@ruitzolive` y abrió `https://livecounts.io/twitch-live-follower-counter/ruitzolive`. En esa página el sitio expone explícitamente el código de iframe y la URL para Browser Source; la URL de embed observada es:
+
+`https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive`
+
+La página pública mostró el canal correcto, el nombre RuitzoLIVE, el usuario `@ruitzolive`, un contador de seguidores y la etiqueta `Followers`. El contenido visible también indica un botón de copia del iframe, por lo que esta URL es una integración pública documentada, a diferencia del fallback anterior. La integración recomendada es un iframe responsive con atribución visible y enlace de respaldo a la página del canal. No debe interpretarse el valor observado durante la consulta como un dato permanente; el iframe debe seguir actualizándose desde livecounts.io.

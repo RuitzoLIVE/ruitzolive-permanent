@@ -350,3 +350,10 @@
 
 - [x] Documentar que el alcance actual de notificaciones es un aviso editorial público de contenido nuevo, visible con y sin sesión, con cierre por sesión.
 - [x] Documentar como fuera de alcance el centro persistente y los estados de lectura individuales hasta una futura solicitud.
+
+# Alternativa livecounts.io para Twitch
+
+- [x] Auditar `https://livecounts.io/twitch-live-follower-counter` y su documentación o embed público.
+- [x] Verificar que resuelve `RuitzoLIVE` sin API privada y usar únicamente el embed público expuesto.
+- [x] Sustituir el fallback de Twitch por el embed público fiable de livecounts.io.
+- [x] Añadir pruebas y documentar el resultado antes de publicar.
