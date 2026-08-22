@@ -1,4 +1,4 @@
-import { Eye, Instagram, MessageCircle, Music2, Twitch, Youtube } from "lucide-react";
+import { Crosshair, Eye, Instagram, MessageCircle, Music2, Twitch, Youtube } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -11,11 +11,12 @@ type SiteFooterProps = {
 };
 
 const socialLinks = [
-  { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram },
-  { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube },
-  { label: "Twitch", href: "https://twitch.tv/ruitzolive", icon: Twitch },
-  { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", icon: MessageCircle },
-  { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", icon: Music2 },
+  { label: "Guns.lol", href: "https://guns.lol/ruitzolive", icon: Crosshair, featured: true },
+  { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram, featured: false },
+  { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube, featured: false },
+  { label: "Twitch", href: "https://twitch.tv/ruitzolive", icon: Twitch, featured: false },
+  { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", icon: MessageCircle, featured: false },
+  { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", icon: Music2, featured: false },
 ];
 
 const formatCounter = (value: number | null) => {
@@ -54,8 +55,8 @@ export default function SiteFooter({
       <div className="footer__connectivity">
         <span className="footer__connectivity-label">Conecta con el archivo</span>
         <nav className="footer__socials" aria-label="Enlaces sociales">
-          {socialLinks.map(({ label, href, icon: Icon }) => (
-            <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>
+          {socialLinks.map(({ label, href, icon: Icon, featured }) => (
+            <a key={label} className={featured ? "is-featured" : undefined} href={href} target="_blank" rel="noreferrer" aria-label={label} title={featured ? `${label} — recomendado` : label}>
               <Icon size={15} aria-hidden="true" />
               <span>{label}</span>
             </a>

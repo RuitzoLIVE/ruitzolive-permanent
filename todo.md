@@ -56,3 +56,11 @@
 - [x] Mantener /estado como página independiente, sin mezclar su contenido con el footer.
 - [x] Validar la distribución final en móvil y escritorio.
 - [x] Verificar visualmente en escritorio el footer final con contador diminuto y enlaces sociales en / y /estado, y guardar evidencia.
+
+# Página /redes y alternativa principal
+
+- [x] Añadir guns.lol/ruitzolive como enlace social destacado en el footer.
+- [x] Crear la ruta /redes con las cuatro opciones sociales solicitadas.
+- [x] Añadir el aviso aclaratorio en la parte superior de /redes.
+- [x] Marcar guns.lol como opción recomendada/principal y mantener alternativas equivalentes.
+- [x] Validar destinos, responsive, pruebas y publicación de /redes.
