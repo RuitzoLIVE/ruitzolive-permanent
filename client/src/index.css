@@ -489,3 +489,23 @@ button { cursor: pointer; }
 .social-counters__disclaimer { margin: 1.25rem 0 0; color: rgba(245, 244, 238, .46); font-size: .7rem; }
 @media (max-width: 1050px) { .social-counters__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } }
+
+/* Social directory: official Spotify green, kept distinct from the editorial lime. */
+.network-card--spotify {
+  background: #1db954;
+  color: #000;
+  border-color: #1db954;
+}
+.network-card--spotify .network-card__title,
+.network-card--spotify .network-card__title h3,
+.network-card--spotify .network-card__body p,
+.network-card--spotify .network-card__number {
+  color: #000;
+}
+.network-card--spotify .network-card__badge {
+  background: #000;
+  color: #1db954;
+}
+.network-card--discord {
+  border-color: #5865f2;
+}

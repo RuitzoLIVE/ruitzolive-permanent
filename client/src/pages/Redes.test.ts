@@ -4,12 +4,14 @@ import { networkOptions } from "./Redes";
 
 describe("Redes directory", () => {
   it("includes the four requested destinations and marks guns.lol as recommended", () => {
-    expect(networkOptions).toHaveLength(4);
+    expect(networkOptions).toHaveLength(6);
     expect(networkOptions.map(option => option.url)).toEqual([
       "https://guns.lol/ruitzolive",
       "https://linktr.ee/RuitzoLIVE",
       "https://beacons.ai/ruitzolive",
       "https://ruitzolive.carrd.co/",
+      "https://discord.com/",
+      "https://open.spotify.com/",
     ]);
     expect(networkOptions.find(option => option.recommended)?.name).toBe("guns.lol");
   });

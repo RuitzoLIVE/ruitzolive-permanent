@@ -32,6 +32,20 @@ export const networkOptions = [
     description: "Una landing alternativa para visitar mis espacios digitales.",
     recommended: false,
   },
+  {
+    number: "05",
+    name: "Discord",
+    url: "https://discord.com/",
+    description: "La puerta de entrada a la comunidad y sus conversaciones.",
+    recommended: false,
+  },
+  {
+    number: "06",
+    name: "Spotify",
+    url: "https://open.spotify.com/",
+    description: "Escucha la música que acompaña el archivo y sus sesiones.",
+    recommended: false,
+  },
 ];
 
 export default function Redes() {
@@ -72,11 +86,11 @@ export default function Redes() {
         <section className="redes-directory" aria-labelledby="directory-title">
           <div className="redes-directory__heading">
             <div><p className="section-kicker"><span className="register-dot" /> 01 / ALTERNATIVAS</p><h2 id="directory-title">Elige tu<br />entrada.</h2></div>
-            <span className="redes-directory__count">04 OPCIONES</span>
+            <span className="redes-directory__count">06 OPCIONES</span>
           </div>
           <div className="network-grid">
             {networkOptions.map(option => (
-              <a className={`network-card ${option.recommended ? "network-card--recommended" : ""}`} href={option.url} target="_blank" rel="noreferrer" key={option.name}>
+              <a className={`network-card network-card--${option.name.toLowerCase()} ${option.recommended ? "network-card--recommended" : ""}`} href={option.url} target="_blank" rel="noreferrer" key={option.name}>
                 <span className="network-card__number">{option.number}</span>
                 <div className="network-card__body">
                   <div className="network-card__title"><h3>{option.name}</h3>{option.recommended && <span className="network-card__badge"><Check size={12} /> Recomendado</span>}</div>

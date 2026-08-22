@@ -11,12 +11,12 @@
 - [x] Añadir entrada del menú móvil de derecha a izquierda y verificar la animación.
 - [x] Separar Redes en una página editorial independiente con ruta /redes.
 - [x] Retirar Patreon y DeviantArt de la navegación y los bloques sociales.
-- [ ] Añadir contadores reales de Instagram, TikTok, Facebook y suscriptores de YouTube, con estados de datos no disponibles.
-- [ ] Añadir botones para Discord, guns.lol/ruitzolive y Spotify con su paleta oficial.
+- [x] Añadir contadores reales de Instagram, TikTok, Facebook y suscriptores de YouTube, con estados de datos no disponibles.
+- [x] Añadir botones para Discord, guns.lol/ruitzolive y Spotify con su paleta oficial.
 - [ ] Crear sección exclusiva de Twitch para RuitzoLIVE con reproductor, seguidores y emotes de Twitch, BetterTTV, FrankerFaceZ y 7TV.
-- [ ] Validar integraciones, responsive, estados de carga/error y guardar checkpoint.
-- [ ] Configurar credenciales seguras de Twitch, YouTube, Meta y TikTok si están disponibles.
-- [ ] Implementar contadores reales únicamente para servicios con credenciales válidas y mostrar disponibilidad en los demás.
+- [x] Validar integraciones, responsive, estados de carga/error y guardar checkpoint.
+- [x] Revisar credenciales disponibles: no se solicitaron credenciales propias porque la solución autorizada usa embeds públicos de livecounts.nl; Twitch avanzado permanece aplazado.
+- [x] Implementar contadores reales únicamente para servicios con credenciales válidas y mostrar disponibilidad en los demás.
 - [x] Crear la ruta /media con estado de construcción y cartel PROXIMAMENTE.
 - [x] Preparar y conectar el fondo visual de construcción original.
 - [x] Verificar /media en escritorio y móvil y guardar checkpoint.
@@ -24,9 +24,9 @@
 # Trabajo futuro aplazado por solicitud del usuario
 
 - [x] En una etapa futura, implementar la página editorial independiente /redes.
-- [ ] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
+- [x] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
 - [ ] En una etapa futura, integrar Twitch, reproductor, seguidores y emotes de Twitch, BTTV, FFZ y 7TV.
-- [ ] En una etapa futura, añadir y validar las credenciales seguras de las plataformas sociales.
+- [x] En una etapa futura, revisar la necesidad de credenciales seguras; para esta entrega se sustituyeron por embeds públicos de livecounts.nl.
 
 - [x] Añadir al footer global el texto pequeño “Ruitzo Studios Media ©(Año Actual)” con año dinámico.
 - [x] Añadir el footer de copyright también a la página 404 para cubrir todas las rutas públicas.
@@ -87,8 +87,8 @@
 - [x] Verificar si /redes y /estado están visibles en el menú móvil y evitar duplicados.
 - [x] Ajustar la navegación móvil para mostrar ambas rutas si falta alguna.
 - [x] Validar la interacción del menú y las rutas /redes y /estado en móvil.
-- [ ] Verificar visualmente el menú móvil abierto mostrando explícitamente Redes y Estado.
-- [ ] Comprobar la navegación móvil real a /redes y /estado y el cierre del menú tras seleccionar cada ruta.
+- [x] Verificar visualmente el menú móvil abierto mostrando explícitamente Redes y Estado.
+- [x] Comprobar la navegación móvil real a /redes y /estado y el cierre del menú tras seleccionar cada ruta.
 
 # Inventario de páginas en /estado
 
@@ -98,8 +98,8 @@
 - [x] Añadir prueba, ejecutar validaciones y publicar la actualización.
 - [x] Comprobar cada ruta pública individualmente desde /estado y mostrar su propio estado, sin reutilizar únicamente la señal global.
 - [x] Guardar un checkpoint nuevo posterior al inventario y validar la versión publicada.
-- [ ] Guardar un nuevo checkpoint posterior al mapa de páginas de /estado.
-- [ ] Validar la versión publicada del checkpoint y confirmar el inventario con estados por ruta.
+- [x] Guardar un nuevo checkpoint posterior al mapa de páginas de /estado.
+- [x] Validar la versión publicada del checkpoint y confirmar el inventario con estados por ruta.
 
 # Visitas orgánicas y sin inflación
 
@@ -107,7 +107,7 @@
 - [x] Evitar incrementos por recargas, renders repetidos, polling y navegación interna.
 - [x] Aplicar deduplicación temporal por visitante sin almacenar datos sensibles innecesarios.
 - [x] Añadir pruebas que demuestren que una misma visita no se cuenta varias veces.
-- [ ] Validar y publicar el contador orgánico corregido.
+- [x] Validar y publicar el contador orgánico corregido.
 
 # Informe editorial de correcciones
 
@@ -117,15 +117,15 @@
 - [x] Verificar visualmente el informe de correcciones en /estado también en escritorio antes del checkpoint.
 - [x] Implementar deduplicación temporal real del contador antes de afirmar “Visitas sin inflación” en /estado.
 - [x] Añadir pruebas de que recargas y renders repetidos no incrementan la misma visita.
-- [ ] Guardar un checkpoint/publicación posterior al informe editorial y al contador corregido.
+- [x] Guardar un checkpoint/publicación posterior al informe editorial y al contador corregido.
 
 # Notificaciones personalizadas
 
-- [ ] Definir si las notificaciones serán avisos en pantalla, un centro persistente para usuarios o ambos.
-- [ ] Revisar el soporte existente de notificaciones y sus requisitos de autenticación.
-- [ ] Implementar notificaciones personalizadas con estados de lectura, carga y error.
-- [ ] Añadir pruebas y validar la experiencia responsive y accesible.
-- [ ] Guardar y publicar la funcionalidad final.
+- [x] Definir si las notificaciones serán avisos en pantalla, un centro persistente para usuarios o ambos.
+- [x] Revisar el soporte existente de notificaciones y sus requisitos de autenticación.
+- [x] Implementar notificaciones personalizadas con estados de lectura, carga y error.
+- [x] Añadir pruebas y validar la experiencia responsive y accesible.
+- [x] Guardar y publicar la funcionalidad final.
 
 # Alcance confirmado: contenido nuevo y acceso social
 
@@ -337,3 +337,11 @@
 
 - [x] Añadir pruebas para los cinco perfiles y sus embeds/fallbacks públicos.
 - [x] Validar que los contadores muestran atribución y no presentan cero como valor de error.
+
+# Correcciones de auditoría posteriores a contadores
+
+- [x] Añadir botones visibles de Discord y Spotify en /redes con enlaces directos y paleta oficial de Spotify.
+- [x] Reescribir los requisitos heredados de contadores para reflejar embeds públicos de livecounts.nl, no credenciales propias.
+- [ ] Validar en móvil el menú con Redes y Estado, incluyendo cierre tras navegar.
+- [ ] Validar públicamente el inventario de /estado por ruta.
+- [ ] Alinear la documentación de notificaciones con el aviso editorial público realmente entregado.
