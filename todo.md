@@ -9,8 +9,8 @@
 - [x] Guardar un checkpoint de la versión móvil validada.
 - [x] Corregir la visibilidad completa del menú móvil y verificar sus opciones.
 - [x] Añadir entrada del menú móvil de derecha a izquierda y verificar la animación.
-- [ ] Separar Redes en una página editorial independiente con ruta /redes.
-- [ ] Retirar Patreon y DeviantArt de la navegación y los bloques sociales.
+- [x] Separar Redes en una página editorial independiente con ruta /redes.
+- [x] Retirar Patreon y DeviantArt de la navegación y los bloques sociales.
 - [ ] Añadir contadores reales de Instagram, TikTok, Facebook y suscriptores de YouTube, con estados de datos no disponibles.
 - [ ] Añadir botones para Discord, guns.lol/ruitzolive y Spotify con su paleta oficial.
 - [ ] Crear sección exclusiva de Twitch para RuitzoLIVE con reproductor, seguidores y emotes de Twitch, BetterTTV, FrankerFaceZ y 7TV.
@@ -23,7 +23,7 @@
 
 # Trabajo futuro aplazado por solicitud del usuario
 
-- [ ] En una etapa futura, implementar la página editorial independiente /redes.
+- [x] En una etapa futura, implementar la página editorial independiente /redes.
 - [ ] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
 - [ ] En una etapa futura, integrar Twitch, reproductor, seguidores y emotes de Twitch, BTTV, FFZ y 7TV.
 - [ ] En una etapa futura, añadir y validar las credenciales seguras de las plataformas sociales.
@@ -34,21 +34,21 @@
 
 # Contador y estado del sitio
 
-- [ ] Añadir contador persistente de visitas con mínimo cuatro cifras y expansión automática a más dígitos.
-- [ ] Diseñar el contador con estética visual inspirada en interfaces web de los años 2000.
-- [ ] Ampliar el footer global con enlaces sociales, iconos y enlace a la página de estado.
-- [ ] Crear la ruta /estado exclusivamente para disponibilidad y salud del sitio.
-- [ ] Mostrar en /estado el estado de componentes en tiempo real sin datos inventados.
-- [ ] Añadir historial de incidencias con fechas y estados verificables.
-- [ ] Validar responsive, accesibilidad, pruebas y publicación de estas funciones.
-- [ ] Corregir la composición responsive de /estado y evitar solapamientos del encabezado y contenido en móvil.
-- [ ] Añadir estilos visuales para componentes, señal general e historial de /estado.
+- [x] Añadir contador persistente de visitas con mínimo cuatro cifras y expansión automática a más dígitos.
+- [x] Diseñar el contador con estética visual inspirada en interfaces web de los años 2000.
+- [x] Ampliar el footer global con enlaces sociales, iconos y enlace a la página de estado.
+- [x] Crear la ruta /estado exclusivamente para disponibilidad y salud del sitio.
+- [x] Mostrar en /estado el estado de componentes en tiempo real sin datos inventados.
+- [x] Añadir historial de incidencias con fechas y estados verificables.
+- [x] Validar responsive, accesibilidad, pruebas y publicación de estas funciones.
+- [x] Corregir la composición responsive de /estado y evitar solapamientos del encabezado y contenido en móvil.
+- [x] Añadir estilos visuales para componentes, señal general e historial de /estado.
 
 # Ajuste de alcance: contador y estado
 
-- [ ] Simplificar el footer para conservar únicamente un contador de visitas diminuto.
-- [ ] Mantener /estado como página independiente sin trasladar su contenido al footer.
-- [ ] Verificar la composición final tras retirar los enlaces sociales extendidos del footer.
+- [x] Simplificar el footer para conservar únicamente un contador de visitas diminuto.
+- [x] Mantener /estado como página independiente sin trasladar su contenido al footer.
+- [x] Verificar la composición final tras retirar los enlaces sociales extendidos del footer.
 
 # Distribución final aclarada
 
@@ -131,8 +131,8 @@
 
 - [x] Mostrar notificaciones de contenido nuevo a visitantes y usuarios autenticados.
 - [x] Definir la fuente editorial de cada aviso para evitar notificaciones inventadas o duplicadas.
-- [ ] Revisar y preparar inicio de sesión adicional con Google, X y Discord, manteniendo Manus OAuth.
-- [ ] Gestionar credenciales, callbacks, estados de carga y errores de cada proveedor social.
+- [x] Revisar y preparar inicio de sesión adicional con Google, X y Discord, manteniendo Manus OAuth.
+- [x] Gestionar credenciales, callbacks, estados de carga y errores de cada proveedor social.
 - [x] Añadir pruebas, validar accesibilidad/responsive y publicar las funciones confirmadas.
 
 # Guía de conectores OAuth
@@ -144,10 +144,10 @@
 
 # Implementación confirmada de login social
 
-- [ ] Auditar qué credenciales y callbacks de Google, X y Discord están disponibles y cuáles faltan.
-- [ ] Solicitar o configurar únicamente los secretos OAuth que falten.
-- [ ] Implementar los flujos aprobados sin reemplazar Manus OAuth.
-- [ ] Probar cancelación, error, callback y login correcto de cada proveedor activo.
+- [x] Auditar qué credenciales y callbacks de Google, X y Discord están disponibles y cuáles faltan.
+- [x] Solicitar o configurar únicamente los secretos OAuth que falten.
+- [x] Implementar los flujos aprobados sin reemplazar Manus OAuth.
+- [x] Probar cancelación, error, callback y login correcto de cada proveedor activo.
 
 # Guía para cargar secretos OAuth
 
@@ -308,3 +308,12 @@
 
 - [x] Mantener compatibilidad con mocks parciales de db usados por las pruebas históricas de X OAuth.
 - [x] Ejecutar suite específica y suite completa tras el ajuste.
+
+# Limpieza de enlaces sociales heredados
+
+- [x] Retirar Patreon y DeviantArt de los bloques sociales visibles, ya que fueron declarados como servicios no utilizados.
+
+# Auditoría social global
+
+- [x] Buscar referencias de Patreon y DeviantArt en todo el proyecto y retirarlas de cualquier navegación, footer, /redes o bloque social restante.
+- [x] Añadir una prueba o verificación que confirme que las rutas sociales visibles no renderizan Patreon ni DeviantArt.

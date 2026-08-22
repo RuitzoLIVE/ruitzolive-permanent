@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { primaryNavLinks } from "./Home";
+import { primaryNavLinks, socialLinks } from "./Home";
 
 describe("Home mobile navigation", () => {
   it("includes Redes and Estado exactly once", () => {
@@ -13,5 +13,13 @@ describe("Home mobile navigation", () => {
       "Redes",
       "Estado",
     ]);
+  });
+
+  it("does not expose retired Patreon or DeviantArt links", () => {
+    const labels = socialLinks.map(link => link.label.toLowerCase());
+    const destinations = socialLinks.map(link => link.href.toLowerCase());
+    expect(labels.some(label => label.includes("patreon"))).toBe(false);
+    expect(labels.some(label => label.includes("deviantart"))).toBe(false);
+    expect(destinations.some(href => href.includes("patreon") || href.includes("deviantart"))).toBe(false);
   });
 });

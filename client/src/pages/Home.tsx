@@ -35,12 +35,10 @@ export const primaryNavLinks = [
   { label: "Estado", href: "/estado" },
 ] as const;
 
-const socialLinks = [
+export const socialLinks = [
   { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube },
   { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram },
   { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", icon: Share2 },
-  { label: "Patreon", href: "https://www.patreon.com/RuitzoLIVE", icon: Sparkles },
-  { label: "DeviantArt", href: "https://www.deviantart.com/ruitzotv", icon: ExternalLink },
   { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", icon: ExternalLink },
 ];
 
