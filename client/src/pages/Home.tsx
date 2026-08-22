@@ -1,5 +1,5 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import {
   ArrowUpRight,
@@ -148,6 +148,22 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState("Todos");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const auth = params.get("auth");
+    const authError = params.get("authError");
+    if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
+    if (authError) setAuthNotice(authError === "google_access_denied" ? "Cancelaste el acceso con Google." : "No se pudo completar el acceso con Google. Inténtalo de nuevo.");
+    if (auth || authError) window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+  }, []);
+  const startGoogleLogin = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (googleLoading) return;
+    setGoogleLoading(true);
+    window.location.assign("/api/auth/google/start");
+  };
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
     const haystack = `${post.title} ${post.excerpt} ${post.tags.join(" ")}`.toLowerCase();
@@ -157,6 +173,7 @@ export default function Home() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#archivo">Saltar al archivo</a>
+      {authNotice && <div className="auth-notice" role="status">{authNotice}<button type="button" onClick={() => setAuthNotice(null)} aria-label="Cerrar aviso">×</button></div>}
       <header className="masthead">
         <div className="masthead__utility"><span>RUITZO LIVE / ARCHIVO 001</span><span>VARIEDAD Y REELS / DESDE INTERNET</span></div>
         <div className="masthead__main">
@@ -167,7 +184,9 @@ export default function Home() {
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+            <a className={`masthead__google masthead__google--mobile ${googleLoading ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => { setMenuOpen(false); startGoogleLogin(event); }} aria-disabled={googleLoading}>{googleLoading ? "Conectando..." : "Entrar con Google"}</a>
           </nav>
+          <a className={`masthead__google ${googleLoading ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={startGoogleLogin} aria-disabled={googleLoading}>{googleLoading ? "Conectando..." : "Entrar con Google"}</a>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
       </header>

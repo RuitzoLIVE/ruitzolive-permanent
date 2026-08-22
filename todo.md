@@ -156,3 +156,17 @@
 - [x] Explicar cómo crear el Client ID y Client Secret de Discord.
 - [x] Mapear cada valor al campo seguro correspondiente del proyecto y explicar la validación.
 - [x] Configurar las variables seguras de Google OAuth y validar el par Client ID/Client Secret con una solicitud controlada al endpoint oficial de token.
+
+# Implementación Google OAuth iniciada
+
+- [x] Auditar el esquema y flujo de sesión existentes para incorporar cuentas Google sin reemplazar Manus OAuth.
+- [x] Implementar autorización y callback de Google con state, nonce, validación de tokens y manejo de cancelación.
+- [x] Añadir botón accesible de inicio de sesión con Google y estados de carga/error.
+- [x] Probar el flujo Google OAuth, regresiones de Manus OAuth, responsive y seguridad antes de publicar.
+
+# Correcciones de validación Google OAuth
+
+- [x] Verificar el nonce OIDC dentro del id_token de Google además del state.
+- [x] Mostrar estado de carga y errores de Google OAuth después de la redirección.
+- [x] Añadir pruebas automatizadas de inicio, cancelación y state/nonce inválidos.
+- [x] Verificar explícitamente la regresión del callback Manus OAuth tras la integración de Google.
