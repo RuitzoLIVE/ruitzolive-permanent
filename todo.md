@@ -20,3 +20,10 @@
 - [x] Crear la ruta /media con estado de construcción y cartel PROXIMAMENTE.
 - [x] Preparar y conectar el fondo visual de construcción original.
 - [x] Verificar /media en escritorio y móvil y guardar checkpoint.
+
+# Trabajo futuro aplazado por solicitud del usuario
+
+- [ ] En una etapa futura, implementar la página editorial independiente /redes.
+- [ ] En una etapa futura, configurar contadores reales de Instagram, TikTok, Facebook y YouTube solo con credenciales válidas.
+- [ ] En una etapa futura, integrar Twitch, reproductor, seguidores y emotes de Twitch, BTTV, FFZ y 7TV.
+- [ ] En una etapa futura, añadir y validar las credenciales seguras de las plataformas sociales.
