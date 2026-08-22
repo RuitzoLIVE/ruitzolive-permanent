@@ -1,0 +1,17 @@
+import React from "react";
+import LegalPage from "./LegalPage";
+
+export default function PrivacyPolicy() {
+  return (
+    <LegalPage eyebrow="DOCUMENTO 02 / PRIVACIDAD" title="Política de Privacidad" updated="22 de agosto de 2026" intro="Esta página explica, de manera transparente, qué datos puede recibir RuitzoLIVE cuando visitas el sitio o eliges iniciar sesión con un proveedor social.">
+      <section><h2>1. Datos que puede recibir el sitio</h2><p>Si inicias sesión con Google, Discord o Manus, el sitio puede recibir identificadores básicos de la cuenta, como un identificador técnico del proveedor, nombre visible, correo electrónico cuando el proveedor lo entrega y la imagen de perfil cuando está disponible. Estos datos se utilizan para reconocer tu sesión y asociarla con una cuenta del sitio.</p></section>
+      <section><h2>2. Datos que no se solicitan</h2><p>El flujo de inicio de sesión de Discord no solicita acceso a servidores, mensajes, permisos administrativos ni funciones de bot. RuitzoLIVE tampoco pide contraseñas de Google, Discord o Manus: la autenticación ocurre en el proveedor correspondiente.</p></section>
+      <section><h2>3. Cookies y sesión</h2><p>El sitio utiliza una cookie segura de sesión para mantener el acceso autenticado. Los flujos OAuth utilizan cookies temporales HttpOnly para proteger el intercambio y comprobar que la solicitud comenzó en tu navegador. El contador orgánico utiliza una cookie temporal de deduplicación de aproximadamente 30 minutos para evitar contar varias veces la misma visita; no se usa para inflar artificialmente las cifras.</p></section>
+      <section><h2>4. Uso de la información</h2><p>La información de autenticación se utiliza para iniciar y mantener tu sesión, mostrar el estado correspondiente y proteger el acceso. El sitio no incorpora una función de venta de datos ni publicidad personalizada como parte de su experiencia actual. Las integraciones externas, como Last.fm o las plataformas sociales enlazadas, tienen sus propias políticas y pueden procesar datos directamente.</p></section>
+      <section><h2>5. Conservación y control</h2><p>La información de cuenta se conserva mientras sea necesaria para mantener la sesión y la cuenta del sitio, de acuerdo con la configuración de la infraestructura. Para pedir una corrección, preguntar por tus datos o solicitar orientación sobre el cierre de una cuenta, utiliza los canales sociales de <a href="/redes">RuitzoLIVE</a>.</p></section>
+      <section><h2>6. Seguridad</h2><p>Las credenciales de los proveedores se mantienen en la configuración segura del servidor y no se exponen al navegador. El sitio utiliza validación de state y nonce cuando corresponde, callbacks específicas y sesiones protegidas. Ninguna transmisión por internet puede garantizar riesgo cero, por lo que conviene mantener segura tu propia cuenta del proveedor.</p></section>
+      <section><h2>7. Cambios y contacto</h2><p>Esta política puede actualizarse si se agregan integraciones o cambia el tratamiento de datos. La fecha vigente aparece al inicio. Para comunicar una duda o corrección, utiliza la página de <a href="/redes">Redes</a> y sus canales publicados.</p></section>
+      <p className="legal-page__draft">Borrador informativo para revisión del responsable del sitio y, cuando corresponda, de un profesional legal antes de usarlo como política definitiva.</p>
+    </LegalPage>
+  );
+}

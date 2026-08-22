@@ -1,4 +1,5 @@
 /* Style direction: Archivo Op-art — dark editorial zine, off-white paper, acid-lime markers, asymmetrical feed. */
+import React from "react";
 import { Route, Switch } from "wouter";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -8,7 +9,9 @@ import Media from "./pages/Media";
 import Status from "./pages/Status";
 import NotFound from "./pages/NotFound";
 import Redes from "./pages/Redes";
-function Router() {
+import TermsOfService from "./pages/TermsOfService";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+export function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
@@ -17,6 +20,9 @@ function Router() {
       <Route path="/media" component={Media} />
       <Route path="/estado" component={Status} />
       <Route path="/redes" component={Redes} />
+      <Route path="/terminos-de-servicio" component={TermsOfService} />
+      <Route path="/politica-de-Privacidad" component={PrivacyPolicy} />
+      <Route path="/politica-de-privacidad" component={PrivacyPolicy} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

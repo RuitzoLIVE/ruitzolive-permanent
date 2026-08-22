@@ -181,4 +181,26 @@
 # Cierre de validación Discord OAuth
 
 - [x] Añadir una prueba del callback exitoso de Discord con mocks de token, identidad y sesión compartida.
-- [ ] Guardar un checkpoint posterior a la integración Discord y validar la versión publicada.
+- [x] Guardar un checkpoint posterior a la integración Discord y validar la versión publicada.
+
+# Páginas legales públicas para Discord OAuth
+
+- [x] Crear la ruta individual `/terminos-de-servicio` con contenido informativo basado en las prácticas reales del sitio.
+- [x] Crear la ruta individual `/politica-de-privacidad` con tratamiento transparente de sesión, cookies y datos de OAuth.
+- [x] Mostrar enlaces visibles a ambas páginas junto a los accesos Google y Discord antes de iniciar sesión.
+- [x] Añadir pruebas de rutas, enlaces y responsive; ejecutar build y publicar el checkpoint.
+
+# Cierre de rutas legales canónicas
+
+- [x] Añadir una prueba de ruteo que renderice `/terminos-de-servicio` y `/politica-de-privacidad` y confirme que ambas páginas cargan correctamente.
+- [x] Añadir una prueba que verifique los enlaces visibles previos al login apuntando a las rutas canónicas.
+- [x] Actualizar la UI para usar consistentemente `/politica-de-privacidad`, manteniendo el alias con mayúscula solo por compatibilidad.
+
+# Pruebas de integración legal
+
+- [x] Añadir una prueba de integración del router que verifique las rutas públicas legales reales.
+- [x] Añadir una prueba de render de Home que compruebe los enlaces visibles de escritorio y menú móvil.
+
+# Validación de menú móvil legal
+
+- [x] Añadir una prueba de interacción que abra el menú móvil y confirme la visibilidad efectiva de los enlaces legales.

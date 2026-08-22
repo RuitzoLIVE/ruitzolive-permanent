@@ -1,5 +1,5 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import {
   ArrowUpRight,
@@ -29,6 +29,11 @@ export const primaryNavLinks = [
   { label: "Listening", href: "/ruitzolistening" },
   { label: "Redes", href: "/redes" },
   { label: "Estado", href: "/estado" },
+] as const;
+
+export const authLegalLinks = [
+  { label: "Condiciones del Servicio", href: "/terminos-de-servicio" },
+  { label: "Política de Privacidad", href: "/politica-de-privacidad" },
 ] as const;
 
 const socialLinks = [
@@ -190,8 +195,9 @@ export default function Home() {
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
             <a className={`masthead__google masthead__google--mobile ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("google", event); }} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Entrar con Google"}</a>
             <a className={`masthead__google masthead__google--mobile ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => { setMenuOpen(false); startSocialLogin("discord", event); }} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Entrar con Discord"}</a>
+            <div className="auth-legal-links auth-legal-links--mobile"><span>Al iniciar sesión aceptas consultar:</span>{authLegalLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}</div>
           </nav>
-          <div className="masthead__social-desktop"><a className={`masthead__google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Google"}</a><a className={`masthead__google masthead__discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Discord"}</a></div>
+          <div className="masthead__social-desktop"><a className={`masthead__google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>{socialLoading === "google" ? "Conectando..." : "Google"}</a><a className={`masthead__google masthead__discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>{socialLoading === "discord" ? "Conectando..." : "Discord"}</a><div className="auth-legal-links"><span>Antes de iniciar sesión:</span>{authLegalLinks.map(({ label, href }) => <a key={href} href={href}>{label.replace(" del Servicio", "").replace("Política de ", "")}</a>)}</div></div>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
       </header>
