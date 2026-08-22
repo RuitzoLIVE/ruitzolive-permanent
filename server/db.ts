@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -87,6 +87,50 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAccountIdentities(userOpenId: string): Promise<AccountIdentity[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(accountIdentities).where(eq(accountIdentities.userOpenId, userOpenId));
+}
+
+export async function getIdentityByProviderAccount(provider: string, providerAccountId: string): Promise<AccountIdentity | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(accountIdentities).where(sql`${accountIdentities.provider} = ${provider} AND ${accountIdentities.providerAccountId} = ${providerAccountId}`).limit(1);
+  return rows[0];
+}
+
+export async function linkAccountIdentity(input: {
+  userOpenId: string;
+  provider: string;
+  providerAccountId: string;
+  providerUsername?: string | null;
+  providerEmail?: string | null;
+}): Promise<AccountIdentity> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const existing = await getIdentityByProviderAccount(input.provider, input.providerAccountId);
+  if (existing && existing.userOpenId !== input.userOpenId) throw new Error("IDENTITY_ALREADY_LINKED");
+  const ownProvider = await db.select().from(accountIdentities).where(sql`${accountIdentities.userOpenId} = ${input.userOpenId} AND ${accountIdentities.provider} = ${input.provider}`).limit(1);
+  if (ownProvider[0] && ownProvider[0].providerAccountId !== input.providerAccountId) throw new Error("PROVIDER_ALREADY_LINKED");
+  await db.insert(accountIdentities).values(input).onDuplicateKeyUpdate({ set: {
+    providerUsername: input.providerUsername ?? null,
+    providerEmail: input.providerEmail ?? null,
+    updatedAt: new Date(),
+  }});
+  const linked = await getIdentityByProviderAccount(input.provider, input.providerAccountId);
+  if (!linked) throw new Error("IDENTITY_LINK_FAILED");
+  return linked;
+}
+
+export async function unlinkAccountIdentity(userOpenId: string, provider: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const identities = await getAccountIdentities(userOpenId);
+  if (identities.length <= 1) throw new Error("LAST_IDENTITY");
+  await db.delete(accountIdentities).where(sql`${accountIdentities.userOpenId} = ${userOpenId} AND ${accountIdentities.provider} = ${provider}`);
 }
 
 export async function recordSiteVisit(): Promise<number | null> {

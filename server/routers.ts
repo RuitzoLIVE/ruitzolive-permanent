@@ -2,10 +2,10 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { parse as parseCookieHeader } from "cookie";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { getSiteIncidents, getSiteVisitCount, recordSiteVisit } from "./db";
+import { getAccountIdentities, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity } from "./db";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -223,6 +223,11 @@ export const appRouter = router({
   site: siteRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["x"]) })).mutation(async ({ ctx, input }) => {
+      await unlinkAccountIdentity(ctx.user.openId, input.provider);
+      return { success: true } as const;
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

@@ -8,6 +8,13 @@
       "when": 1787422110715,
       "tag": "0000_handy_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1787436915408,
+      "tag": "0001_curious_kang",
+      "breakpoints": true
     }
   ]
 }

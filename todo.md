@@ -271,3 +271,40 @@
 - [x] Añadir pruebas de servidor para inicio, cancelación, state/PKCE inválidos y callback exitoso de X.
 - [x] Corregir el feedback post-login de X para que éxito y error sean visibles en /login.
 - [ ] Probar en el dominio publicado el aviso editorial y su cierre por sesión en escritorio y móvil.
+
+# Vinculación bidireccional de cuentas sociales
+
+- [x] Auditar el modelo actual de usuarios e identidad por proveedor.
+- [x] Diseñar el vínculo seguro de X con perfiles Google y Discord existentes.
+- [x] Permitir iniciar la vinculación desde sesiones Google y Discord.
+- [x] Permitir que X vuelva a autenticar en el mismo perfil vinculado sin duplicarlo.
+- [x] Bloquear conflictos cuando X ya esté asociado a otro perfil.
+- [x] Añadir interfaz de cuenta, estados y opción de desvincular con protección.
+- [x] Añadir migración, procedimientos, callbacks y pruebas de seguridad.
+- [x] Validar responsive, regresiones y publicar la funcionalidad.
+
+# Diseño confirmado de vinculación
+
+- [x] Crear una tabla de identidades vinculadas con unicidad por proveedor y cuenta externa.
+- [x] Resolver el login X hacia el openId canónico del perfil Google o Discord vinculado.
+- [x] Usar state/PKCE y la sesión activa para impedir vinculación a otro perfil.
+- [x] Mostrar la administración del vínculo únicamente a usuarios autenticados.
+
+# Corrección de regresión de pruebas
+
+- [x] Evitar que Home dependa de un contexto tRPC en render estático; conservar el acceso a /cuenta desde el flujo autenticado.
+- [x] Reejecutar TypeScript, Vitest y build después de la corrección.
+
+# Ajuste de compatibilidad del callback X
+
+- [x] Hacer tolerante el inicio OAuth de X a requests simulados sin req.query y volver a validar la suite.
+
+# Ajuste final de state X
+
+- [x] Mantener el valor OAuth state puro para compatibilidad con callbacks existentes y guardar el modo link en una cookie independiente.
+- [x] Revalidar las pruebas de rutas X después del ajuste.
+
+# Compatibilidad de mocks OAuth
+
+- [x] Mantener compatibilidad con mocks parciales de db usados por las pruebas históricas de X OAuth.
+- [x] Ejecutar suite específica y suite completa tras el ajuste.

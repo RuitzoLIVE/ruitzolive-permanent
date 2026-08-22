@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { upsertUser, createSessionToken } = vi.hoisted(() => ({
+const { upsertUser, createSessionToken, getIdentityByProviderAccount, linkAccountIdentity, authenticateRequest } = vi.hoisted(() => ({
   upsertUser: vi.fn(),
   createSessionToken: vi.fn(),
+  getIdentityByProviderAccount: vi.fn(),
+  linkAccountIdentity: vi.fn(),
+  authenticateRequest: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ upsertUser }));
-vi.mock("./_core/sdk", () => ({ sdk: { createSessionToken } }));
+vi.mock("./db", () => ({ upsertUser, getIdentityByProviderAccount, linkAccountIdentity }));
+vi.mock("./_core/sdk", () => ({ sdk: { createSessionToken, authenticateRequest } }));
 
 import { registerXOAuthRoutes } from "./_core/xOAuth";
 
@@ -38,6 +41,9 @@ describe("X OAuth routes", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     upsertUser.mockReset();
+    getIdentityByProviderAccount.mockReset().mockResolvedValue(undefined);
+    linkAccountIdentity.mockReset().mockResolvedValue(undefined);
+    authenticateRequest.mockReset().mockResolvedValue(null);
     createSessionToken.mockReset().mockResolvedValue("x-session-token");
   });
 
@@ -67,6 +73,30 @@ describe("X OAuth routes", () => {
     await captureRoutes().get("/api/auth/x/callback")!({ query: { code: "fake", state: "fake" }, headers: {}, protocol: "https" }, res);
     expect(res.statusCode).toBe(403);
     expect(res.body).toContain("verificación de seguridad");
+  });
+
+  it("requires an active session to start linking X", async () => {
+    const res = responseDouble();
+    await captureRoutes().get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, res);
+    expect(res.redirectLocation).toBe("/login?authError=x_link_requires_session");
+  });
+
+  it("links X to the active Google or Discord profile and returns to the account page", async () => {
+    authenticateRequest.mockResolvedValue({ openId: "google:existing", name: "Existing user" });
+    const routes = captureRoutes();
+    const startResponse = responseDouble();
+    await routes.get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, startResponse);
+    const state = startResponse.cookies.get("__Host-x_oauth_state")!.value;
+    const verifier = startResponse.cookies.get("__Host-x_oauth_verifier")!.value;
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: URL | RequestInfo) => {
+      if (String(input).endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "x-access", token_type: "Bearer" }), { status: 200 });
+      return new Response(JSON.stringify({ data: { id: "linked-123", name: "Ruitzo", username: "RuitzoLIVE", confirmed_email: "user@example.com" } }), { status: 200 });
+    });
+    const res = responseDouble();
+    await routes.get("/api/auth/x/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `__Host-x_oauth_state=${state}; __Host-x_oauth_verifier=${verifier}; __Host-x_oauth_intent=link; session=active` }, protocol: "https" }, res);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({ userOpenId: "google:existing", provider: "x", providerAccountId: "linked-123" }));
+    expect(res.redirectLocation).toBe("/cuenta?linked=x");
   });
 
   it("exchanges the code, loads the X identity, upserts the account and emits the shared session", async () => {

@@ -178,9 +178,9 @@ function PostCard({ post, index }: { post: (typeof posts)[number]; index: number
 }
 
 export default function Home() {
-  const [query, setQuery] = useState("");
-  const [activeTag, setActiveTag] = useState("Todos");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeTag, setActiveTag] = useState("Todos");
+  const [query, setQuery] = useState("");
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
     const haystack = `${post.title} ${post.excerpt} ${post.tags.join(" ")}`.toLowerCase();

@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, unique } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -16,6 +16,21 @@ export const users = mysqlTable("users", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
+
+/** External identities attached to one canonical local profile. */
+export const accountIdentities = mysqlTable("account_identities", {
+  id: int("id").autoincrement().primaryKey(),
+  userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+  provider: varchar("provider", { length: 32 }).notNull(),
+  providerAccountId: varchar("providerAccountId", { length: 191 }).notNull(),
+  providerUsername: varchar("providerUsername", { length: 191 }),
+  providerEmail: varchar("providerEmail", { length: 320 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  providerAccountUnique: unique("account_identities_provider_account_unique").on(table.provider, table.providerAccountId),
+  userProviderUnique: unique("account_identities_user_provider_unique").on(table.userOpenId, table.provider),
+}));
 
 export const siteVisitCounter = mysqlTable("site_visit_counter", {
   id: int("id").primaryKey(),
@@ -36,5 +51,7 @@ export const siteIncidents = mysqlTable("site_incidents", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+export type AccountIdentity = typeof accountIdentities.$inferSelect;
+export type InsertAccountIdentity = typeof accountIdentities.$inferInsert;
 export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;
 export type SiteIncident = typeof siteIncidents.$inferSelect;
