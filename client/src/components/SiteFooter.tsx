@@ -10,8 +10,8 @@ type SiteFooterProps = {
   backLabel?: string;
 };
 
-const socialLinks = [
-  { label: "Guns.lol", href: "https://guns.lol/ruitzolive", icon: Crosshair, featured: true },
+export const socialLinks = [
+  { label: "guns.lol", href: "https://guns.lol/ruitzolive", icon: Crosshair, featured: true },
   { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram, featured: false },
   { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube, featured: false },
   { label: "Twitch", href: "https://twitch.tv/ruitzolive", icon: Twitch, featured: false },

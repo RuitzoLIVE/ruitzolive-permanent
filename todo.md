@@ -64,3 +64,10 @@
 - [x] Añadir el aviso aclaratorio en la parte superior de /redes.
 - [x] Marcar guns.lol como opción recomendada/principal y mantener alternativas equivalentes.
 - [x] Validar destinos, responsive, pruebas y publicación de /redes.
+
+# Corrección de nomenclatura social
+
+- [x] Corregir cualquier etiqueta visible “gun.lol” a “guns.lol” conservando la URL correcta.
+- [x] Validar la corrección en /redes, footer y prueba automatizada.
+- [x] Ampliar la prueba de SiteFooter para verificar que el enlace destacado muestra exactamente “guns.lol”.
+- [x] Tomar una captura nueva del footer después de corregir la nomenclatura.
