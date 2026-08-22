@@ -390,3 +390,11 @@
 - [x] Repetir la importación y confirmar que la deduplicación no crea registros adicionales.
 - [x] Validar el callback programado con UID autorizado y rechazar UIDs huérfanos.
 - [x] Corregir el mock hoisted de bloggerScheduled.test.ts y repetir la suite completa.
+
+
+# Búsqueda y etiquetas del Archivo Blogger
+
+- [x] Auditar la página /archivo y la forma actual de exponer labelsJson.
+- [x] Añadir búsqueda textual y filtrado por etiquetas con estados vacíos y responsive.
+- [x] Añadir pruebas de filtrado, búsqueda y navegación del Archivo.
+- [x] Validar TypeScript, suite completa, build y publicar la mejora.
