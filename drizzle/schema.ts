@@ -38,6 +38,32 @@ export const siteVisitCounter = mysqlTable("site_visit_counter", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+export const bloggerPosts = mysqlTable("blogger_posts", {
+  id: int("id").autoincrement().primaryKey(),
+  bloggerId: varchar("bloggerId", { length: 191 }).notNull().unique(),
+  canonicalUrl: varchar("canonicalUrl", { length: 191 }).notNull().unique(),
+  title: varchar("title", { length: 500 }).notNull(),
+  slug: varchar("slug", { length: 191 }).notNull(),
+  contentHtml: text("contentHtml").notNull(),
+  excerpt: text("excerpt"),
+  publishedAt: timestamp("publishedAt").notNull(),
+  sourceUpdatedAt: timestamp("sourceUpdatedAt").notNull(),
+  importedAt: timestamp("importedAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  labelsJson: text("labelsJson"),
+});
+
+export const bloggerSyncState = mysqlTable("blogger_sync_state", {
+  id: int("id").autoincrement().primaryKey(),
+  source: varchar("source", { length: 64 }).notNull().unique(),
+  feedUrl: varchar("feedUrl", { length: 500 }).notNull(),
+  lastSuccessfulSyncAt: timestamp("lastSuccessfulSyncAt"),
+  lastSeenPublishedAt: timestamp("lastSeenPublishedAt"),
+  lastError: text("lastError"),
+  scheduleCronTaskUid: varchar("scheduleCronTaskUid", { length: 65 }).unique(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export const siteIncidents = mysqlTable("site_incidents", {
   id: int("id").autoincrement().primaryKey(),
   component: varchar("component", { length: 120 }).notNull(),
@@ -55,3 +81,5 @@ export type AccountIdentity = typeof accountIdentities.$inferSelect;
 export type InsertAccountIdentity = typeof accountIdentities.$inferInsert;
 export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;
 export type SiteIncident = typeof siteIncidents.$inferSelect;
+export type BloggerPost = typeof bloggerPosts.$inferSelect;
+export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;

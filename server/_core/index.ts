@@ -5,6 +5,7 @@ import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerXOAuthRoutes } from "./xOAuth";
+import { bloggerScheduledSyncHandler } from "../bloggerScheduled";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -38,6 +39,7 @@ async function startServer() {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerXOAuthRoutes(app);
+  app.post("/api/scheduled/blogger-sync", bloggerScheduledSyncHandler);
   // tRPC API
   app.use(
     "/api/trpc",

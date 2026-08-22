@@ -2,10 +2,12 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { parse as parseCookieHeader } from "cookie";
 import { systemRouter } from "./_core/systemRouter";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { getAccountIdentities, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity } from "./db";
+import { getAccountIdentities, getBloggerSyncState, getSiteIncidents, getSiteVisitCount, listBloggerPosts, recordSiteVisit, unlinkAccountIdentity, updateBloggerSyncState } from "./db";
+import { BLOGGER_FEED_URL, BLOGGER_SOURCE, syncBloggerFeed } from "./bloggerSync";
+import { createHeartbeatJob } from "./_core/heartbeat";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -173,6 +175,36 @@ const lastfmRouter = router({
 });
 
 
+const bloggerRouter = router({
+  posts: publicProcedure
+    .input(z.object({ limit: z.number().int().min(1).max(500).default(50) }).optional())
+    .query(({ input }) => listBloggerPosts(input?.limit ?? 50)),
+  syncNow: adminProcedure.mutation(() => syncBloggerFeed()),
+  scheduleSync: adminProcedure
+    .input(z.object({ cron: z.string().regex(/^\d+ \d+ \d+ \* \* \*$/, "Usa un cron UTC de seis campos, por ejemplo: 0 0 * * * *") }))
+    .mutation(async ({ ctx, input }) => {
+      const existing = await getBloggerSyncState(BLOGGER_SOURCE);
+      if (existing?.scheduleCronTaskUid) {
+        return { created: false as const, taskUid: existing.scheduleCronTaskUid };
+      }
+
+      const sessionToken = parseCookieHeader(ctx.req.headers.cookie ?? "")[COOKIE_NAME] ?? "";
+      const job = await createHeartbeatJob({
+        name: "blogger-sync",
+        cron: input.cron,
+        path: "/api/scheduled/blogger-sync",
+        description: "Sincronización periódica idempotente de entradas públicas de Blogger.",
+      }, sessionToken);
+
+      await updateBloggerSyncState({
+        source: BLOGGER_SOURCE,
+        feedUrl: BLOGGER_FEED_URL,
+        scheduleCronTaskUid: job.taskUid,
+      });
+      return { created: true as const, taskUid: job.taskUid, nextExecutionAt: job.nextExecutionAt ?? null };
+    }),
+});
+
 const siteRouter = router({
   registerVisit: publicProcedure.mutation(async ({ ctx }) => {
     const alreadyCounted = !shouldCountVisit(ctx.req.headers.cookie);
@@ -220,6 +252,7 @@ export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   lastfm: lastfmRouter,
+  blogger: bloggerRouter,
   site: siteRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),

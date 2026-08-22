@@ -364,3 +364,29 @@
 - [x] Actualizar Política de Privacidad con datos tratados, cookies de sesión, proveedores OAuth y terceros de métricas.
 - [x] Añadir pruebas de contenido, rutas canónicas y enlaces legales visibles.
 - [x] Validar responsive, build y publicar la actualización legal.
+
+# Sincronización Blogger → RuitzoLIVE
+
+- [ ] Auditar el feed público y las entradas existentes de `ruitzolive.blogspot.com`.
+- [ ] Elegir una estrategia compatible para importar entradas sin duplicados.
+- [ ] Diseñar deduplicación por identificador estable y URL canónica de Blogger.
+- [x] Importar las entradas existentes al archivo de RuitzoLIVE.
+- [ ] Preparar sincronización de futuras entradas con ejecución programada y reintentos.
+- [x] Añadir pruebas de importación, deduplicación, errores y seguridad.
+
+# Seguridad del cron Blogger
+
+- [ ] Validar en el callback programado que el task UID pertenece al estado Blogger antes de ejecutar la sincronización.
+- [ ] Preservar scheduleCronTaskUid cuando syncBloggerFeed actualiza resultados o errores.
+- [ ] Añadir pruebas del rechazo cron-only y del task UID huérfano.
+
+# Corrección de prueba Blogger
+
+- [ ] Corregir el mock hoisted de bloggerScheduled.test.ts usando vi.hoisted y repetir la suite completa.
+
+# Cierre operativo de sincronización Blogger
+
+- [x] Ejecutar la importación inicial real del feed Atom y confirmar el total de entradas.
+- [x] Repetir la importación y confirmar que la deduplicación no crea registros adicionales.
+- [x] Validar el callback programado con UID autorizado y rechazar UIDs huérfanos.
+- [x] Corregir el mock hoisted de bloggerScheduled.test.ts y repetir la suite completa.
