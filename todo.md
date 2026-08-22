@@ -256,5 +256,18 @@
 
 # Publicación del aviso editorial
 
-- [ ] Guardar un checkpoint/publicación después de implementar el aviso editorial de contenido nuevo.
-- [ ] Comprobar en la versión publicada que Home muestra el aviso y que el cierre por sesión funciona sin desbordes en escritorio y móvil.
+- [x] Guardar un checkpoint/publicación después de implementar el aviso editorial de contenido nuevo.
+- [x] Comprobar en la versión publicada que Home muestra el aviso y que el cierre por sesión funciona sin desbordes en escritorio y móvil.
+
+# Configuración X OAuth 2.0
+
+- [x] Confirmar configuración OAuth 2.0, callback y scopes mínimos de X.
+- [x] Crear la aplicación de X y obtener Client ID y Client Secret.
+- [x] Cargar las credenciales de X mediante el gestor seguro, nunca por chat.
+- [x] Validar e implementar el flujo X sin romper Manus, Google ni Discord.
+
+# Cierre pendiente X OAuth y aviso público
+
+- [x] Añadir pruebas de servidor para inicio, cancelación, state/PKCE inválidos y callback exitoso de X.
+- [x] Corregir el feedback post-login de X para que éxito y error sean visibles en /login.
+- [ ] Probar en el dominio publicado el aviso editorial y su cierre por sesión en escritorio y móvil.

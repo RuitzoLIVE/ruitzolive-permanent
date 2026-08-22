@@ -9,7 +9,7 @@ const asset = {
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
 };
 
-type SocialProvider = "google" | "discord";
+type SocialProvider = "google" | "discord" | "x";
 
 export default function Login() {
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
@@ -21,8 +21,9 @@ export default function Login() {
     const authError = params.get("authError");
     if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
     if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
+    if (auth === "x") setAuthNotice("Sesión iniciada con X.");
     if (authError) {
-      const provider = authError.startsWith("discord_") ? "Discord" : authError.startsWith("manus_") ? "Manus" : "Google";
+      const provider = authError.startsWith("discord_") ? "Discord" : authError.startsWith("x_") ? "X" : authError.startsWith("manus_") ? "Manus" : "Google";
       setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
     }
     if (auth || authError) window.history.replaceState({}, "", window.location.pathname);
@@ -63,6 +64,9 @@ export default function Login() {
             </a>
             <a className={`login-method focus-ring login-method--discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>
               <span><strong>{socialLoading === "discord" ? "Conectando..." : "Discord"}</strong><small>Cuenta de Discord</small></span>{socialLoading === "discord" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+            </a>
+            <a className={`login-method focus-ring login-method--x ${socialLoading === "x" ? "is-loading" : ""}`} href="/api/auth/x/start" onClick={(event) => startSocialLogin("x", event)} aria-disabled={socialLoading === "x"}>
+              <span><strong>{socialLoading === "x" ? "Conectando..." : "X"}</strong><small>Cuenta de X</small></span>{socialLoading === "x" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
           </div>
 

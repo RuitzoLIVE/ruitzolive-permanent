@@ -39,6 +39,7 @@ describe("Login interactions and accessible entry points", () => {
     expect(startLoginMock).toHaveBeenCalledOnce();
     expect(screen.getByRole("link", { name: /google/i }).getAttribute("href")).toBe("/api/auth/google/start");
     expect(screen.getByRole("link", { name: /discord/i }).getAttribute("href")).toBe("/api/auth/discord/start");
+    expect(screen.getByRole("link", { name: /Cuenta de X/i }).getAttribute("href")).toBe("/api/auth/x/start");
   });
 
   it("navigates through one profile entry to /login at desktop and mobile widths", async () => {
@@ -68,6 +69,7 @@ describe("Login interactions and accessible entry points", () => {
       screen.getByRole("button", { name: /manus/i }),
       screen.getByRole("link", { name: /google/i }),
       screen.getByRole("link", { name: /discord/i }),
+      screen.getByRole("link", { name: /Cuenta de X/i }),
       screen.getByRole("link", { name: "Condiciones del Servicio" }),
       screen.getByRole("link", { name: "Política de Privacidad" }),
     ];
@@ -86,5 +88,6 @@ describe("Login interactions and accessible entry points", () => {
     render(<Login />);
     expect(screen.getByRole("button", { name: /manus/i }).className).toContain("focus-ring");
     expect(screen.getByRole("link", { name: /google/i }).className).toContain("focus-ring");
+    expect(screen.getByRole("link", { name: /Cuenta de X/i }).className).toContain("focus-ring");
   });
 });

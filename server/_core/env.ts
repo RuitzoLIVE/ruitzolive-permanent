@@ -12,4 +12,6 @@ export const ENV = {
   googleOAuthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
   discordOAuthClientId: process.env.DISCORD_OAUTH_CLIENT_ID ?? "",
   discordOAuthClientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET ?? "",
+  xOAuthClientId: process.env.X_OAUTH_CLIENT_ID ?? "",
+  xOAuthClientSecret: process.env.X_OAUTH_CLIENT_SECRET ?? "",
 };

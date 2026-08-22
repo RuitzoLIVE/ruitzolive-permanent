@@ -14,6 +14,7 @@ describe("Login page", () => {
     expect(html).toContain("Manus");
     expect(html).toContain("Google");
     expect(html).toContain("Discord");
+    expect(html).toContain("X");
     expect(html).toContain('href="/terminos-de-servicio"');
     expect(html).toContain('href="/politica-de-privacidad"');
   });
@@ -25,5 +26,6 @@ describe("Login page", () => {
     expect(html).toContain('aria-label="Métodos de inicio de sesión"');
     expect(html).toContain('href="/api/auth/google/start"');
     expect(html).toContain('href="/api/auth/discord/start"');
+    expect(html).toContain('href="/api/auth/x/start"');
   });
 });
