@@ -118,3 +118,26 @@
 - [x] Implementar deduplicación temporal real del contador antes de afirmar “Visitas sin inflación” en /estado.
 - [x] Añadir pruebas de que recargas y renders repetidos no incrementan la misma visita.
 - [ ] Guardar un checkpoint/publicación posterior al informe editorial y al contador corregido.
+
+# Notificaciones personalizadas
+
+- [ ] Definir si las notificaciones serán avisos en pantalla, un centro persistente para usuarios o ambos.
+- [ ] Revisar el soporte existente de notificaciones y sus requisitos de autenticación.
+- [ ] Implementar notificaciones personalizadas con estados de lectura, carga y error.
+- [ ] Añadir pruebas y validar la experiencia responsive y accesible.
+- [ ] Guardar y publicar la funcionalidad final.
+
+# Alcance confirmado: contenido nuevo y acceso social
+
+- [ ] Mostrar notificaciones de contenido nuevo a visitantes y usuarios autenticados.
+- [ ] Definir la fuente editorial de cada aviso para evitar notificaciones inventadas o duplicadas.
+- [ ] Revisar y preparar inicio de sesión adicional con Google, X y Discord, manteniendo Manus OAuth.
+- [ ] Gestionar credenciales, callbacks, estados de carga y errores de cada proveedor social.
+- [ ] Añadir pruebas, validar accesibilidad/responsive y publicar las funciones confirmadas.
+
+# Guía de conectores OAuth
+
+- [x] Documentar pasos oficiales para crear la aplicación OAuth de Google.
+- [x] Documentar pasos oficiales para crear la aplicación OAuth de X.
+- [x] Documentar pasos oficiales para crear la aplicación OAuth de Discord.
+- [x] Indicar callbacks, permisos, credenciales y buenas prácticas de seguridad para RuitzoLIVE.
