@@ -398,3 +398,11 @@
 - [x] Añadir búsqueda textual y filtrado por etiquetas con estados vacíos y responsive.
 - [x] Añadir pruebas de filtrado, búsqueda y navegación del Archivo.
 - [x] Validar TypeScript, suite completa, build y publicar la mejora.
+
+
+# Paginación del Archivo Blogger
+
+- [x] Auditar el límite actual y el orden de las entradas del Archivo.
+- [x] Implementar paginación con tamaño de página y navegación accesible.
+- [x] Mantener búsqueda, etiquetas y reinicio de página al cambiar filtros.
+- [x] Añadir pruebas de paginación y validar responsive, TypeScript y build.

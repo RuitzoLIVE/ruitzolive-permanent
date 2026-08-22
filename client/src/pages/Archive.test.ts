@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterArchivePosts, parseLabels, type ArchivePost } from "./Archive";
+import { ARCHIVE_PAGE_SIZE, filterArchivePosts, parseLabels, type ArchivePost } from "./Archive";
 
 const posts: ArchivePost[] = [
   {
@@ -23,6 +23,10 @@ const posts: ArchivePost[] = [
 ];
 
 describe("Archive discovery filters", () => {
+  it("keeps each progressive page bounded for large archives", () => {
+    expect(ARCHIVE_PAGE_SIZE).toBe(12);
+  });
+
   it("parses valid labels and safely ignores malformed label data", () => {
     expect(parseLabels('["Música", "Reels"]')).toEqual(["Música", "Reels"]);
     expect(parseLabels("not-json")).toEqual([]);

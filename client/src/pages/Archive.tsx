@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Loader2, Radio, Search, Tag, X } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -42,15 +42,32 @@ export function filterArchivePosts(posts: ArchivePost[], query: string, selected
   });
 }
 
+export const ARCHIVE_PAGE_SIZE = 12;
+
 export default function Archive() {
-  const { data: posts, isLoading, isError } = trpc.blogger.posts.useQuery({ limit: 500 });
+  const [page, setPage] = useState(0);
+  const [allPosts, setAllPosts] = useState<ArchivePost[]>([]);
+  const { data: pagePosts, isLoading, isFetching, isError } = trpc.blogger.posts.useQuery({
+    limit: ARCHIVE_PAGE_SIZE,
+    offset: page * ARCHIVE_PAGE_SIZE,
+  });
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
 
-  const postsWithLabels = useMemo(() => (posts ?? []).map(post => ({
+  useEffect(() => {
+    if (!pagePosts) return;
+    setAllPosts(current => {
+      if (page === 0) return pagePosts;
+      const byId = new Map(current.map(post => [post.bloggerId, post]));
+      pagePosts.forEach(post => byId.set(post.bloggerId, post));
+      return Array.from(byId.values());
+    });
+  }, [page, pagePosts]);
+
+  const postsWithLabels = useMemo(() => allPosts.map(post => ({
     post,
     labels: parseLabels(post.labelsJson),
-  })), [posts]);
+  })), [allPosts]);
 
   const tags = useMemo(() => {
     const unique = new Map<string, string>();
@@ -67,6 +84,7 @@ export default function Archive() {
   );
 
   const hasFilters = query.trim().length > 0 || selectedTag !== "all";
+  const hasMore = pagePosts?.length === ARCHIVE_PAGE_SIZE;
 
   return (
     <main className="archive-page container py-12 md:py-20">
@@ -79,13 +97,13 @@ export default function Archive() {
         <Link href="/" className="text-link">← Volver al inicio</Link>
       </header>
 
-      {isLoading && (
+      {isLoading && allPosts.length === 0 && (
         <div className="archive-state" role="status"><Loader2 className="animate-spin" size={18} /> Cargando archivo…</div>
       )}
-      {isError && (
+      {isError && allPosts.length === 0 && (
         <div className="archive-state archive-state--error" role="alert">No se pudo cargar el archivo sincronizado. Intenta nuevamente más tarde.</div>
       )}
-      {!isLoading && !isError && posts && posts.length > 0 && (
+      {!isLoading && !isError && allPosts.length > 0 && (
         <section className="archive-filters" aria-label="Filtrar entradas">
           <label className="archive-search">
             <Search size={17} aria-hidden="true" />
@@ -108,7 +126,7 @@ export default function Archive() {
             </select>
           </label>
           <p className="archive-filter-count" aria-live="polite">
-            {filteredPosts.length} de {posts.length} {posts.length === 1 ? "entrada" : "entradas"}
+            {filteredPosts.length} de {allPosts.length} {allPosts.length === 1 ? "entrada" : "entradas"}
           </p>
           {hasFilters && (
             <button type="button" className="archive-clear" onClick={() => { setQuery(""); setSelectedTag("all"); }}>
@@ -117,10 +135,10 @@ export default function Archive() {
           )}
         </section>
       )}
-      {!isLoading && !isError && (!posts || posts.length === 0) && (
+      {!isLoading && !isError && allPosts.length === 0 && (
         <div className="archive-state">Todavía no hay entradas sincronizadas.</div>
       )}
-      {!isLoading && !isError && posts && posts.length > 0 && filteredPosts.length === 0 && (
+      {!isLoading && !isError && allPosts.length > 0 && filteredPosts.length === 0 && (
         <div className="archive-state archive-state--empty" role="status">
           No encontramos entradas con esos filtros. Prueba otra palabra o selecciona “Todas las etiquetas”.
         </div>
@@ -151,6 +169,19 @@ export default function Archive() {
           );
         })}
       </section>
+      {!isLoading && !isError && allPosts.length > 0 && (hasMore || isFetching) && (
+        <div className="archive-pagination">
+          <p aria-live="polite">Mostrando {allPosts.length} entradas cargadas</p>
+          <button
+            type="button"
+            className="archive-load-more"
+            onClick={() => setPage(current => current + 1)}
+            disabled={isFetching}
+          >
+            {isFetching ? <><Loader2 size={16} className="animate-spin" /> Cargando…</> : "Cargar más entradas"}
+          </button>
+        </div>
+      )}
     </main>
   );
 }

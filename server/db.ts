@@ -161,10 +161,13 @@ export async function upsertBloggerPost(input: {
   return rows[0];
 }
 
-export async function listBloggerPosts(limit = 50): Promise<BloggerPost[]> {
+export async function listBloggerPosts(limit = 50, offset = 0): Promise<BloggerPost[]> {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(bloggerPosts).orderBy(desc(bloggerPosts.publishedAt)).limit(limit);
+  return db.select().from(bloggerPosts)
+    .orderBy(desc(bloggerPosts.publishedAt))
+    .limit(limit)
+    .offset(offset);
 }
 
 export async function getBloggerSyncState(source: string): Promise<BloggerSyncState | undefined> {

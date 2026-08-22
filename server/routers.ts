@@ -177,8 +177,11 @@ const lastfmRouter = router({
 
 const bloggerRouter = router({
   posts: publicProcedure
-    .input(z.object({ limit: z.number().int().min(1).max(500).default(50) }).optional())
-    .query(({ input }) => listBloggerPosts(input?.limit ?? 50)),
+    .input(z.object({
+      limit: z.number().int().min(1).max(100).default(50),
+      offset: z.number().int().min(0).max(10000).default(0),
+    }).optional())
+    .query(({ input }) => listBloggerPosts(input?.limit ?? 50, input?.offset ?? 0)),
   syncNow: adminProcedure.mutation(() => syncBloggerFeed()),
   scheduleSync: adminProcedure
     .input(z.object({ cron: z.string().regex(/^\d+ \d+ \d+ \* \* \*$/, "Usa un cron UTC de seis campos, por ejemplo: 0 0 * * * *") }))
