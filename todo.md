@@ -357,3 +357,10 @@
 - [x] Verificar que resuelve `RuitzoLIVE` sin API privada y usar únicamente el embed público expuesto.
 - [x] Sustituir el fallback de Twitch por el embed público fiable de livecounts.io.
 - [x] Añadir pruebas y documentar el resultado antes de publicar.
+
+# Actualización legal por funciones recientes
+
+- [x] Actualizar Términos de Servicio con OAuth multi-proveedor, vinculación de cuentas, avisos editoriales y embeds sociales.
+- [x] Actualizar Política de Privacidad con datos tratados, cookies de sesión, proveedores OAuth y terceros de métricas.
+- [x] Añadir pruebas de contenido, rutas canónicas y enlaces legales visibles.
+- [x] Validar responsive, build y publicar la actualización legal.

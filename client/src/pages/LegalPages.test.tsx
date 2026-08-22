@@ -43,4 +43,14 @@ describe("Public legal pages", () => {
     expect(privacy).toContain("Política de Privacidad");
     expect(privacy).toContain("DOCUMENTO 02 / PRIVACIDAD");
   });
+
+  it("documents current social authentication, account linking and third-party counters", () => {
+    const terms = renderToStaticMarkup(<TermsOfService />);
+    const privacy = renderToStaticMarkup(<PrivacyPolicy />);
+    expect(terms).toContain("Vinculación de cuentas");
+    expect(terms).toContain("livecounts.nl y livecounts.io");
+    expect(privacy).toContain("Vinculación entre proveedores");
+    expect(privacy).toContain("livecounts.nl y livecounts.io");
+    expect(privacy).toContain("aviso editorial");
+  });
 });
