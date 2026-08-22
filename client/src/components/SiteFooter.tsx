@@ -1,8 +1,9 @@
+import React, { useEffect, useState } from "react";
 import { Crosshair, Eye, Instagram, MessageCircle, Music2, Twitch, Youtube } from "lucide-react";
-import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 export const getCopyrightYear = (date = new Date()) => date.getFullYear();
+export const retroCounterClassName = "footer__visit-digits footer__visit-digits--retro";
 
 type SiteFooterProps = {
   description?: string;
@@ -49,7 +50,7 @@ export default function SiteFooter({
         <p>{description}</p>
         <div className="footer__visit-counter" aria-label={visitCount === null ? "Contador de visitas no disponible" : `Visitas totales: ${visitCount}`}>
           <span className="footer__visit-label"><Eye size={12} /> VISITAS</span>
-          <span className="footer__visit-digits" aria-hidden="true">{formatCounter(visitCount)}</span>
+          <span className={retroCounterClassName} aria-hidden="true">{formatCounter(visitCount)}</span>
         </div>
       </div>
       <div className="footer__connectivity">

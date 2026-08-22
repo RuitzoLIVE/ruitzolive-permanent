@@ -71,3 +71,13 @@
 - [x] Validar la corrección en /redes, footer y prueba automatizada.
 - [x] Ampliar la prueba de SiteFooter para verificar que el enlace destacado muestra exactamente “guns.lol”.
 - [x] Tomar una captura nueva del footer después de corregir la nomenclatura.
+
+# Refinamiento del contador retro
+
+- [x] Añadir brillo LED y borde/bezel clásico dosmilero al contador de visitas.
+- [x] Validar que el contador conserve tamaño diminuto, contraste y responsive.
+- [x] Añadir una prueba automatizada del markup/clase del contador retro y su variante compacta en móvil.
+- [x] Documentar reglas responsive específicas del contador y footer para respaldar la validación visual.
+- [x] Añadir una prueba frontend que renderice SiteFooter y confirme la clase retro en el markup real.
+- [x] Añadir una verificación automatizada de la regla compacta móvil asociada al contador retro.
+- [x] Añadir una verificación automatizada que inspeccione la regla CSS móvil compacta del contador retro.
