@@ -155,3 +155,4 @@
 - [x] Explicar cómo crear el Client ID y Client Secret de X.
 - [x] Explicar cómo crear el Client ID y Client Secret de Discord.
 - [x] Mapear cada valor al campo seguro correspondiente del proyecto y explicar la validación.
+- [x] Configurar las variables seguras de Google OAuth y validar el par Client ID/Client Secret con una solicitud controlada al endpoint oficial de token.
