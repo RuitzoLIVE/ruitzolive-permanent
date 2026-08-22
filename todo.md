@@ -367,22 +367,22 @@
 
 # Sincronización Blogger → RuitzoLIVE
 
-- [ ] Auditar el feed público y las entradas existentes de `ruitzolive.blogspot.com`.
-- [ ] Elegir una estrategia compatible para importar entradas sin duplicados.
-- [ ] Diseñar deduplicación por identificador estable y URL canónica de Blogger.
+- [x] Auditar el feed público y las entradas existentes de `ruitzolive.blogspot.com`.
+- [x] Elegir una estrategia compatible para importar entradas sin duplicados.
+- [x] Diseñar deduplicación por identificador estable y URL canónica de Blogger.
 - [x] Importar las entradas existentes al archivo de RuitzoLIVE.
-- [ ] Preparar sincronización de futuras entradas con ejecución programada y reintentos.
+- [x] Preparar sincronización de futuras entradas con ejecución programada y reintentos.
 - [x] Añadir pruebas de importación, deduplicación, errores y seguridad.
 
 # Seguridad del cron Blogger
 
-- [ ] Validar en el callback programado que el task UID pertenece al estado Blogger antes de ejecutar la sincronización.
-- [ ] Preservar scheduleCronTaskUid cuando syncBloggerFeed actualiza resultados o errores.
-- [ ] Añadir pruebas del rechazo cron-only y del task UID huérfano.
+- [x] Validar en el callback programado que el task UID pertenece al estado Blogger antes de ejecutar la sincronización.
+- [x] Preservar scheduleCronTaskUid cuando syncBloggerFeed actualiza resultados o errores.
+- [x] Añadir pruebas del rechazo cron-only y del task UID huérfano.
 
 # Corrección de prueba Blogger
 
-- [ ] Corregir el mock hoisted de bloggerScheduled.test.ts usando vi.hoisted y repetir la suite completa.
+- [x] Corregir el mock hoisted de bloggerScheduled.test.ts usando vi.hoisted y repetir la suite completa.
 
 # Cierre operativo de sincronización Blogger
 
