@@ -81,3 +81,22 @@
 - [x] Añadir una prueba frontend que renderice SiteFooter y confirme la clase retro en el markup real.
 - [x] Añadir una verificación automatizada de la regla compacta móvil asociada al contador retro.
 - [x] Añadir una verificación automatizada que inspeccione la regla CSS móvil compacta del contador retro.
+
+# Menú móvil: acceso a Redes y Estado
+
+- [x] Verificar si /redes y /estado están visibles en el menú móvil y evitar duplicados.
+- [x] Ajustar la navegación móvil para mostrar ambas rutas si falta alguna.
+- [x] Validar la interacción del menú y las rutas /redes y /estado en móvil.
+- [ ] Verificar visualmente el menú móvil abierto mostrando explícitamente Redes y Estado.
+- [ ] Comprobar la navegación móvil real a /redes y /estado y el cierre del menú tras seleccionar cada ruta.
+
+# Inventario de páginas en /estado
+
+- [x] Añadir a /estado un listado de todas las páginas públicas existentes.
+- [x] Presentar el inventario con celdas visuales tipo hoja de cálculo, sin usar un archivo Excel.
+- [x] Mostrar el estado verificable de cada ruta y conservar la adaptación responsive.
+- [x] Añadir prueba, ejecutar validaciones y publicar la actualización.
+- [x] Comprobar cada ruta pública individualmente desde /estado y mostrar su propio estado, sin reutilizar únicamente la señal global.
+- [x] Guardar un checkpoint nuevo posterior al inventario y validar la versión publicada.
+- [ ] Guardar un nuevo checkpoint posterior al mapa de páginas de /estado.
+- [ ] Validar la versión publicada del checkpoint y confirmar el inventario con estados por ruta.

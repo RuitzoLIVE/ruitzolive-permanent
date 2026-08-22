@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { getPageStatus, publicPages } from "./Status";
+
+describe("Status public page inventory", () => {
+  it("lists each public route exactly once", () => {
+    expect(publicPages.map(page => page.path)).toEqual([
+      "/",
+      "/ruitzolistening",
+      "/media",
+      "/redes",
+      "/estado",
+    ]);
+    expect(new Set(publicPages.map(page => page.path)).size).toBe(publicPages.length);
+    expect(publicPages.every(page => page.name && page.description)).toBe(true);
+  });
+
+  it("classifies each route from its own HTTP response", () => {
+    expect(getPageStatus(200, true)).toBe("operational");
+    expect(getPageStatus(503, false)).toBe("degraded");
+    expect(getPageStatus(404, false)).toBe("unknown");
+  });
+});

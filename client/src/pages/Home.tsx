@@ -22,6 +22,15 @@ const asset = {
   mark: "/manus-storage/ruitzolive-mark_df40bd4d.png",
 };
 
+export const primaryNavLinks = [
+  { label: "Archivo", href: "#archivo" },
+  { label: "Sobre Ruitzo", href: "#sobre" },
+  { label: "Media", href: "/media" },
+  { label: "Listening", href: "/ruitzolistening" },
+  { label: "Redes", href: "/redes" },
+  { label: "Estado", href: "/estado" },
+] as const;
+
 const socialLinks = [
   { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube },
   { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram },
@@ -157,10 +166,7 @@ export default function Home() {
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
-            <a href="#archivo" onClick={() => setMenuOpen(false)}>Archivo</a>
-            <a href="#sobre" onClick={() => setMenuOpen(false)}>Sobre Ruitzo</a>
-            <a href="/media" onClick={() => setMenuOpen(false)}>Media</a>
-            <a href="/ruitzolistening" onClick={() => setMenuOpen(false)}>Listening</a>
+            {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
           </nav>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
