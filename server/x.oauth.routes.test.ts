@@ -64,6 +64,8 @@ describe("X OAuth routes", () => {
     expect(location.searchParams.get("code_challenge")).toBeTruthy();
     expect(location.searchParams.get("code_challenge_method")).toBe("S256");
     expect(location.searchParams.get("scope")).toContain("users.read");
+    expect(location.searchParams.get("scope")).toContain("tweet.read");
+    expect(location.searchParams.get("scope")).not.toContain("users.email");
   });
 
   it("returns to /login when X access is cancelled", async () => {
@@ -190,6 +192,8 @@ describe("X OAuth routes", () => {
     }, res);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1]?.[0])).toBe("https://api.x.com/2/users/me?user.fields=profile_image_url");
+    expect((fetchMock.mock.calls[1]?.[1] as RequestInit).headers).toEqual({ Authorization: "Bearer x-access" });
     expect(upsertUser).toHaveBeenCalledWith(expect.objectContaining({ openId: "x:987", name: "RuitzoLIVE", email: "user@example.com", loginMethod: "x" }));
     expect(createSessionToken).toHaveBeenCalledWith("x:987", expect.objectContaining({ expiresInMs: expect.any(Number) }));
     expect(res.redirectLocation).toBe("/cuenta");

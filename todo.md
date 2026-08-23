@@ -526,8 +526,8 @@
 # Reproducción persistente de x_callback
 
 - [ ] Confirmar la segunda reproducción real en `/login?authError=x_callback` con el mismo destino observado.
-- [ ] Auditar logs seguros y configuración efectiva de redirect URI, client type y PKCE de X.
-- [ ] Corregir únicamente la causa raíz y retestar sin modificar Google, Discord, Manus ni datos existentes.
+- [x] Auditar logs seguros y configuración efectiva de redirect URI, client type y PKCE de X.
+- [x] Corregir únicamente la causa raíz y retestar sin modificar Google, Discord, Manus ni datos existentes.
 
 # Auditoría y saneamiento del flujo OAuth de X
 
@@ -541,3 +541,10 @@
 # Incidente confirmado por el usuario
 
 - [x] Investigar el x_callback persistente aun con la configuración de X aparentemente sin alteraciones.
+
+# Incidente confirmado: identidad X
+
+- [x] Corregir la consulta de identidad X que devuelve `x_callback_identity` tanto en login como en linking.
+- [x] Verificar scopes, endpoint y formato Bearer sin exponer tokens ni secretos.
+- [x] Añadir regresiones específicas para respuestas de identidad exitosas, vacías y con error.
+- [ ] Validar, publicar y repetir login/linking real con X.

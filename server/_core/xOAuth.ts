@@ -129,7 +129,7 @@ async function exchangeCode(code: string, redirectUri: string, verifier: string)
 
 async function fetchIdentity(accessToken: string, tokenType = "Bearer") {
   const response = await fetch(
-    "https://api.x.com/2/users/me?user.fields=confirmed_email,profile_image_url",
+    "https://api.x.com/2/users/me?user.fields=profile_image_url",
     {
       headers: { Authorization: `${tokenType} ${accessToken}` },
       signal: AbortSignal.timeout(10_000),
@@ -198,7 +198,7 @@ export function registerXOAuthRoutes(app: Express) {
       response_type: "code",
       client_id: ENV.xOAuthClientId,
       redirect_uri: redirectUri,
-      scope: "users.read users.email",
+      scope: "users.read tweet.read",
       state,
       code_challenge: challenge,
       code_challenge_method: "S256",
