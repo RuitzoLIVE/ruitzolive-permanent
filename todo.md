@@ -447,3 +447,10 @@
 - [x] Revisar state, nonce, PKCE, redirect URI, scopes y token exchange por proveedor.
 - [x] Ajustar callbacks y linking solo donde exista una discrepancia confirmada.
 - [x] Añadir pruebas de regresión y documentar requisitos de configuración externa.
+
+
+# Verificación final de métodos OAuth en base de datos
+
+- [x] Consultar usuarios e identidades existentes sin insertar datos de prueba.
+- [x] Comparar loginMethod y proveedores vinculados contra el esquema permitido.
+- [x] Documentar cualquier inconsistencia real y separar límites de validación OAuth en vivo: no hubo inconsistencias; la base está vacía de identidades vinculadas y la validación OAuth en vivo sigue requiriendo una cuenta real.
