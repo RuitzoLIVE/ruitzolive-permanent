@@ -1,4 +1,5 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
 import { AccountIdentity, InsertUser, accountIdentities, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -145,12 +146,39 @@ export async function getAccountProfile(userOpenId: string) {
   if (!user) return undefined;
   const identities = await getAccountIdentities(userOpenId);
   const providerAvatarUrl = identities.find(identity => Boolean(identity.providerAvatarUrl))?.providerAvatarUrl ?? null;
+  const selectedProviderAvatar = user.avatarSource === "google" || user.avatarSource === "discord"
+    ? identities.find(identity => identity.provider === user.avatarSource)?.providerAvatarUrl ?? null
+    : null;
+  const gravatarUrl = user.avatarSource === "gravatar" && user.email ? getGravatarUrl(user.email) : null;
+  const avatarUrl = user.avatarSource === "custom"
+    ? user.avatarUrl
+    : selectedProviderAvatar ?? gravatarUrl ?? user.avatarUrl ?? providerAvatarUrl;
+  const avatarSource = avatarUrl
+    ? user.avatarSource === "custom" && user.avatarUrl
+      ? "custom"
+      : selectedProviderAvatar
+        ? user.avatarSource
+        : gravatarUrl
+          ? "gravatar"
+          : user.avatarUrl
+            ? "custom"
+            : "provider"
+    : "default";
   return {
     ...user,
-    avatarUrl: user.avatarUrl ?? providerAvatarUrl,
-    avatarSource: user.avatarUrl ? "custom" as const : providerAvatarUrl ? "provider" as const : "default" as const,
+    avatarUrl,
+    customAvatarUrl: user.avatarUrl,
+    avatarSource,
+    availableAvatarSources: identities
+      .filter(identity => (identity.provider === "google" || identity.provider === "discord") && Boolean(identity.providerAvatarUrl))
+      .map(identity => ({ provider: identity.provider, label: identity.provider === "google" ? "Google" : "Discord", avatarUrl: identity.providerAvatarUrl! })),
     identities,
   };
+}
+
+export function getGravatarUrl(email: string, size = 256): string {
+  const hash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+  return `https://gravatar.com/avatar/${hash}?s=${size}&r=g&d=404`;
 }
 
 export async function updateAccountProfile(userOpenId: string, input: {
@@ -158,6 +186,7 @@ export async function updateAccountProfile(userOpenId: string, input: {
   nickname?: string | null;
   avatarUrl?: string | null;
   avatarKey?: string | null;
+  avatarSource?: string | null;
   bannerUrl?: string | null;
   bannerKey?: string | null;
 }) {

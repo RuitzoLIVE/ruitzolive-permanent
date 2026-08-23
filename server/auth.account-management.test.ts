@@ -83,3 +83,44 @@ describe("auth.updateProfile", () => {
     expect(save).toHaveBeenCalledWith("google:profile-owner", { displayName: "Ruitzo Personalizado", nickname: "ruitzolive" });
   });
 });
+
+describe("auth.selectAvatarSource", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("permite guardar una fuente Google que existe en las identidades del perfil activo", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      avatarUrl: "https://cdn.example/google-avatar.png",
+      avatarKey: null,
+      identities: [{ provider: "google", providerAvatarUrl: "https://cdn.example/google-avatar.png" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.selectAvatarSource({ source: "google" });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "google" });
+  });
+
+  it("rechaza una fuente de proveedor sin foto en la cuenta autenticada", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      avatarUrl: null,
+      avatarKey: null,
+      identities: [{ provider: "google", providerAvatarUrl: "https://cdn.example/google-avatar.png" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await expect(appRouter.createCaller(ctx).auth.selectAvatarSource({ source: "discord" })).rejects.toThrow("AVATAR_SOURCE_UNAVAILABLE");
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("no consulta ni ofrece Gravatar si el perfil no tiene correo", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({ openId: "google:profile-owner", email: null } as never);
+    const { ctx } = contextFor();
+    await expect(appRouter.createCaller(ctx).auth.checkGravatar()).resolves.toEqual({ available: false });
+  });
+});

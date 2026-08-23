@@ -581,3 +581,11 @@
 - [x] Mostrar la foto de perfil activa en el botón circular de sesión y conservar la silueta por defecto cuando no haya sesión.
 - [x] Usar almacenamiento S3 y datos de perfil seguros, con migración de esquema y sin datos fantasma u huérfanos.
 - [x] Añadir regresiones de vinculación, sesión, cierre, eliminación, personalización, responsive y accesibilidad; validar y publicar.
+
+# Selección de foto por proveedor
+
+- [x] Inventariar las fotos disponibles de Google y Discord en identidades ya vinculadas, sin inventar fuentes inexistentes.
+- [x] Permitir elegir explícitamente la foto de Google, Discord, una imagen personalizada o Gravatar como fuente de avatar cuando exista.
+- [x] Implementar Gravatar como opción voluntaria basada en el hash del correo, sin almacenar ni mostrar el correo adicionalmente.
+- [x] Conservar un respaldo seguro: si una fuente no tiene imagen, no debe ofrecerse ni sustituir la foto actual.
+- [x] Añadir pruebas de fuentes, privacidad, fallback, accesibilidad y responsive; validar y publicar.

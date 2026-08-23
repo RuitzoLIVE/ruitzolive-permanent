@@ -15,6 +15,7 @@ export const users = mysqlTable("users", {
   loginMethod: varchar("loginMethod", { length: 64 }),
   avatarUrl: varchar("avatarUrl", { length: 500 }),
   avatarKey: varchar("avatarKey", { length: 500 }),
+  avatarSource: varchar("avatarSource", { length: 32 }),
   bannerUrl: varchar("bannerUrl", { length: 500 }),
   bannerKey: varchar("bannerKey", { length: 500 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),

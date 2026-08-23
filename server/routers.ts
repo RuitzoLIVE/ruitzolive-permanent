@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { deletePublicAccount, getAccountIdentities, getAccountProfile, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
+import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
@@ -50,6 +50,7 @@ const profileImageInput = z.object({
   kind: z.enum(["avatar", "banner"]),
   dataUrl: z.string().min(32).max(3_000_000),
 });
+const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "gravatar", "custom"]) });
 
 function decodeProfileImage(dataUrl: string) {
   const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
@@ -58,6 +59,15 @@ function decodeProfileImage(dataUrl: string) {
   if (!bytes.length || bytes.length > PROFILE_IMAGE_MAX_BYTES) throw new Error("IMAGE_TOO_LARGE");
   const extension = match[1] === "image/jpeg" ? "jpg" : match[1].split("/")[1];
   return { bytes, contentType: match[1], extension };
+}
+
+async function hasGravatar(email: string): Promise<boolean> {
+  try {
+    const response = await fetch(getGravatarUrl(email), { method: "HEAD", redirect: "follow" });
+    return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
+  } catch {
+    return false;
+  }
 }
 const LASTFM_RETRY_DELAYS_MS = [350, 900] as const;
 
@@ -252,12 +262,29 @@ export const appRouter = router({
       const image = decodeProfileImage(input.dataUrl);
       const uploaded = await storagePut(`accounts/${encodeURIComponent(ctx.user.openId)}/${input.kind}.${image.extension}`, image.bytes, image.contentType);
       return updateAccountProfile(ctx.user.openId, input.kind === "avatar"
-        ? { avatarUrl: uploaded.url, avatarKey: uploaded.key }
+        ? { avatarUrl: uploaded.url, avatarKey: uploaded.key, avatarSource: "custom" }
         : { bannerUrl: uploaded.url, bannerKey: uploaded.key });
     }),
     resetProfileImage: protectedProcedure.input(z.object({ kind: z.enum(["avatar", "banner"]) })).mutation(({ ctx, input }) => updateAccountProfile(ctx.user.openId, input.kind === "avatar"
-      ? { avatarUrl: null, avatarKey: null }
+      ? { avatarUrl: null, avatarKey: null, avatarSource: null }
       : { bannerUrl: null, bannerKey: null })),
+    checkGravatar: protectedProcedure.query(async ({ ctx }) => {
+      const profile = await getAccountProfile(ctx.user.openId);
+      if (!profile?.email) return { available: false };
+      return { available: await hasGravatar(profile.email) };
+    }),
+    selectAvatarSource: protectedProcedure.input(avatarSourceInput).mutation(async ({ ctx, input }) => {
+      const profile = await getAccountProfile(ctx.user.openId);
+      if (!profile) throw new Error("PROFILE_NOT_FOUND");
+      if (input.source === "custom") {
+        if (!profile.avatarKey || !profile.avatarUrl) throw new Error("CUSTOM_AVATAR_UNAVAILABLE");
+      } else if (input.source === "gravatar") {
+        if (!profile.email || !(await hasGravatar(profile.email))) throw new Error("GRAVATAR_UNAVAILABLE");
+      } else if (!profile.identities.some(identity => identity.provider === input.source && Boolean(identity.providerAvatarUrl))) {
+        throw new Error("AVATAR_SOURCE_UNAVAILABLE");
+      }
+      return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
+    }),
     unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
