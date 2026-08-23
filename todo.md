@@ -433,3 +433,19 @@
 - [x] Restaurar la aplicación normal si existe una bandera o despliegue incompleto.
 - [x] Validar portada, rutas públicas, autenticación, TypeScript, pruebas y build.
 - [x] Publicar la restauración y confirmar el dominio funcional.
+
+
+# Mantenimiento global del sitio
+
+- [x] Reproducir la pantalla de mantenimiento en el dominio completo y revisar su respuesta real.
+- [x] Comprobar visibilidad, publicación y configuración global del proyecto.
+- [x] Corregir el mantenimiento global o el despliegue que lo provoca.
+- [x] Validar portada, rutas principales, login y cuenta desde producción.
+- [x] Publicar la corrección y confirmar el sitio completo operativo.
+
+
+# Confirmación del mantenimiento global en dominio exacto
+
+- [x] Confirmar el mantenimiento global en ruitzolive-3udqnblu.manus.space con la evidencia proporcionada.
+- [x] Restaurar la publicación/visibilidad del proyecto en el dominio exacto.
+- [x] Validar el sitio completo desde producción y móvil después de la restauración.
