@@ -118,7 +118,7 @@ export function registerDiscordOAuthRoutes(app: Express) {
         expiresInMs: ONE_YEAR_MS,
       });
       res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });
-      res.redirect(302, "/?auth=discord");
+      res.redirect(302, "/cuenta?auth=discord");
     } catch (callbackError) {
       console.error("[Discord OAuth] Callback failed", callbackError);
       res.redirect(302, "/?authError=discord_callback");

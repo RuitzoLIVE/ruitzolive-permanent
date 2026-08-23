@@ -406,3 +406,12 @@
 - [x] Implementar paginación con tamaño de página y navegación accesible.
 - [x] Mantener búsqueda, etiquetas y reinicio de página al cambiar filtros.
 - [x] Añadir pruebas de paginación y validar responsive, TypeScript y build.
+
+
+# Corrección de redirección post-login y /cuenta
+
+- [x] Auditar los cuatro callbacks de autenticación y la ruta actual /cuenta.
+- [x] Redirigir a /cuenta después de login exitoso con Manus, Google, Discord o X.
+- [x] Crear o completar /cuenta con perfil, proveedor, vinculación y cierre de sesión.
+- [x] Añadir pruebas de redirección y acceso protegido para los cuatro métodos.
+- [x] Validar responsive, TypeScript, suite completa, build y publicar la corrección.

@@ -1,3 +1,4 @@
+import React from "react";
 import { ArrowLeft, ArrowUpRight, Check, Link2, LoaderCircle, LogOut, ShieldCheck, Unlink, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -6,7 +7,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 
 const asset = { mark: "/manus-storage/ruitzolive-mark_df40bd4d.png", texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
-const labels: Record<string, string> = { x: "X" };
+const labels: Record<string, string> = { manus: "Manus", google: "Google", discord: "Discord", x: "X" };
 
 export default function Account() {
   const [, navigate] = useLocation();
@@ -17,14 +18,17 @@ export default function Account() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const auth = params.get("auth");
+    if (auth && labels[auth]) setNotice(`Sesión iniciada con ${labels[auth]}.`);
     if (params.get("linked") === "x") setNotice("Tu cuenta de X quedó vinculada a este perfil.");
     if (params.get("authError") === "x_already_linked") setNotice("Esa cuenta de X ya está vinculada a otro perfil.");
     if (params.get("authError") === "x_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular X.");
-    if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
+    if (params.has("linked") || params.has("auth") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);
 
   if (loading || !user) return <div className="site-shell login-page"><main className="login-main"><section className="login-card"><LoaderCircle className="login-spinner" aria-label="Cargando cuenta" /></section></main></div>;
   const xLinked = identities.data?.some((identity) => identity.provider === "x");
+  const activeProvider = labels[user.loginMethod ?? ""] ?? "Cuenta social";
   const handleUnlink = async () => {
     if (!window.confirm("¿Desvincular X de este perfil? Podrás volver a vincularlo después.")) return;
     try { await unlink.mutateAsync({ provider: "x" }); setNotice("X fue desvinculado de este perfil."); }
@@ -43,7 +47,7 @@ export default function Account() {
         <p className="login-card__intro">Administra las formas de acceso asociadas a tu perfil. Vincular X no crea otra cuenta ni reemplaza tu sesión actual.</p>
         {notice && <div className="auth-notice" role="status"><Check size={16} /> {notice}<button type="button" onClick={() => setNotice(null)} aria-label="Cerrar aviso">×</button></div>}
         <div className="account-identity-list" aria-label="Identidades vinculadas">
-          <div className="account-identity"><div><strong>Perfil actual</strong><small>{user.name || "Usuario de RuitzoLIVE"}{user.email ? ` · ${user.email}` : ""}</small></div><span className="account-status"><Check size={14} /> Activo</span></div>
+          <div className="account-identity"><div><strong>Perfil actual</strong><small>{user.name || "Usuario de RuitzoLIVE"}{user.email ? ` · ${user.email}` : ""}</small></div><span className="account-status"><Check size={14} /> {activeProvider}</span></div>
           <div className="account-identity"><div><strong>X</strong><small>{xLinked ? "Cuenta de X vinculada" : "No vinculada a este perfil"}</small></div>{xLinked ? <button type="button" className="account-action account-action--danger" onClick={handleUnlink} disabled={unlink.isPending}><Unlink size={16} /> {unlink.isPending ? "Desvinculando..." : "Desvincular"}</button> : <a className="account-action" href="/api/auth/x/start?mode=link"><Link2 size={16} /> Vincular X <ArrowUpRight size={14} /></a>}</div>
         </div>
         <div className="login-legal"><ShieldCheck size={16} aria-hidden="true" /><p>La vinculación se valida con OAuth 2.0, PKCE y tu sesión activa. Si X ya pertenece a otra cuenta, la operación se rechaza.</p></div>
