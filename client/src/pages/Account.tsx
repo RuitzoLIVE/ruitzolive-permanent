@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCircle, LogOut, ShieldAlert, ShieldCheck, Trash2, Unlink, UserRound, X } from "lucide-react";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -10,6 +10,7 @@ const asset = { mark: "/manus-storage/ruitzolive-mark_df40bd4d.png", texture: "/
 const labels: Record<string, string> = { google: "Google", discord: "Discord" };
 const providers = ["google", "discord"] as const;
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
+export const PROFILE_SAVE_FEEDBACK_DURATION_MS = 5_000;
 type Provider = (typeof providers)[number];
 type AvatarSource = Provider | "gravatar" | "custom";
 
@@ -35,6 +36,7 @@ export default function Account() {
   const [displayName, setDisplayName] = useState("");
   const [nickname, setNickname] = useState("");
   const [selectedAvatarSource, setSelectedAvatarSource] = useState<AvatarSource | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<"success" | "error" | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   useEffect(() => {
@@ -55,6 +57,12 @@ export default function Account() {
     setSelectedAvatarSource((profile.data.avatarSource as AvatarSource | null) ?? null);
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: profile.data.avatarUrl ?? null, signedIn: true }));
   }, [profile.data]);
+
+  useEffect(() => {
+    if (!saveFeedback) return;
+    const timeout = window.setTimeout(() => setSaveFeedback(null), PROFILE_SAVE_FEEDBACK_DURATION_MS);
+    return () => window.clearTimeout(timeout);
+  }, [saveFeedback]);
 
   if (loading || !user || profile.isLoading) return <div className="site-shell login-page"><main className="login-main"><section className="login-card"><LoaderCircle className="login-spinner" aria-label="Cargando cuenta" /></section></main></div>;
 
@@ -91,6 +99,7 @@ export default function Account() {
 
   const handleAvatarSource = (source: AvatarSource) => {
     setSelectedAvatarSource(source);
+    setSaveFeedback(null);
     const sourceName = source === "gravatar" ? "Gravatar" : source === "custom" ? "tu imagen personalizada" : labels[source];
     setNotice(`Seleccionaste la foto de ${sourceName}. Guarda los cambios del perfil para aplicarla.`);
   };
@@ -99,8 +108,10 @@ export default function Account() {
     try {
       await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
       setNotice("Los cambios de tu perfil fueron guardados.");
+      setSaveFeedback("success");
     } catch {
       setNotice("No pudimos guardar los cambios. Tu perfil anterior sigue intacto.");
+      setSaveFeedback("error");
     }
   };
 
@@ -149,8 +160,8 @@ export default function Account() {
             <div><p className="account-profile__label" id="profile-customization-title">IDENTIDAD VISIBLE</p><h2>{profileName}</h2><p>{profile.data?.nickname ? `@${profile.data.nickname}` : "Sin apodo visible"}</p></div>
           </div>
           <div className="account-profile-form">
-            <label>Nombre visible<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={100} placeholder="Tu nombre" /></label>
-            <label>Apodo<input value={nickname} onChange={event => setNickname(event.target.value)} maxLength={60} placeholder="Alias opcional" /></label>
+            <label>Nombre visible<input value={displayName} onChange={event => { setDisplayName(event.target.value); setSaveFeedback(null); }} maxLength={100} placeholder="Tu nombre" /></label>
+            <label>Apodo<input value={nickname} onChange={event => { setNickname(event.target.value); setSaveFeedback(null); }} maxLength={60} placeholder="Alias opcional" /></label>
             {profile.data?.avatarSource === "custom" && <div className="account-form-actions"><button type="button" className="account-text-button" onClick={() => resetImage.mutate({ kind: "avatar" })} disabled={isSaving}>Quitar foto personalizada</button></div>}
           </div>
           <section className="account-avatar-sources" aria-labelledby="avatar-source-title">
@@ -166,6 +177,11 @@ export default function Account() {
             <button type="button" className="account-action" onClick={handleSaveProfile} disabled={isSaving || !hasPendingProfileChanges}>{saveProfile.isPending ? "Guardando..." : "Guardar cambios del perfil"}</button>
             {hasPendingProfileChanges && <span className="account-form-status" role="status">Cambios sin guardar</span>}
           </div>
+          {saveFeedback && <div className={`account-save-feedback account-save-feedback--${saveFeedback}`} role={saveFeedback === "error" ? "alert" : "status"} aria-live={saveFeedback === "error" ? "assertive" : "polite"}>
+            {saveFeedback === "success" ? <Check size={16} aria-hidden="true" /> : <ShieldAlert size={16} aria-hidden="true" />}
+            <span>{saveFeedback === "success" ? "Cambios de perfil guardados." : "No se pudieron guardar los cambios. Conservamos tu borrador."}</span>
+            <small>Este aviso se cerrará automáticamente.</small>
+          </div>}
         </section>
 
         <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2></div><BadgeCheck size={22} aria-hidden="true" /></div>

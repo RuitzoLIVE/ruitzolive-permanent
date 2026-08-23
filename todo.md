@@ -596,3 +596,9 @@
 - [x] Evitar guardado automático de nombre, apodo y fuente de avatar; mostrar estado de cambios pendientes, éxito o error.
 - [x] Mantener cargas de archivos, cierre de sesión y eliminación como acciones separadas y seguras.
 - [x] Añadir regresiones, validar responsive y publicar la mejora.
+
+# Confirmación temporal de perfil
+
+- [x] Mostrar un mensaje temporal de éxito tras guardar los cambios de perfil.
+- [x] Comunicar errores de guardado de forma accesible sin perder el borrador del usuario.
+- [x] Añadir regresiones, verificar responsive y publicar el feedback visual.

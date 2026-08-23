@@ -477,6 +477,14 @@ button { cursor: pointer; }
 .account-card .auth-notice { justify-content:flex-start; margin-bottom:18px; padding:11px 13px; background:rgba(199,255,47,.08); color:var(--paper); border:1px solid var(--lime); }
 .account-card .auth-notice svg { flex:0 0 auto; color:var(--lime); }
 .account-card .auth-notice button { margin-left:auto; color:var(--muted); background:transparent; border:0; }
+.account-save-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; margin-top:12px; padding:10px 12px; border:1px solid var(--line); background:rgba(255,255,255,.035); color:var(--paper); font-size:12px; letter-spacing:.03em; animation:accountFeedbackIn 180ms var(--ease-out); }
+.account-save-feedback svg { flex:0 0 auto; }
+.account-save-feedback small { width:100%; color:var(--muted); font-size:10px; letter-spacing:.06em; }
+.account-save-feedback--success { border-color:var(--lime); }
+.account-save-feedback--success svg { color:var(--lime); }
+.account-save-feedback--error { border-color:#ff9b9b; color:#ffd6d6; }
+.account-save-feedback--error svg { color:#ff9b9b; }
+@keyframes accountFeedbackIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
 .account-logout { margin-top:24px; border-color:var(--line); color:var(--muted); }
 .account-logout:hover, .account-logout:focus-visible { color:var(--ink); border-color:var(--lime); }
 @media (max-width:560px) { .account-identity { align-items:flex-start; flex-direction:column; gap:12px; } .account-action, .account-logout { width:100%; } }

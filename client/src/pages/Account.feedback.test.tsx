@@ -1,0 +1,65 @@
+/** @vitest-environment jsdom */
+import React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+const saveProfile = vi.hoisted(() => vi.fn().mockResolvedValue({ openId: "google:owner" }));
+const profileData = vi.hoisted(() => ({ name: "Ruitzo", displayName: "Ruitzo", nickname: "", avatarSource: null, avatarUrl: null, avatarKey: null, customAvatarUrl: null, bannerUrl: null, availableAvatarSources: [] }));
+
+vi.mock("@/_core/hooks/useAuth", () => ({
+  useAuth: () => ({ user: { name: "Ruitzo", email: "ruitzolive@example.com" }, loading: false, logout: vi.fn() }),
+}));
+
+vi.mock("@/components/SiteFooter", () => ({ default: () => <footer /> }));
+
+vi.mock("wouter", () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => <a href={href} {...props}>{children}</a>,
+  useLocation: () => ["/cuenta", vi.fn()],
+}));
+
+vi.mock("@/components/ui/alert-dialog", () => ({
+  AlertDialog: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  AlertDialogAction: ({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props}>{children}</button>,
+  AlertDialogCancel: ({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props}>{children}</button>,
+  AlertDialogContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AlertDialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
+  AlertDialogFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AlertDialogHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AlertDialogTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
+  AlertDialogTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    useUtils: () => ({ auth: { me: { invalidate: vi.fn() } } }),
+    auth: {
+      identities: { useQuery: () => ({ data: [{ provider: "google" }], refetch: vi.fn() }) },
+      profile: { useQuery: () => ({ data: profileData, isLoading: false, refetch: vi.fn() }) },
+      unlinkIdentity: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      saveProfile: { useMutation: () => ({ mutateAsync: saveProfile, isPending: false }) },
+      uploadProfileImage: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      resetProfileImage: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      checkGravatar: { useQuery: () => ({ data: { available: false }, refetch: vi.fn(), isFetching: false }) },
+      deleteAccount: { useMutation: () => ({ mutateAsync: vi.fn() }) },
+    },
+  },
+}));
+
+import Account, { PROFILE_SAVE_FEEDBACK_DURATION_MS } from "./Account";
+
+describe("confirmación temporal de guardado de perfil", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("muestra un aviso temporal accesible después de guardar cambios", async () => {
+    render(<Account />);
+    fireEvent.change(screen.getByLabelText("Nombre visible"), { target: { value: "Ruitzo nuevo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios del perfil" }));
+
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: "Ruitzo nuevo", nickname: "", avatarSource: null }));
+    expect(screen.getAllByRole("status").some(node => node.textContent?.includes("Cambios de perfil guardados."))).toBe(true);
+    expect(PROFILE_SAVE_FEEDBACK_DURATION_MS).toBe(5_000);
+  });
+});
