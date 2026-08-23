@@ -11,6 +11,7 @@ const labels: Record<string, string> = { google: "Google", discord: "Discord" };
 const providers = ["google", "discord"] as const;
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
 type Provider = (typeof providers)[number];
+type AvatarSource = Provider | "gravatar" | "custom";
 
 function initials(value?: string | null) {
   return (value ?? "R").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "R";
@@ -23,10 +24,9 @@ export default function Account() {
   const identities = trpc.auth.identities.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const profile = trpc.auth.profile.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const unlink = trpc.auth.unlinkIdentity.useMutation({ onSuccess: () => { identities.refetch(); profile.refetch(); } });
-  const updateProfile = trpc.auth.updateProfile.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
+  const saveProfile = trpc.auth.saveProfile.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
   const uploadImage = trpc.auth.uploadProfileImage.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
   const resetImage = trpc.auth.resetProfileImage.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
-  const selectAvatarSource = trpc.auth.selectAvatarSource.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
   const gravatar = trpc.auth.checkGravatar.useQuery(undefined, { enabled: false, retry: false });
   const deleteAccount = trpc.auth.deleteAccount.useMutation();
   const avatarInput = useRef<HTMLInputElement>(null);
@@ -34,6 +34,7 @@ export default function Account() {
   const [notice, setNotice] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [nickname, setNickname] = useState("");
+  const [selectedAvatarSource, setSelectedAvatarSource] = useState<AvatarSource | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function Account() {
     if (!profile.data) return;
     setDisplayName(profile.data.displayName ?? profile.data.name ?? "");
     setNickname(profile.data.nickname ?? "");
+    setSelectedAvatarSource((profile.data.avatarSource as AvatarSource | null) ?? null);
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: profile.data.avatarUrl ?? null, signedIn: true }));
   }, [profile.data]);
 
@@ -60,7 +62,10 @@ export default function Account() {
   const profileName = profile.data?.displayName || profile.data?.name || user.name || "Usuario de RuitzoLIVE";
   const profileAvatar = profile.data?.avatarUrl;
   const avatarSources = profile.data?.availableAvatarSources ?? [];
-  const isSaving = updateProfile.isPending || uploadImage.isPending || resetImage.isPending || selectAvatarSource.isPending;
+  const isSaving = saveProfile.isPending || uploadImage.isPending || resetImage.isPending;
+  const hasPendingProfileChanges = displayName !== (profile.data?.displayName ?? profile.data?.name ?? "")
+    || nickname !== (profile.data?.nickname ?? "")
+    || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null);
 
   const handleUnlink = async (provider: Provider) => {
     if (!window.confirm(`¿Desvincular ${labels[provider]} de este perfil? Podrás volver a vincularlo después.`)) return;
@@ -84,13 +89,18 @@ export default function Account() {
     reader.readAsDataURL(file);
   };
 
-  const handleAvatarSource = async (source: "google" | "discord" | "gravatar" | "custom") => {
+  const handleAvatarSource = (source: AvatarSource) => {
+    setSelectedAvatarSource(source);
+    const sourceName = source === "gravatar" ? "Gravatar" : source === "custom" ? "tu imagen personalizada" : labels[source];
+    setNotice(`Seleccionaste la foto de ${sourceName}. Guarda los cambios del perfil para aplicarla.`);
+  };
+
+  const handleSaveProfile = async () => {
     try {
-      await selectAvatarSource.mutateAsync({ source });
-      const sourceName = source === "gravatar" ? "Gravatar" : source === "custom" ? "tu imagen personalizada" : labels[source];
-      setNotice(`Ahora usarás la foto de ${sourceName}.`);
+      await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
+      setNotice("Los cambios de tu perfil fueron guardados.");
     } catch {
-      setNotice("Esa foto ya no está disponible. Conservamos tu imagen actual sin cambios.");
+      setNotice("No pudimos guardar los cambios. Tu perfil anterior sigue intacto.");
     }
   };
 
@@ -138,20 +148,24 @@ export default function Account() {
             <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => handleImage(event, "avatar")} />
             <div><p className="account-profile__label" id="profile-customization-title">IDENTIDAD VISIBLE</p><h2>{profileName}</h2><p>{profile.data?.nickname ? `@${profile.data.nickname}` : "Sin apodo visible"}</p></div>
           </div>
-          <form className="account-profile-form" onSubmit={async event => { event.preventDefault(); try { await updateProfile.mutateAsync({ displayName, nickname }); setNotice("Tu perfil fue guardado."); } catch { setNotice("No pudimos guardar los cambios. Tu perfil anterior sigue intacto."); } }}>
+          <div className="account-profile-form">
             <label>Nombre visible<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={100} placeholder="Tu nombre" /></label>
             <label>Apodo<input value={nickname} onChange={event => setNickname(event.target.value)} maxLength={60} placeholder="Alias opcional" /></label>
-            <div className="account-form-actions"><button type="submit" className="account-action" disabled={isSaving || updateProfile.isPending}>{updateProfile.isPending ? "Guardando..." : "Guardar perfil"}</button>{profile.data?.avatarSource === "custom" && <button type="button" className="account-text-button" onClick={() => resetImage.mutate({ kind: "avatar" })} disabled={isSaving}>Usar foto del proveedor</button>}</div>
-          </form>
+            {profile.data?.avatarSource === "custom" && <div className="account-form-actions"><button type="button" className="account-text-button" onClick={() => resetImage.mutate({ kind: "avatar" })} disabled={isSaving}>Quitar foto personalizada</button></div>}
+          </div>
           <section className="account-avatar-sources" aria-labelledby="avatar-source-title">
             <div><p className="account-profile__label">ORIGEN DE LA FOTO</p><h3 id="avatar-source-title">Elige una imagen disponible</h3></div>
             <div className="account-avatar-sources__choices">
-              {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${profile.data?.avatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={profile.data?.avatarSource === source.provider}><img src={source.avatarUrl} alt="" /><span>{source.label}</span>{profile.data?.avatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
-              {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${profile.data?.avatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={profile.data?.avatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{profile.data?.avatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
-              {gravatar.data?.available ? <button type="button" className={`account-avatar-source${profile.data?.avatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={profile.data?.avatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{profile.data?.avatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
+              {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><img src={source.avatarUrl} alt="" /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
+              {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
+              {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
             </div>
             <p className="account-avatar-sources__privacy">Solo se muestran fotos que existan en tus identidades vinculadas. Gravatar se consulta únicamente si lo solicitas y no guardamos su hash.</p>
           </section>
+          <div className="account-form-actions account-form-actions--final">
+            <button type="button" className="account-action" onClick={handleSaveProfile} disabled={isSaving || !hasPendingProfileChanges}>{saveProfile.isPending ? "Guardando..." : "Guardar cambios del perfil"}</button>
+            {hasPendingProfileChanges && <span className="account-form-status" role="status">Cambios sin guardar</span>}
+          </div>
         </section>
 
         <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2></div><BadgeCheck size={22} aria-hidden="true" /></div>

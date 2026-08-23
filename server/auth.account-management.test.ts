@@ -84,6 +84,47 @@ describe("auth.updateProfile", () => {
   });
 });
 
+describe("auth.saveProfile", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("guarda el borrador completo del perfil y la foto seleccionada en una única actualización", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      avatarKey: null,
+      customAvatarUrl: null,
+      identities: [{ provider: "discord", providerAvatarUrl: "https://cdn.example/discord-avatar.png" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.saveProfile({
+      displayName: " Ruitzo Personalizado ",
+      nickname: " ruitzolive ",
+      avatarSource: "discord",
+    });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", {
+      displayName: "Ruitzo Personalizado",
+      nickname: "ruitzolive",
+      avatarSource: "discord",
+    });
+  });
+
+  it("rechaza una foto no disponible y no guarda cambios parciales", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      identities: [{ provider: "google", providerAvatarUrl: "https://cdn.example/google-avatar.png" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await expect(appRouter.createCaller(ctx).auth.saveProfile({ displayName: "Nuevo", avatarSource: "discord" })).rejects.toThrow("AVATAR_SOURCE_UNAVAILABLE");
+    expect(save).not.toHaveBeenCalled();
+  });
+});
+
 describe("auth.selectAvatarSource", () => {
   beforeEach(() => vi.restoreAllMocks());
 

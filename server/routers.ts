@@ -51,6 +51,11 @@ const profileImageInput = z.object({
   dataUrl: z.string().min(32).max(3_000_000),
 });
 const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "gravatar", "custom"]) });
+const profileSaveInput = z.object({
+  displayName: z.string().trim().max(100).optional(),
+  nickname: z.string().trim().max(60).optional(),
+  avatarSource: z.enum(["google", "discord", "gravatar", "custom"]).nullable().optional(),
+});
 
 function decodeProfileImage(dataUrl: string) {
   const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
@@ -67,6 +72,24 @@ async function hasGravatar(email: string): Promise<boolean> {
     return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
   } catch {
     return false;
+  }
+}
+
+async function assertAvatarSourceAvailable(
+  profile: Awaited<ReturnType<typeof getAccountProfile>>,
+  source: z.infer<typeof avatarSourceInput>["source"],
+) {
+  if (!profile) throw new Error("PROFILE_NOT_FOUND");
+  if (source === "custom") {
+    if (!profile.avatarKey || !profile.customAvatarUrl) throw new Error("CUSTOM_AVATAR_UNAVAILABLE");
+    return;
+  }
+  if (source === "gravatar") {
+    if (!profile.email || !(await hasGravatar(profile.email))) throw new Error("GRAVATAR_UNAVAILABLE");
+    return;
+  }
+  if (!profile.identities.some(identity => identity.provider === source && Boolean(identity.providerAvatarUrl))) {
+    throw new Error("AVATAR_SOURCE_UNAVAILABLE");
   }
 }
 const LASTFM_RETRY_DELAYS_MS = [350, 900] as const;
@@ -251,6 +274,15 @@ export const appRouter = router({
     me: publicProcedure.query(opts => opts.ctx.user),
     identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),
     profile: protectedProcedure.query(({ ctx }) => getAccountProfile(ctx.user.openId)),
+    saveProfile: protectedProcedure.input(profileSaveInput).mutation(async ({ ctx, input }) => {
+      const profile = await getAccountProfile(ctx.user.openId);
+      if (input.avatarSource) await assertAvatarSourceAvailable(profile, input.avatarSource);
+      return updateAccountProfile(ctx.user.openId, {
+        displayName: input.displayName?.trim() || null,
+        nickname: input.nickname?.trim() || null,
+        ...(input.avatarSource !== undefined ? { avatarSource: input.avatarSource } : {}),
+      });
+    }),
     updateProfile: protectedProcedure.input(z.object({
       displayName: z.string().trim().max(100).optional(),
       nickname: z.string().trim().max(60).optional(),
@@ -275,14 +307,7 @@ export const appRouter = router({
     }),
     selectAvatarSource: protectedProcedure.input(avatarSourceInput).mutation(async ({ ctx, input }) => {
       const profile = await getAccountProfile(ctx.user.openId);
-      if (!profile) throw new Error("PROFILE_NOT_FOUND");
-      if (input.source === "custom") {
-        if (!profile.avatarKey || !profile.avatarUrl) throw new Error("CUSTOM_AVATAR_UNAVAILABLE");
-      } else if (input.source === "gravatar") {
-        if (!profile.email || !(await hasGravatar(profile.email))) throw new Error("GRAVATAR_UNAVAILABLE");
-      } else if (!profile.identities.some(identity => identity.provider === input.source && Boolean(identity.providerAvatarUrl))) {
-        throw new Error("AVATAR_SOURCE_UNAVAILABLE");
-      }
+      await assertAvatarSourceAvailable(profile, input.source);
       return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
     }),
     unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord"]) })).mutation(async ({ ctx, input }) => {

@@ -589,3 +589,10 @@
 - [x] Implementar Gravatar como opción voluntaria basada en el hash del correo, sin almacenar ni mostrar el correo adicionalmente.
 - [x] Conservar un respaldo seguro: si una fuente no tiene imagen, no debe ofrecerse ni sustituir la foto actual.
 - [x] Añadir pruebas de fuentes, privacidad, fallback, accesibilidad y responsive; validar y publicar.
+
+# Guardado explícito de perfil
+
+- [x] Añadir al final del módulo de perfil un botón visible para guardar los cambios editables.
+- [x] Evitar guardado automático de nombre, apodo y fuente de avatar; mostrar estado de cambios pendientes, éxito o error.
+- [x] Mantener cargas de archivos, cierre de sesión y eliminación como acciones separadas y seguras.
+- [x] Añadir regresiones, validar responsive y publicar la mejora.
