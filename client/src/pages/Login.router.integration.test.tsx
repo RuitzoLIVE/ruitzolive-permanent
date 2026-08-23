@@ -10,10 +10,6 @@ import Login from "./Login";
 import { Router as WouterRouter } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 
-vi.mock("@/_core/hooks/useAuth", () => ({
-  useAuth: () => ({ user: null, loading: false, logout: vi.fn() }),
-}));
-
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));

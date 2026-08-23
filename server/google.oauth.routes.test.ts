@@ -44,11 +44,11 @@ describe("Google OAuth routes", () => {
     expect(location.searchParams.get("nonce")).toBe(res.cookies.get("__Host-google_oauth_nonce"));
   });
 
-  it("returns the visitor to /login when Google access is cancelled", async () => {
+  it("returns the visitor to Home when Google access is cancelled", async () => {
     const callback = captureRoutes().get("/api/auth/google/callback")!;
     const res = responseDouble();
     await callback({ query: { error: "access_denied" }, headers: {}, protocol: "https" }, res);
-    expect(res.redirectLocation).toBe("/login?authError=google_access_denied");
+    expect(res.redirectLocation).toBe("/?authError=google_access_denied");
   });
 
   it("rejects an OIDC id_token nonce mismatch", () => {

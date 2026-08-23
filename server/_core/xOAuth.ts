@@ -91,7 +91,7 @@ export function registerXOAuthRoutes(app: Express) {
       if (db.linkAccountIdentity) await db.linkAccountIdentity({ userOpenId: canonicalOpenId, provider: "x", providerAccountId, providerUsername: identity.username ?? null, providerEmail: identity.confirmed_email ?? null });
       const sessionToken = await sdk.createSessionToken(canonicalOpenId, { name: identity.name ?? identity.username ?? "X user", expiresInMs: ONE_YEAR_MS });
       res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });
-      res.redirect(302, "/cuenta?auth=x");
+      res.redirect(302, "/login?auth=x");
     } catch (callbackError) {
       console.error("[X OAuth] Callback failed", callbackError);
       redirectError(res, callbackError instanceof Error && callbackError.message === "IDENTITY_ALREADY_LINKED" ? "already_linked" : "callback");

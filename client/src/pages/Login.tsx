@@ -3,8 +3,6 @@ import { ArrowLeft, ArrowUpRight, LoaderCircle, ShieldCheck, UserRound } from "l
 import { startLogin } from "@/const";
 import SiteFooter from "@/components/SiteFooter";
 import { authLegalLinks } from "@/lib/authLinks";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { useLocation } from "wouter";
 
 const asset = {
   mark: "/manus-storage/ruitzolive-mark_df40bd4d.png",
@@ -14,16 +12,8 @@ const asset = {
 type SocialProvider = "google" | "discord" | "x";
 
 export default function Login() {
-  const [, navigate] = useLocation();
-  const { user, loading } = useAuth();
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!loading && user) {
-      navigate("/cuenta");
-    }
-  }, [loading, navigate, user]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

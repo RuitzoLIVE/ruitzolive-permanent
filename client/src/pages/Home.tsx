@@ -1,7 +1,6 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
 import React, { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useAuth } from "@/_core/hooks/useAuth";
 import SiteFooter from "@/components/SiteFooter";
 import {
   ArrowUpRight,
@@ -28,7 +27,7 @@ const asset = {
 };
 
 export const primaryNavLinks = [
-  { label: "Archivo", href: "/archivo" },
+  { label: "Archivo", href: "#archivo" },
   { label: "Sobre Ruitzo", href: "#sobre" },
   { label: "Media", href: "/media" },
   { label: "Listening", href: "/ruitzolistening" },
@@ -177,10 +176,6 @@ function PostCard({ post, index }: { post: (typeof posts)[number]; index: number
 }
 
 export default function Home() {
-  const { user, loading } = useAuth();
-  const profileHref = user ? "/cuenta" : "/login";
-  const profileLabel = loading ? "Comprobar sesión" : user ? "Abrir cuenta" : "Abrir inicio de sesión";
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTag, setActiveTag] = useState("Todos");
   const [query, setQuery] = useState("");
@@ -201,7 +196,7 @@ export default function Home() {
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
-          <Link className={`profile-toggle focus-ring ${user ? "is-authenticated" : ""}`} href={profileHref} aria-label={profileLabel} title={profileLabel}><UserRound size={19} aria-hidden="true" /></Link>
+          <Link className="profile-toggle focus-ring" href="/login" aria-label="Abrir inicio de sesión"><UserRound size={19} aria-hidden="true" /></Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
           </nav>

@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, BloggerPost, BloggerSyncState, InsertUser, accountIdentities, bloggerPosts, bloggerSyncState, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -131,78 +131,6 @@ export async function unlinkAccountIdentity(userOpenId: string, provider: string
   const identities = await getAccountIdentities(userOpenId);
   if (identities.length <= 1) throw new Error("LAST_IDENTITY");
   await db.delete(accountIdentities).where(sql`${accountIdentities.userOpenId} = ${userOpenId} AND ${accountIdentities.provider} = ${provider}`);
-}
-
-export async function upsertBloggerPost(input: {
-  bloggerId: string;
-  canonicalUrl: string;
-  title: string;
-  slug: string;
-  contentHtml: string;
-  excerpt?: string | null;
-  publishedAt: Date;
-  sourceUpdatedAt: Date;
-  labelsJson?: string | null;
-}): Promise<BloggerPost | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  await db.insert(bloggerPosts).values(input).onDuplicateKeyUpdate({ set: {
-    canonicalUrl: input.canonicalUrl,
-    title: input.title,
-    slug: input.slug,
-    contentHtml: input.contentHtml,
-    excerpt: input.excerpt ?? null,
-    publishedAt: input.publishedAt,
-    sourceUpdatedAt: input.sourceUpdatedAt,
-    labelsJson: input.labelsJson ?? null,
-    updatedAt: new Date(),
-  }});
-  const rows = await db.select().from(bloggerPosts).where(eq(bloggerPosts.bloggerId, input.bloggerId)).limit(1);
-  return rows[0];
-}
-
-export async function listBloggerPosts(limit = 50, offset = 0): Promise<BloggerPost[]> {
-  const db = await getDb();
-  if (!db) return [];
-  return db.select().from(bloggerPosts)
-    .orderBy(desc(bloggerPosts.publishedAt))
-    .limit(limit)
-    .offset(offset);
-}
-
-export async function getBloggerSyncState(source: string): Promise<BloggerSyncState | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  const rows = await db.select().from(bloggerSyncState).where(eq(bloggerSyncState.source, source)).limit(1);
-  return rows[0];
-}
-
-export async function getBloggerSyncStateByTaskUid(taskUid: string): Promise<BloggerSyncState | undefined> {
-  const db = await getDb();
-  if (!db) return undefined;
-  const rows = await db.select().from(bloggerSyncState).where(eq(bloggerSyncState.scheduleCronTaskUid, taskUid)).limit(1);
-  return rows[0];
-}
-
-export async function updateBloggerSyncState(input: {
-  source: string;
-  feedUrl: string;
-  lastSuccessfulSyncAt?: Date | null;
-  lastSeenPublishedAt?: Date | null;
-  lastError?: string | null;
-  scheduleCronTaskUid?: string | null;
-}): Promise<void> {
-  const db = await getDb();
-  if (!db) return;
-  const updateSet: Record<string, unknown> = {
-    feedUrl: input.feedUrl,
-    updatedAt: new Date(),
-  };
-  if (input.lastSuccessfulSyncAt !== undefined) updateSet.lastSuccessfulSyncAt = input.lastSuccessfulSyncAt;
-  if (input.lastSeenPublishedAt !== undefined) updateSet.lastSeenPublishedAt = input.lastSeenPublishedAt;
-  if (input.lastError !== undefined) updateSet.lastError = input.lastError;
-  if (input.scheduleCronTaskUid !== undefined) updateSet.scheduleCronTaskUid = input.scheduleCronTaskUid;
-  await db.insert(bloggerSyncState).values(input).onDuplicateKeyUpdate({ set: updateSet });
 }
 
 export async function recordSiteVisit(): Promise<number | null> {

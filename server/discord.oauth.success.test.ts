@@ -61,6 +61,6 @@ describe("Discord OAuth successful callback", () => {
     }));
     expect(createSessionToken).toHaveBeenCalledWith("discord:123", expect.objectContaining({ expiresInMs: expect.any(Number) }));
     expect(res.sessionCookie).toBe("discord-session-token");
-    expect(res.redirectLocation).toBe("/cuenta?auth=discord");
+    expect(res.redirectLocation).toBe("/?auth=discord");
   });
 });

@@ -4,7 +4,6 @@ import { Route, Switch } from "wouter";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
-import Archive from "./pages/Archive";
 import Listening from "./pages/Listening";
 import Media from "./pages/Media";
 import Status from "./pages/Status";
@@ -19,7 +18,6 @@ export function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/archivo" component={Archive} />
       <Route path="/ruitzolistening" component={Listening} />
       <Route path="/media" component={Media} />
       <Route path="/estado" component={Status} />
