@@ -415,3 +415,12 @@
 - [x] Crear o completar /cuenta con perfil, proveedor, vinculación y cierre de sesión.
 - [x] Añadir pruebas de redirección y acceso protegido para los cuatro métodos.
 - [x] Validar responsive, TypeScript, suite completa, build y publicar la corrección.
+
+
+# Corrección de error 404 reportado
+
+- [x] Reproducir el 404 en el dominio publicado y en el servidor local.
+- [x] Auditar el fallback SPA, el registro de rutas y los enlaces de navegación.
+- [x] Corregir la causa del 404 sin romper autenticación ni rutas públicas.
+- [x] Añadir una prueba de regresión para la ruta afectada y validar todo el sitio.
+- [x] Publicar la corrección y confirmar el dominio funcional.
