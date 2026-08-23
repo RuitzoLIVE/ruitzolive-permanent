@@ -68,6 +68,12 @@ describe("X OAuth routes", () => {
     expect(res.redirectLocation).toBe("/login?authError=x_access_denied");
   });
 
+  it("returns to the account when X linking is cancelled", async () => {
+    const res = responseDouble();
+    await captureRoutes().get("/api/auth/x/callback")!({ query: { error: "access_denied" }, headers: { cookie: "__Host-x_oauth_intent=link" }, protocol: "https" }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=x_access_denied");
+  });
+
   it("rejects a callback without matching state and PKCE verifier cookies", async () => {
     const res = responseDouble();
     await captureRoutes().get("/api/auth/x/callback")!({ query: { code: "fake", state: "fake" }, headers: {}, protocol: "https" }, res);

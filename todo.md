@@ -425,3 +425,25 @@
 - [x] Confirmar si duplica imports, providers, montaje o rutas y si afecta OAuth.
 - [x] Corregir solo la duplicidad confirmada y añadir o ajustar la prueba correspondiente.
 - [x] Validar rutas, autenticación, TypeScript, suite y build después del cambio.
+
+# Verificación de callbacks sociales
+
+- [x] Verificar que Google emita sesión y redirija a `/cuenta`.
+- [x] Verificar que Discord emita sesión y redirija a `/cuenta`.
+- [x] Verificar que X emita sesión y redirija a `/cuenta`, conservando `/cuenta?linked=x` para linking.
+- [x] Contrastar rutas publicadas y documentar límites de la prueba real.
+
+# Vinculación Google y Discord
+
+- [x] Añadir modo seguro `link` para Google con retorno `/cuenta?linked=google`.
+- [x] Añadir modo seguro `link` para Discord con retorno `/cuenta?linked=discord`.
+- [x] Rechazar linking sin sesión activa o con identidad ya vinculada a otro perfil.
+- [x] Actualizar Cuenta y pruebas, conservando el linking X.
+- [x] Validar suite, TypeScript, build y publicar.
+
+# Revisión de documentación OAuth
+
+- [x] Contrastar Google, Discord, X y Manus con documentación oficial vigente.
+- [x] Revisar state, nonce, PKCE, redirect URI, scopes y token exchange por proveedor.
+- [x] Ajustar callbacks y linking solo donde exista una discrepancia confirmada.
+- [x] Añadir pruebas de regresión y documentar requisitos de configuración externa.

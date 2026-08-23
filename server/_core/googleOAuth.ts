@@ -10,7 +10,9 @@ import { ENV } from "./env";
 
 const GOOGLE_STATE_COOKIE = "__Host-google_oauth_state";
 const GOOGLE_NONCE_COOKIE = "__Host-google_oauth_nonce";
+const GOOGLE_INTENT_COOKIE = "__Host-google_oauth_intent";
 const GOOGLE_REDIRECT_PATH = "/api/auth/google/callback";
+const LINK_MODE = "link";
 const GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 const googleJwks = createRemoteJWKSet(
   new URL("https://www.googleapis.com/oauth2/v3/certs"),
@@ -88,12 +90,17 @@ async function verifyIdentity(idToken: string, expectedNonce: string): Promise<G
 }
 
 export function registerGoogleOAuthRoutes(app: Express) {
-  app.get("/api/auth/google/start", (req: Request, res: Response) => {
+  app.get("/api/auth/google/start", async (req: Request, res: Response) => {
     if (!ENV.googleOAuthClientId || !ENV.googleOAuthClientSecret) {
       fail(res, 503, "Google OAuth no está configurado todavía");
       return;
     }
 
+    const requestedMode = (req.query as Record<string, unknown> | undefined)?.mode === LINK_MODE ? LINK_MODE : "login";
+    if (requestedMode === LINK_MODE && !(await sdk.authenticateRequest(req))) {
+      res.redirect(302, "/login?authError=google_link_requires_session");
+      return;
+    }
     const state = crypto.randomBytes(32).toString("hex");
     const nonce = crypto.randomBytes(32).toString("hex");
     const redirectUri = callbackUrl(req);
@@ -101,6 +108,7 @@ export function registerGoogleOAuthRoutes(app: Express) {
     const cookieOptions = { httpOnly: true, sameSite: "lax" as const, secure, path: "/", maxAge: 10 * 60 * 1000 };
     res.cookie(GOOGLE_STATE_COOKIE, state, cookieOptions);
     res.cookie(GOOGLE_NONCE_COOKIE, nonce, cookieOptions);
+    res.cookie(GOOGLE_INTENT_COOKIE, requestedMode, cookieOptions);
 
     const authorizeUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authorizeUrl.search = new URLSearchParams({
@@ -118,8 +126,11 @@ export function registerGoogleOAuthRoutes(app: Express) {
 
   app.get("/api/auth/google/callback", async (req: Request, res: Response) => {
     const error = typeof req.query.error === "string" ? req.query.error : undefined;
+    const earlyCookies = parseCookieHeader(req.headers.cookie ?? "");
+    const earlyIntent = earlyCookies[GOOGLE_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
     if (error) {
-      res.redirect(302, `/?authError=google_${encodeURIComponent(error)}`);
+      const destination = earlyIntent === LINK_MODE ? `/cuenta?authError=google_${encodeURIComponent(error)}` : `/?authError=google_${encodeURIComponent(error)}`;
+      res.redirect(302, destination);
       return;
     }
 
@@ -128,9 +139,11 @@ export function registerGoogleOAuthRoutes(app: Express) {
     const cookies = parseCookieHeader(req.headers.cookie ?? "");
     const expectedState = cookies[GOOGLE_STATE_COOKIE];
     const expectedNonce = cookies[GOOGLE_NONCE_COOKIE];
+    const intent = cookies[GOOGLE_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
     const clearOptions = { httpOnly: true, sameSite: "lax" as const, secure: isSecureRequest(req), path: "/" };
     res.clearCookie(GOOGLE_STATE_COOKIE, clearOptions);
     res.clearCookie(GOOGLE_NONCE_COOKIE, clearOptions);
+    res.clearCookie(GOOGLE_INTENT_COOKIE, clearOptions);
 
     if (!code || !state || !expectedState || state !== expectedState || !expectedNonce) {
       fail(res, 403, "la verificación de seguridad no fue válida");
@@ -138,9 +151,26 @@ export function registerGoogleOAuthRoutes(app: Express) {
     }
 
     try {
+      const activeUser = intent === LINK_MODE ? await sdk.authenticateRequest(req) : null;
+      if (intent === LINK_MODE && !activeUser) {
+        res.redirect(302, "/login?authError=google_link_requires_session");
+        return;
+      }
       const redirectUri = callbackUrl(req);
       const tokenResponse = await exchangeCode(code, redirectUri);
       const identity = await verifyIdentity(tokenResponse.id_token!, expectedNonce);
+      const providerAccountId = identity.sub;
+      if (intent === LINK_MODE) {
+        const existingIdentity = await db.getIdentityByProviderAccount("google", providerAccountId);
+        if (existingIdentity && existingIdentity.userOpenId !== activeUser!.openId) {
+          res.redirect(302, "/cuenta?authError=google_already_linked");
+          return;
+        }
+        if (!db.linkAccountIdentity) throw new Error("IDENTITY_LINK_UNAVAILABLE");
+        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null });
+        res.redirect(302, "/cuenta?linked=google");
+        return;
+      }
       const openId = `google:${identity.sub}`;
 
       await db.upsertUser({
@@ -150,7 +180,6 @@ export function registerGoogleOAuthRoutes(app: Express) {
         loginMethod: "google",
         lastSignedIn: new Date(),
       });
-
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.name ?? identity.email ?? "Google user",
         expiresInMs: ONE_YEAR_MS,
@@ -162,7 +191,8 @@ export function registerGoogleOAuthRoutes(app: Express) {
       res.redirect(302, "/cuenta");
     } catch (callbackError) {
       console.error("[Google OAuth] Callback failed", callbackError);
-      res.redirect(302, "/?authError=google_callback");
+      const reason = callbackError instanceof Error && callbackError.message === "IDENTITY_ALREADY_LINKED" ? "google_already_linked" : "google_callback";
+      res.redirect(302, `/login?authError=${reason}`);
     }
   });
 }

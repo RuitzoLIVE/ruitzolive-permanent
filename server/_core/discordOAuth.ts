@@ -8,7 +8,9 @@ import { sdk } from "./sdk";
 import { ENV } from "./env";
 
 const DISCORD_STATE_COOKIE = "__Host-discord_oauth_state";
+const DISCORD_INTENT_COOKIE = "__Host-discord_oauth_intent";
 const DISCORD_REDIRECT_PATH = "/api/auth/discord/callback";
+const LINK_MODE = "link";
 
 type DiscordTokenResponse = { access_token?: string; token_type?: string; error?: string };
 type DiscordIdentity = { id: string; username?: string; global_name?: string; email?: string; verified?: boolean };
@@ -57,15 +59,27 @@ async function fetchIdentity(accessToken: string, tokenType = "Bearer") {
 }
 
 export function registerDiscordOAuthRoutes(app: Express) {
-  app.get("/api/auth/discord/start", (req: Request, res: Response) => {
+  app.get("/api/auth/discord/start", async (req: Request, res: Response) => {
     if (!ENV.discordOAuthClientId || !ENV.discordOAuthClientSecret) {
       fail(res, 503, "Discord OAuth no está configurado todavía");
       return;
     }
 
+    const requestedMode = (req.query as Record<string, unknown> | undefined)?.mode === LINK_MODE ? LINK_MODE : "login";
+    if (requestedMode === LINK_MODE && !(await sdk.authenticateRequest(req))) {
+      res.redirect(302, "/login?authError=discord_link_requires_session");
+      return;
+    }
     const state = crypto.randomBytes(32).toString("hex");
     const redirectUri = callbackUrl(req);
     res.cookie(DISCORD_STATE_COOKIE, state, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isSecureRequest(req),
+      path: "/",
+      maxAge: 10 * 60 * 1000,
+    });
+    res.cookie(DISCORD_INTENT_COOKIE, requestedMode, {
       httpOnly: true,
       sameSite: "lax",
       secure: isSecureRequest(req),
@@ -86,16 +100,22 @@ export function registerDiscordOAuthRoutes(app: Express) {
 
   app.get("/api/auth/discord/callback", async (req: Request, res: Response) => {
     const error = typeof req.query.error === "string" ? req.query.error : undefined;
+    const earlyCookies = parseCookieHeader(req.headers.cookie ?? "");
+    const earlyIntent = earlyCookies[DISCORD_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
     if (error) {
-      res.redirect(302, `/?authError=discord_${encodeURIComponent(error)}`);
+      const destination = earlyIntent === LINK_MODE ? `/cuenta?authError=discord_${encodeURIComponent(error)}` : `/?authError=discord_${encodeURIComponent(error)}`;
+      res.redirect(302, destination);
       return;
     }
 
     const code = typeof req.query.code === "string" ? req.query.code : undefined;
     const state = typeof req.query.state === "string" ? req.query.state : undefined;
-    const expectedState = parseCookieHeader(req.headers.cookie ?? "")[DISCORD_STATE_COOKIE];
+    const cookies = parseCookieHeader(req.headers.cookie ?? "");
+    const expectedState = cookies[DISCORD_STATE_COOKIE];
+    const intent = cookies[DISCORD_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
     const clearOptions = { httpOnly: true, sameSite: "lax" as const, secure: isSecureRequest(req), path: "/" };
     res.clearCookie(DISCORD_STATE_COOKIE, clearOptions);
+    res.clearCookie(DISCORD_INTENT_COOKIE, clearOptions);
 
     if (!code || !state || !expectedState || state !== expectedState) {
       fail(res, 403, "la verificación de seguridad no fue válida");
@@ -103,8 +123,25 @@ export function registerDiscordOAuthRoutes(app: Express) {
     }
 
     try {
+      const activeUser = intent === LINK_MODE ? await sdk.authenticateRequest(req) : null;
+      if (intent === LINK_MODE && !activeUser) {
+        res.redirect(302, "/login?authError=discord_link_requires_session");
+        return;
+      }
       const token = await exchangeCode(code, callbackUrl(req));
       const identity = await fetchIdentity(token.access_token!, token.token_type);
+      const providerAccountId = identity.id;
+      if (intent === LINK_MODE) {
+        const existingIdentity = await db.getIdentityByProviderAccount("discord", providerAccountId);
+        if (existingIdentity && existingIdentity.userOpenId !== activeUser!.openId) {
+          res.redirect(302, "/cuenta?authError=discord_already_linked");
+          return;
+        }
+        if (!db.linkAccountIdentity) throw new Error("IDENTITY_LINK_UNAVAILABLE");
+        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null });
+        res.redirect(302, "/cuenta?linked=discord");
+        return;
+      }
       const openId = `discord:${identity.id}`;
       await db.upsertUser({
         openId,
@@ -121,7 +158,8 @@ export function registerDiscordOAuthRoutes(app: Express) {
       res.redirect(302, "/cuenta");
     } catch (callbackError) {
       console.error("[Discord OAuth] Callback failed", callbackError);
-      res.redirect(302, "/?authError=discord_callback");
+      const reason = callbackError instanceof Error && callbackError.message === "IDENTITY_ALREADY_LINKED" ? "discord_already_linked" : "discord_callback";
+      res.redirect(302, `/login?authError=${reason}`);
     }
   });
 }

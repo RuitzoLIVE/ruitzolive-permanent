@@ -43,6 +43,12 @@ describe("Discord OAuth routes", () => {
     expect(res.redirectLocation).toBe("/?authError=discord_access_denied");
   });
 
+  it("returns to the account when Discord linking is cancelled", async () => {
+    const res = responseDouble();
+    await routes().get("/api/auth/discord/callback")!({ query: { error: "access_denied" }, headers: { cookie: "__Host-discord_oauth_intent=link" }, protocol: "https" }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=discord_access_denied");
+  });
+
   it("rejects a callback with a missing or mismatched state cookie", async () => {
     const res = responseDouble();
     await routes().get("/api/auth/discord/callback")!({ query: { code: "fake", state: "fake" }, headers: {}, protocol: "https" }, res);

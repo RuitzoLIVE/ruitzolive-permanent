@@ -224,7 +224,7 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),
-    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["x"]) })).mutation(async ({ ctx, input }) => {
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "x"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),

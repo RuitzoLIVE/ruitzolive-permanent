@@ -61,7 +61,13 @@ export function registerXOAuthRoutes(app: Express) {
 
   app.get("/api/auth/x/callback", async (req: Request, res: Response) => {
     const error = typeof req.query.error === "string" ? req.query.error : undefined;
-    if (error) { redirectError(res, error); return; }
+    const earlyCookies = parseCookieHeader(req.headers.cookie ?? "");
+    const earlyIntent: XIntent = earlyCookies[X_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
+    if (error) {
+      if (earlyIntent === LINK_MODE) res.redirect(302, `/cuenta?authError=x_${encodeURIComponent(error)}`);
+      else redirectError(res, error);
+      return;
+    }
     const code = typeof req.query.code === "string" ? req.query.code : undefined;
     const state = typeof req.query.state === "string" ? req.query.state : undefined;
     const cookies = parseCookieHeader(req.headers.cookie ?? "");

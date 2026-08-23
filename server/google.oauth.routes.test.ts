@@ -74,6 +74,13 @@ describe("Google OAuth routes", () => {
     expect(res.body).toEqual({ error: "invalid oauth state" });
   });
 
+  it("returns to the account when Google linking is cancelled", async () => {
+    const callback = captureRoutes().get("/api/auth/google/callback")!;
+    const res = responseDouble();
+    await callback({ query: { error: "access_denied" }, headers: { cookie: "__Host-google_oauth_intent=link" }, protocol: "https" }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=google_access_denied");
+  });
+
   it("rejects a callback without matching state and nonce cookies", async () => {
     const callback = captureRoutes().get("/api/auth/google/callback")!;
     const res = responseDouble();
