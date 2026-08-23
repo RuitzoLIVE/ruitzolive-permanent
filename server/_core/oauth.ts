@@ -12,6 +12,20 @@ function getQueryParam(req: Request, key: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+
+function describeOAuthError(error: unknown): Record<string, unknown> {
+  if (error && typeof error === "object" && "isAxiosError" in error) {
+    const axiosError = error as { response?: { status?: number; data?: unknown }; code?: string; message?: string };
+    return {
+      code: axiosError.code,
+      message: axiosError.message,
+      status: axiosError.response?.status,
+      response: axiosError.response?.data,
+    };
+  }
+  return { message: error instanceof Error ? error.message : String(error) };
+}
+
 export function registerOAuthRoutes(app: Express) {
   registerGoogleOAuthRoutes(app);
   registerDiscordOAuthRoutes(app);
@@ -33,6 +47,8 @@ export function registerOAuthRoutes(app: Express) {
       res.status(403).json({ error: "invalid oauth state" });
       return;
     }
+
+
     res.clearCookie(OAUTH_STATE_COOKIE, { path: "/", secure: true, sameSite: "none" });
 
     try {
@@ -60,10 +76,10 @@ export function registerOAuthRoutes(app: Express) {
       const cookieOptions = getSessionCookieOptions(req);
       res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
-      res.redirect(302, "/");
+      res.redirect(302, "/cuenta");
     } catch (error) {
-      console.error("[OAuth] Callback failed", error);
-      res.status(500).json({ error: "OAuth callback failed" });
+      console.error("[OAuth] Callback failed", describeOAuthError(error));
+      res.redirect(302, "/login?authError=oauth_callback_failed");
     }
   });
 }

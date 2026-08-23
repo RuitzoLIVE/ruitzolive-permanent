@@ -372,3 +372,12 @@
 - [x] Confirmar que el rollback no modifica datos ni esquema de base de datos.
 - [x] Validar Manus OAuth, login, rutas principales, TypeScript, pruebas y build.
 - [x] Documentar qué mejoras posteriores quedan fuera y publicar el estado restaurado.
+
+
+# Fallo confirmado de Manus OAuth
+
+- [x] Auditar el error `OAuth callback failed` con un flujo nuevo sin reutilizar el código compartido.
+- [x] Revisar cookie de estado, nonce, redirect URI, intercambio de código y emisión de sesión.
+- [x] Corregir el callback y devolver errores accionables a `/login`.
+- [x] Añadir pruebas de regresión para Manus OAuth y redirección a `/cuenta`.
+- [ ] Validar producción con un código nuevo y publicar solo cuando el flujo funcione.
