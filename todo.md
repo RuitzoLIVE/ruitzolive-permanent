@@ -547,4 +547,13 @@
 - [x] Corregir la consulta de identidad X que devuelve `x_callback_identity` tanto en login como en linking.
 - [x] Verificar scopes, endpoint y formato Bearer sin exponer tokens ni secretos.
 - [x] Añadir regresiones específicas para respuestas de identidad exitosas, vacías y con error.
-- [ ] Validar, publicar y repetir login/linking real con X.
+- [x] Validar, publicar y repetir login/linking real con X. Cancelado: X fue retirado como método público tras persistir `x_callback_identity`.
+
+# Retiro controlado de X
+
+- [x] Retirar X de login, linking, navegación y textos públicos sin afectar Manus, Google ni Discord.
+- [x] Deshabilitar las rutas públicas de inicio y callback X para cortar el bucle de error.
+- [x] Revisar y conservar únicamente los datos funcionales; no borrar identidades X sin una verificación explícita de su existencia.
+- [x] Registrar la incidencia X como sin solución en el historial visible de estado.
+- [x] Añadir pruebas de regresión para confirmar la ausencia de X y la continuidad de Manus/Google/Discord.
+- [x] Validar TypeScript, Vitest y build, y publicar el retiro controlado.

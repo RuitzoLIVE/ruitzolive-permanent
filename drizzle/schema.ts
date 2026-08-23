@@ -69,7 +69,7 @@ export const siteIncidents = mysqlTable("site_incidents", {
   component: varchar("component", { length: 120 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-  status: mysqlEnum("status", ["investigating", "identified", "monitoring", "resolved"]).notNull(),
+  status: mysqlEnum("status", ["investigating", "identified", "monitoring", "resolved", "unresolved"]).notNull(),
   startedAt: timestamp("startedAt").notNull(),
   resolvedAt: timestamp("resolvedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

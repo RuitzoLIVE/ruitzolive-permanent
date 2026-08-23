@@ -38,6 +38,7 @@ const incidentLabels = {
   identified: "Identificada",
   monitoring: "En observación",
   resolved: "Resuelta",
+  unresolved: "Sin solución",
 } as const;
 
 function formatDate(value: string | Date | null) {

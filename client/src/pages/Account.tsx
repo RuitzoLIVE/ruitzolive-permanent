@@ -6,8 +6,8 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 
 const asset = { mark: "/manus-storage/ruitzolive-mark_df40bd4d.png", texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
-const labels: Record<string, string> = { google: "Google", discord: "Discord", x: "X" };
-const providers = ["google", "discord", "x"] as const;
+const labels: Record<string, string> = { google: "Google", discord: "Discord" };
+const providers = ["google", "discord"] as const;
 
 type Provider = (typeof providers)[number];
 

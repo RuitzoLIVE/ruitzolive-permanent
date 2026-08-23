@@ -4,7 +4,6 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
-import { registerXOAuthRoutes } from "./xOAuth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -37,7 +36,10 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
-  registerXOAuthRoutes(app);
+  // X OAuth is retired after the unresolved identity failure. Keep old links
+  // deterministic so stale clients receive a terminal response instead of the SPA.
+  app.get("/api/auth/x/start", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
+  app.get("/api/auth/x/callback", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   // tRPC API
   app.use(
     "/api/trpc",

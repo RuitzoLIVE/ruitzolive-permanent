@@ -1,0 +1,1 @@
+ALTER TABLE `site_incidents` MODIFY COLUMN `status` enum('investigating','identified','monitoring','resolved','unresolved') NOT NULL;

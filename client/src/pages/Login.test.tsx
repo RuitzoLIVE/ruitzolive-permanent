@@ -8,13 +8,13 @@ vi.mock("@/components/SiteFooter", () => ({
 }));
 
 describe("Login page", () => {
-  it("renders the three public session methods and both legal links", () => {
+  it("renders the remaining public session methods and both legal links", () => {
     const html = renderToStaticMarkup(<Login />);
 
     expect(html).not.toContain(">Manus<");
     expect(html).toContain("Google");
     expect(html).toContain("Discord");
-    expect(html).toContain("X");
+    expect(html).not.toContain(">X<");
     expect(html).toContain('href="/terminos-de-servicio"');
     expect(html).toContain('href="/politica-de-privacidad"');
   });
@@ -23,7 +23,7 @@ describe("Login page", () => {
     expect(getAuthNoticeProvider("manus_oauth_callback_failed")).toBe("Manus");
     expect(getAuthNoticeProvider("google_callback")).toBe("Google");
     expect(getAuthNoticeProvider("discord_callback")).toBe("Discord");
-    expect(getAuthNoticeProvider("x_callback")).toBe("X");
+    expect(getAuthNoticeProvider("x_callback")).toBe("proveedor seleccionado");
   });
 
   it("never falls back to Google for an unrecognized auth error", () => {
@@ -38,6 +38,6 @@ describe("Login page", () => {
     expect(html).toContain('aria-label="Métodos públicos de inicio de sesión"');
     expect(html).toContain('href="/api/auth/google/start"');
     expect(html).toContain('href="/api/auth/discord/start"');
-    expect(html).toContain('href="/api/auth/x/start"');
+    expect(html).not.toContain('/api/auth/x/start');
   });
 });
