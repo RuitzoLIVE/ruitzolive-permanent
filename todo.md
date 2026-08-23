@@ -381,3 +381,17 @@
 - [x] Corregir el callback y devolver errores accionables a `/login`.
 - [x] Añadir pruebas de regresión para Manus OAuth y redirección a `/cuenta`.
 - [ ] Validar producción con un código nuevo y publicar solo cuando el flujo funcione.
+
+
+# Etiquetado incorrecto del error Manus
+
+- [x] Corregir el authError genérico del callback Manus para que Login lo identifique como Manus, no Google.
+- [x] Añadir prueba de regresión del mensaje de error Manus y validar el nuevo flujo OAuth.
+
+# Auditoría de duplicados OAuth (incidencia persistente)
+
+- [x] Inventariar copias de botones, handlers, callbacks y mensajes de Manus/Google.
+- [x] Detectar rutas duplicadas o configuraciones que apunten al proveedor equivocado.
+- [x] Eliminar o unificar código duplicado y preservar linking X.
+- [x] Añadir pruebas de regresión contra el mensaje incorrecto.
+- [x] Validar build, producción y actualizar el reporte de incidencias.

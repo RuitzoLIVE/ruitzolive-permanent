@@ -79,7 +79,7 @@ export function registerOAuthRoutes(app: Express) {
       res.redirect(302, "/cuenta");
     } catch (error) {
       console.error("[OAuth] Callback failed", describeOAuthError(error));
-      res.redirect(302, "/login?authError=oauth_callback_failed");
+      res.redirect(302, "/login?authError=manus_oauth_callback_failed");
     }
   });
 }

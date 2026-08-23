@@ -102,4 +102,26 @@ describe("Manus OAuth callback success", () => {
     );
     expect(res.redirectLocation).toBe("/cuenta");
   });
+
+  it("labels callback failures as Manus errors", async () => {
+    mocks.exchangeCodeForToken.mockRejectedValueOnce(new Error("token exchange failed"));
+    const callback = captureCallback();
+    const res = responseDouble();
+    const state = encodeOAuthState({
+      redirectUri: "https://ruitzolive-3udqnblu.manus.space/api/oauth/callback",
+      nonce: "nonce-error",
+    });
+
+    await callback(
+      {
+        query: { code: "fresh-code", state },
+        headers: { cookie: `${OAUTH_STATE_COOKIE}=nonce-error` },
+        protocol: "https",
+      },
+      res,
+    );
+
+    expect(res.statusCode).toBe(302);
+    expect(res.redirectLocation).toBe("/login?authError=manus_oauth_callback_failed");
+  });
 });

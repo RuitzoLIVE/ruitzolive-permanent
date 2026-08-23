@@ -25,5 +25,6 @@ describe("Status public page inventory", () => {
     expect(titles).toContain("Visitas sin inflación");
     expect(titles).toContain("Navegación móvil visible");
     expect(titles).toContain("Estado transparente");
+    expect(titles).toContain("Errores OAuth identificados");
   });
 });

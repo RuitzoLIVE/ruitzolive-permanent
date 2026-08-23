@@ -24,6 +24,7 @@ export const siteCorrections = [
   { title: "Archivo audiovisual", description: "Media tiene su espacio propio con una señal de Próximamente para el contenido futuro." },
   { title: "Escucha en directo", description: "Listening conserva el widget de Last.fm, estadísticas y filtros del archivo musical." },
   { title: "Estado transparente", description: "Esta página reúne el pulso del sistema, las rutas públicas y el historial verificable de incidencias." },
+  { title: "Errores OAuth identificados", description: "El aviso de autenticación ya no atribuye a Google los errores sin prefijo; Manus, Google, Discord y X se resuelven por namespaces explícitos y el resto usa una descripción neutral." },
 ] as const;
 
 type PageStatus = keyof typeof statusLabels;

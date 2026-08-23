@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import Login from "./Login";
+import Login, { getAuthNoticeProvider } from "./Login";
 
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
@@ -17,6 +17,18 @@ describe("Login page", () => {
     expect(html).toContain("X");
     expect(html).toContain('href="/terminos-de-servicio"');
     expect(html).toContain('href="/politica-de-privacidad"');
+  });
+
+  it("labels each namespaced auth error with its own provider", () => {
+    expect(getAuthNoticeProvider("manus_oauth_callback_failed")).toBe("Manus");
+    expect(getAuthNoticeProvider("google_callback")).toBe("Google");
+    expect(getAuthNoticeProvider("discord_callback")).toBe("Discord");
+    expect(getAuthNoticeProvider("x_callback")).toBe("X");
+  });
+
+  it("never falls back to Google for an unrecognized auth error", () => {
+    expect(getAuthNoticeProvider("oauth_callback_failed")).toBe("proveedor seleccionado");
+    expect(getAuthNoticeProvider("callback_failed")).not.toBe("Google");
   });
 
   it("keeps the login page independent from the home header OAuth buttons", () => {
