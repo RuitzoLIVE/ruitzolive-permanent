@@ -93,8 +93,9 @@ export function registerXOAuthRoutes(app: Express) {
         await db.linkAccountIdentity({ userOpenId: canonicalOpenId, provider: "x", providerAccountId, providerUsername: identity.username ?? null, providerEmail: identity.confirmed_email ?? null });
         res.redirect(302, "/cuenta?linked=x"); return;
       }
-      canonicalOpenId = existingIdentity?.userOpenId ?? `x:${providerAccountId}`;
-      await db.upsertUser({ openId: canonicalOpenId, name: identity.name ?? identity.username ?? null, email: identity.confirmed_email ?? null, loginMethod: existingIdentity ? undefined : "x", lastSignedIn: new Date() });
+      canonicalOpenId = await db.getPublicCanonicalOpenId("x", providerAccountId) ?? `x:${providerAccountId}`;
+      const isNewPublicProfile = canonicalOpenId === `x:${providerAccountId}`;
+      await db.upsertUser({ openId: canonicalOpenId, name: identity.name ?? identity.username ?? null, email: identity.confirmed_email ?? null, loginMethod: isNewPublicProfile ? "x" : undefined, lastSignedIn: new Date() });
       if (db.linkAccountIdentity) await db.linkAccountIdentity({ userOpenId: canonicalOpenId, provider: "x", providerAccountId, providerUsername: identity.username ?? null, providerEmail: identity.confirmed_email ?? null });
       const sessionToken = await sdk.createSessionToken(canonicalOpenId, { name: identity.name ?? identity.username ?? "X user", expiresInMs: ONE_YEAR_MS });
       res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });

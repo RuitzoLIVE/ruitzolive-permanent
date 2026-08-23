@@ -102,6 +102,19 @@ export async function getIdentityByProviderAccount(provider: string, providerAcc
   return rows[0];
 }
 
+/**
+ * Public OAuth must never reuse the private Manus owner profile as its session
+ * principal. A linked social identity is canonical only when its owning user
+ * is itself a public provider account.
+ */
+export async function getPublicCanonicalOpenId(provider: string, providerAccountId: string): Promise<string | undefined> {
+  const identity = await getIdentityByProviderAccount(provider, providerAccountId);
+  if (!identity) return undefined;
+  const owner = await getUserByOpenId(identity.userOpenId);
+  if (!owner || owner.loginMethod === "manus") return undefined;
+  return identity.userOpenId;
+}
+
 export async function linkAccountIdentity(input: {
   userOpenId: string;
   provider: string;

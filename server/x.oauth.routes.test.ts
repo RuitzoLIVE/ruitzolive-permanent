@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { upsertUser, createSessionToken, getIdentityByProviderAccount, linkAccountIdentity, authenticateRequest } = vi.hoisted(() => ({
+const { upsertUser, createSessionToken, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, authenticateRequest } = vi.hoisted(() => ({
   upsertUser: vi.fn(),
   createSessionToken: vi.fn(),
   getIdentityByProviderAccount: vi.fn(),
+  getPublicCanonicalOpenId: vi.fn(),
   linkAccountIdentity: vi.fn(),
   authenticateRequest: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ upsertUser, getIdentityByProviderAccount, linkAccountIdentity }));
+vi.mock("./db", () => ({ upsertUser, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity }));
 vi.mock("./_core/sdk", () => ({ sdk: { createSessionToken, authenticateRequest } }));
 
 import { registerXOAuthRoutes } from "./_core/xOAuth";
@@ -42,6 +43,7 @@ describe("X OAuth routes", () => {
     vi.restoreAllMocks();
     upsertUser.mockReset();
     getIdentityByProviderAccount.mockReset().mockResolvedValue(undefined);
+    getPublicCanonicalOpenId.mockReset().mockResolvedValue(undefined);
     linkAccountIdentity.mockReset().mockResolvedValue(undefined);
     authenticateRequest.mockReset().mockResolvedValue(null);
     createSessionToken.mockReset().mockResolvedValue("x-session-token");

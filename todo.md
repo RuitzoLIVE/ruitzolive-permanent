@@ -489,3 +489,19 @@
 - [x] Permitir que Google, Discord o X sean cuenta principal según el primer acceso.
 - [x] Permitir linking únicamente entre Google, Discord y X, bloqueando Manus para cuentas públicas.
 - [x] Añadir pruebas de seguridad, regresión, build y publicación del nuevo modelo; suite completa: 69 pruebas aprobadas, TypeScript y build correctos.
+
+
+# Incidencia: proveedor principal fijado en Manus
+
+- [x] Auditar si users.loginMethod, account_identities, auth.me o Account.tsx fuerzan Manus como proveedor principal.
+- [x] Corregir la fuente de estado para que Google, Discord y X sean equivalentes en cuentas públicas.
+- [x] Añadir pruebas de proveedor principal, refresco de estado y bloqueo de Manus público.
+- [x] Validar suite, TypeScript, build y publicación técnica: 69 pruebas, TypeScript y build aprobados; la prueba real de X queda separada.
+
+
+# Ampliación de jerarquía pública y administración privada
+
+- [x] Diagnosticar por qué X no queda vinculado al perfil principal y corregir el error de compilación OAuth pendiente.
+- [x] Permitir que X sea cuenta principal o identidad secundaria de Google/Discord sin crear perfiles duplicados mediante resolución canónica pública.
+- [x] Mantener Manus fuera del linking público y reservarlo para administración privada del sitio.
+- [x] Validar la jerarquía y la base de datos sin reiniciarla; Manus permanece separado, Google y Discord están bajo el perfil público Google y no hay vínculos huérfanos.

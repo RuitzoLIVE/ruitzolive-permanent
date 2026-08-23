@@ -156,6 +156,10 @@ export function registerGoogleOAuthRoutes(app: Express) {
         res.redirect(302, "/login?authError=google_link_requires_session");
         return;
       }
+      if (intent === LINK_MODE && activeUser?.loginMethod === "manus") {
+        res.redirect(302, "/cuenta?authError=public_link_requires_social_account");
+        return;
+      }
       const redirectUri = callbackUrl(req);
       const tokenResponse = await exchangeCode(code, redirectUri);
       const identity = await verifyIdentity(tokenResponse.id_token!, expectedNonce);
@@ -171,15 +175,20 @@ export function registerGoogleOAuthRoutes(app: Express) {
         res.redirect(302, "/cuenta?linked=google");
         return;
       }
-      const openId = `google:${identity.sub}`;
+      const providerOpenId = `google:${identity.sub}`;
+      const publicCanonicalOpenId = db.getPublicCanonicalOpenId ? await db.getPublicCanonicalOpenId("google", providerAccountId) : undefined;
+      const openId = publicCanonicalOpenId ?? providerOpenId;
 
       await db.upsertUser({
         openId,
         name: identity.name ?? null,
         email: identity.email ?? null,
-        loginMethod: "google",
+        loginMethod: publicCanonicalOpenId ? undefined : "google",
         lastSignedIn: new Date(),
       });
+      if (!publicCanonicalOpenId && db.linkAccountIdentity) {
+        await db.linkAccountIdentity({ userOpenId: openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null });
+      }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.name ?? identity.email ?? "Google user",
         expiresInMs: ONE_YEAR_MS,

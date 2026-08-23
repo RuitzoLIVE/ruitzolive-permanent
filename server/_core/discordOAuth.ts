@@ -128,6 +128,10 @@ export function registerDiscordOAuthRoutes(app: Express) {
         res.redirect(302, "/login?authError=discord_link_requires_session");
         return;
       }
+      if (intent === LINK_MODE && activeUser?.loginMethod === "manus") {
+        res.redirect(302, "/cuenta?authError=public_link_requires_social_account");
+        return;
+      }
       const token = await exchangeCode(code, callbackUrl(req));
       const identity = await fetchIdentity(token.access_token!, token.token_type);
       const providerAccountId = identity.id;
@@ -142,14 +146,19 @@ export function registerDiscordOAuthRoutes(app: Express) {
         res.redirect(302, "/cuenta?linked=discord");
         return;
       }
-      const openId = `discord:${identity.id}`;
+      const providerOpenId = `discord:${identity.id}`;
+      const publicCanonicalOpenId = db.getPublicCanonicalOpenId ? await db.getPublicCanonicalOpenId("discord", providerAccountId) : undefined;
+      const openId = publicCanonicalOpenId ?? providerOpenId;
       await db.upsertUser({
         openId,
         name: identity.global_name ?? identity.username ?? null,
         email: identity.email ?? null,
-        loginMethod: "discord",
+        loginMethod: publicCanonicalOpenId ? undefined : "discord",
         lastSignedIn: new Date(),
       });
+      if (!publicCanonicalOpenId && db.linkAccountIdentity) {
+        await db.linkAccountIdentity({ userOpenId: openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null });
+      }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.global_name ?? identity.username ?? identity.email ?? "Discord user",
         expiresInMs: ONE_YEAR_MS,

@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { upsertUser, createSessionToken } = vi.hoisted(() => ({
+const { upsertUser, createSessionToken, getPublicCanonicalOpenId, linkAccountIdentity } = vi.hoisted(() => ({
   upsertUser: vi.fn(),
   createSessionToken: vi.fn(),
+  getPublicCanonicalOpenId: vi.fn(),
+  linkAccountIdentity: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ upsertUser }));
+vi.mock("./db", () => ({ upsertUser, getPublicCanonicalOpenId, linkAccountIdentity }));
 vi.mock("./_core/sdk", () => ({ sdk: { createSessionToken } }));
 
 import { registerDiscordOAuthRoutes } from "./_core/discordOAuth";
@@ -30,6 +32,8 @@ describe("Discord OAuth successful callback", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     upsertUser.mockReset();
+    getPublicCanonicalOpenId.mockReset().mockResolvedValue(undefined);
+    linkAccountIdentity.mockReset().mockResolvedValue(undefined);
     createSessionToken.mockReset().mockResolvedValue("discord-session-token");
   });
 
