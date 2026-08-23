@@ -1,5 +1,5 @@
 import SiteFooter from "@/components/SiteFooter";
-import { Activity, ArrowUpRight, CheckCircle2, Clock3, History, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, History, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -47,6 +47,17 @@ function formatDate(value: string | Date | null) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+export function formatDuration(startedAt: string | Date, resolvedAt: string | Date | null) {
+  const start = new Date(startedAt).getTime();
+  const end = resolvedAt ? new Date(resolvedAt).getTime() : Date.now();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return "Duración no disponible";
+  const totalMinutes = Math.max(1, Math.round((end - start) / 60_000));
+  if (totalMinutes < 60) return `${totalMinutes} min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
 }
 
 export default function Status() {
@@ -129,8 +140,11 @@ export default function Status() {
 
         <section className="status-history" aria-labelledby="history-title">
           <div className="section-kicker"><span className="register-dot" /> 03 / HISTORIAL</div>
-          <div className="status-section__heading"><h2 id="history-title"><History size={25} /> Incidencias</h2><span>Fechas en hora local</span></div>
-          {status.data?.incidents?.length ? <div className="incident-list">{status.data.incidents.map(incident => <article className="incident" key={incident.id}><div><p className="incident__date">{formatDate(incident.startedAt)} — {incident.resolvedAt ? formatDate(incident.resolvedAt) : "En curso"}</p><h3>{incident.title}</h3><p>{incident.description || "Sin descripción adicional."}</p></div><span className={`incident__status incident__status--${incident.status}`}>{incidentLabels[incident.status]}</span></article>)}</div> : <div className="status-empty status-empty--quiet"><History size={20} /><p>Aún no hay incidencias registradas en el historial.</p><small>Los eventos se mostrarán aquí cuando exista un registro verificable.</small></div>}
+          <div className="status-section__heading"><h2 id="history-title"><History size={25} /> Incidencias</h2><span>Detalle, impacto y seguimiento</span></div>
+          {status.data?.incidents?.length ? <div className="incident-list">{status.data.incidents.map((incident, index) => <article className={`incident incident--${incident.status}`} key={incident.id}>
+            <div className="incident__rail"><span className="incident__number">{String(index + 1).padStart(2, "0")}</span><span className="incident__marker" aria-hidden="true" /></div>
+            <div className="incident__body"><div className="incident__topline"><p className="incident__date">{formatDate(incident.startedAt)}</p><span className={`incident__status incident__status--${incident.status}`}>{incidentLabels[incident.status]}</span></div><h3>{incident.title}</h3><div className="incident__meta"><span><small>Componente</small><strong>{incident.component}</strong></span><span><small>Duración</small><strong>{formatDuration(incident.startedAt, incident.resolvedAt)}</strong></span><span><small>Actualizado</small><strong>{incident.resolvedAt ? formatDate(incident.resolvedAt) : "En curso"}</strong></span></div><div className="incident__detail"><span className="incident__detail-label">Detalle del problema</span><p>{incident.description || "Sin descripción adicional."}</p></div></div>
+          </article>)}</div> : <div className="status-empty status-empty--quiet"><History size={20} /><p>Aún no hay incidencias registradas en el historial.</p><small>Los eventos se mostrarán aquí cuando exista un registro verificable.</small></div>}
         </section>
 
         <section className="status-report" aria-labelledby="report-title">
@@ -142,7 +156,6 @@ export default function Status() {
           </div>
         </section>
 
-        <section className="status-note"><Activity size={18} /><p>La señal se genera desde el servidor y no utiliza datos simulados. Si un componente no puede verificarse, se muestra como “Sin verificar”.</p></section>
       </main>
       <SiteFooter description="Transparencia para un archivo siempre vivo." />
     </div>

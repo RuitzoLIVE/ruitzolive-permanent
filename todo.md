@@ -520,12 +520,12 @@
 - [x] Diagnosticar el fallo real observado al volver de X durante linking: `/login?authError=x_callback`; el linking no debe iniciar desde el perfil privado Manus.
 - [x] Verificar PKCE, state, redirect URI, intercambio de código y sesión activa de X.
 - [x] Corregir y probar X sin alterar Manus administrativo, Google ni Discord: suite completa con 72 pruebas aprobadas, TypeScript y build correctos.
-- [ ] Repetir la vinculación X en producción y confirmar `/cuenta?linked=x` y el mismo perfil.
+- [x] Repetir la vinculación X en producción y confirmar `/cuenta?linked=x` y el mismo perfil. Cancelado por retiro definitivo de X tras `x_callback_identity`.
 
 
 # Reproducción persistente de x_callback
 
-- [ ] Confirmar la segunda reproducción real en `/login?authError=x_callback` con el mismo destino observado.
+- [x] Confirmar la segunda reproducción real en `/login?authError=x_callback` con el mismo destino observado. Confirmado por el usuario; la tercera reproducción persistente motivó retirar X.
 - [x] Auditar logs seguros y configuración efectiva de redirect URI, client type y PKCE de X.
 - [x] Corregir únicamente la causa raíz y retestar sin modificar Google, Discord, Manus ni datos existentes.
 
@@ -557,3 +557,16 @@
 - [x] Registrar la incidencia X como sin solución en el historial visible de estado.
 - [x] Añadir pruebas de regresión para confirmar la ausencia de X y la continuidad de Manus/Google/Discord.
 - [x] Validar TypeScript, Vitest y build, y publicar el retiro controlado.
+
+# Mejora visual del historial de incidencias
+
+- [x] Rediseñar el historial de /estado para mostrar cada incidencia como una tarjeta editorial detallada.
+- [x] Mostrar visualmente estado, componente, fechas, duración o situación actual y descripción del problema.
+- [x] Añadir una jerarquía clara para diagnóstico, impacto y medida aplicada cuando esos datos existan.
+- [x] Validar accesibilidad, responsive, pruebas y publicación sin alterar el historial real.
+
+# Limpieza de duplicidades en /estado
+
+- [x] Auditar bloques, encabezados, avisos, enlaces y datos repetidos con el mismo propósito.
+- [x] Unificar las duplicidades conservando el detalle real de las incidencias y eliminar solo elementos redundantes.
+- [x] Añadir pruebas que confirmen una sola presentación por función y validar la página completa.
