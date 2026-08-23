@@ -469,3 +469,15 @@
 - [x] Reproducir y localizar el fallo de vinculación X sin alterar Manus, Google ni Discord: las ramas de error del callback enviaban al login en vez de conservar la cuenta activa.
 - [x] Garantizar que Manus, Google o Discord puedan actuar como cuenta principal según el primer acceso.
 - [ ] Añadir regresiones y validar que X se vincula al mismo perfil sin crear otra cuenta; la regresión automatizada está añadida y queda pendiente la repetición real del usuario.
+
+
+# Comprobación previa a repetir linking X
+
+- [x] Consultar nuevamente usuarios, loginMethod e identidades vinculadas sin modificar producción.
+- [x] Confirmar duplicados, huérfanos y correspondencia de cada identidad con users.openId.
+
+
+# Alcance reducido de auditoría de registros
+
+- [x] Obtener conteos separados únicamente de usuarios e identidades OAuth ya registradas.
+- [x] Informar los resultados sin incluir proveedores no registrados ni supuestos adicionales.
