@@ -382,6 +382,7 @@ button { cursor: pointer; }
 /* Authentication moved to the dedicated /login route. */
 .profile-toggle { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:0 0 44px; border:1px solid var(--line); border-radius:50%; color:var(--paper); background:rgba(243,240,232,.04); transition:color 180ms ease, border-color 180ms ease, transform 180ms var(--ease-out), background 180ms ease; }
 .profile-toggle:hover, .profile-toggle:focus-visible { color:var(--ink); border-color:var(--lime); background:var(--lime); transform:translateY(-2px); }
+.profile-toggle.is-authenticated { border-color:var(--lime); box-shadow:0 0 0 2px rgba(232,255,42,.12), 0 0 14px rgba(232,255,42,.16); }
 .login-page { min-height:100vh; display:flex; flex-direction:column; }
 .login-header { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px clamp(18px, 5vw, 72px); border-bottom:1px solid var(--line); background:rgba(16,16,16,.96); }
 .login-back { display:inline-flex; align-items:center; gap:8px; color:var(--paper-deep); font-size:12px; letter-spacing:.1em; text-transform:uppercase; transition:color 180ms ease, transform 180ms var(--ease-out); }
@@ -555,3 +556,18 @@ button { cursor: pointer; }
 .archive-load-more:active { transform: scale(.97); }
 .archive-load-more:disabled { cursor: wait; opacity: .65; }
 @media (max-width: 620px) { .archive-pagination { align-items: flex-start; flex-direction: column; } .archive-load-more { width: 100%; } }
+
+
+.incident-report-list { display: grid; gap: 1rem; }
+.incident-report-item { border: 1px solid var(--line); background: rgba(255,255,255,.035); padding: 1.25rem; }
+.incident-report-item__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.incident-report-item__id { color: var(--muted); font-family: var(--body); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.incident-report-item h3 { margin: 0 0 .45rem; font-family: var(--display); font-size: clamp(1.2rem, 2vw, 1.65rem); letter-spacing: -.04em; }
+.incident-report-item p, .incident-report-item__evidence { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.incident-report-item__evidence { border-left: 2px solid var(--lime); margin: 1rem 0; padding-left: .85rem; }
+.incident-report-item__evidence strong, .incident-report-item__next strong { color: var(--paper); }
+.incident-report-item__next { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .incident-report-item { padding: 1rem; }
+  .incident-report-item__top { align-items: flex-start; flex-direction: column; gap: .5rem; }
+}

@@ -6,6 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { startLoginMock } = vi.hoisted(() => ({ startLoginMock: vi.fn() }));
 
+vi.mock("@/_core/hooks/useAuth", () => ({
+  useAuth: () => ({ user: null, loading: false, logout: vi.fn() }),
+}));
+
 vi.mock("@/const", () => ({
   startLogin: startLoginMock,
 }));
@@ -18,6 +22,7 @@ vi.mock("wouter", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode; [key: string]: unknown }) => (
     <a href={href} {...props}>{children}</a>
   ),
+  useLocation: () => ["/login", vi.fn()],
 }));
 
 import Login from "./Login";

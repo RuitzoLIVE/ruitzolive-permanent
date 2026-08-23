@@ -37,10 +37,10 @@ describe("Discord OAuth routes", () => {
     expect(location.searchParams.get("scope")).toBe("identify email");
   });
 
-  it("returns to Home when Discord access is cancelled", async () => {
+  it("returns to /login when Discord access is cancelled", async () => {
     const res = responseDouble();
     await routes().get("/api/auth/discord/callback")!({ query: { error: "access_denied" }, headers: {}, protocol: "https" }, res);
-    expect(res.redirectLocation).toBe("/?authError=discord_access_denied");
+    expect(res.redirectLocation).toBe("/login?authError=discord_access_denied");
   });
 
   it("rejects a callback with a missing or mismatched state cookie", async () => {

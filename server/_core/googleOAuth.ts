@@ -119,7 +119,7 @@ export function registerGoogleOAuthRoutes(app: Express) {
   app.get("/api/auth/google/callback", async (req: Request, res: Response) => {
     const error = typeof req.query.error === "string" ? req.query.error : undefined;
     if (error) {
-      res.redirect(302, `/?authError=google_${encodeURIComponent(error)}`);
+      res.redirect(302, `/login?authError=google_${encodeURIComponent(error)}`);
       return;
     }
 
@@ -162,7 +162,7 @@ export function registerGoogleOAuthRoutes(app: Express) {
       res.redirect(302, "/cuenta?auth=google");
     } catch (callbackError) {
       console.error("[Google OAuth] Callback failed", callbackError);
-      res.redirect(302, "/?authError=google_callback");
+      res.redirect(302, "/login?authError=google_callback");
     }
   });
 }

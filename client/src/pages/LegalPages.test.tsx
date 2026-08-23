@@ -2,6 +2,10 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/_core/hooks/useAuth", () => ({
+  useAuth: () => ({ user: null, loading: false, logout: vi.fn() }),
+}));
+
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
@@ -10,6 +14,7 @@ vi.mock("wouter", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode; [key: string]: unknown }) => (
     <a href={href} {...props}>{children}</a>
   ),
+  useLocation: () => ["/login", vi.fn()],
 }));
 
 import Home, { authLegalLinks } from "./Home";

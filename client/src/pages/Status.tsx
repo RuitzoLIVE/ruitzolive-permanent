@@ -36,8 +36,43 @@ const incidentLabels = {
   investigating: "Investigando",
   identified: "Identificada",
   monitoring: "En observación",
-  resolved: "Resuelta",
+  resolved: "Solucionado",
 } as const;
+
+export const incidentReport = [
+  {
+    id: "global-maintenance",
+    title: "Pantalla global de mantenimiento por red",
+    status: "monitoring" as const,
+    summary: "El dominio mostró la pantalla de mantenimiento desde una conexión Wi‑Fi, mientras que con datos móviles y sin VPN cargó la aplicación.",
+    evidence: "Las comprobaciones externas disponibles devolvieron HTTP 200 con la portada real; la diferencia por red impide declarar el incidente solucionado para todos los visitantes.",
+    nextStep: "Revisar el dominio desde la misma red Wi‑Fi, sin VPN, y comparar DNS/caché del operador.",
+  },
+  {
+    id: "oauth-session",
+    title: "Inicio de sesión y retorno a /cuenta",
+    status: "monitoring" as const,
+    summary: "Se corrigió el flujo de retorno y el botón circular de perfil cambia entre /login y /cuenta según auth.me; /cuenta incluye cierre de sesión.",
+    evidence: "La suite automatizada valida rutas, callbacks, estado de sesión, navegación y logout, pero el acceso real con las cuentas del usuario aún debe confirmarse en producción.",
+    nextStep: "Repetir Google, Discord y X en producción y conservar cualquier mensaje visible de /login si un proveedor rechaza el callback.",
+  },
+  {
+    id: "spa-404",
+    title: "404 en rutas directas",
+    status: "resolved" as const,
+    summary: "Se reforzó el fallback de producción para resolver index.html desde las ubicaciones posibles del bundle y mantener la navegación SPA.",
+    evidence: "La portada y las rutas públicas fueron compiladas y verificadas con respuesta 200 en el entorno de producción disponible.",
+    nextStep: "Sin acción pendiente; volver a abrir una incidencia si reaparece después de una publicación.",
+  },
+  {
+    id: "blogger-sync",
+    title: "Sincronización Blogger sin duplicados",
+    status: "resolved" as const,
+    summary: "La sincronización idempotente importó las entradas existentes, evitó duplicados y dejó registrado el UID de la tarea diaria.",
+    evidence: "La segunda ejecución no creó registros duplicados y las pruebas del servicio, callback autorizado y estado persistido fueron aprobadas.",
+    nextStep: "Sin acción pendiente; el cron diario continuará siendo monitorizado.",
+  },
+] as const;
 
 function formatDate(value: string | Date | null) {
   if (!value) return "—";
@@ -137,6 +172,23 @@ export default function Status() {
           <p className="status-report__intro">Esta actualización reúne los cambios aplicados para que RuitzoLIVE sea más claro, estable y fácil de recorrer.</p>
           <div className="status-report__grid">
             {siteCorrections.map((correction, index) => <article className="status-report__item" key={correction.title}><span className="status-report__index">{String(index + 1).padStart(2, "0")}</span><CheckCircle2 size={18} /><div><h3>{correction.title}</h3><p>{correction.description}</p></div></article>)}
+          </div>
+        </section>
+
+        <section className="status-report" aria-labelledby="incident-report-title">
+          <div className="section-kicker"><span className="register-dot" /> 05 / REPORTE DE INCIDENCIAS</div>
+          <div className="status-section__heading"><h2 id="incident-report-title">Estado actual de cada incidente</h2><span>Actualizado con evidencia</span></div>
+          <p className="status-report__intro">Este informe distingue entre correcciones verificadas y asuntos que todavía dependen de una comprobación desde la red o las cuentas reales del visitante. “Solucionado” solo se utiliza cuando existe evidencia suficiente.</p>
+          <div className="incident-report-list">
+            {incidentReport.map((incident) => (
+              <article className="incident-report-item" key={incident.id}>
+                <div className="incident-report-item__top"><span className={`incident__status incident__status--${incident.status}`}>{incidentLabels[incident.status]}</span><span className="incident-report-item__id">{incident.id}</span></div>
+                <h3>{incident.title}</h3>
+                <p>{incident.summary}</p>
+                <div className="incident-report-item__evidence"><strong>Evidencia:</strong> {incident.evidence}</div>
+                <p className="incident-report-item__next"><strong>Siguiente paso:</strong> {incident.nextStep}</p>
+              </article>
+            ))}
           </div>
         </section>
 

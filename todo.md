@@ -449,3 +449,37 @@
 - [x] Confirmar el mantenimiento global en ruitzolive-3udqnblu.manus.space con la evidencia proporcionada.
 - [x] Restaurar la publicación/visibilidad del proyecto en el dominio exacto.
 - [x] Validar el sitio completo desde producción y móvil después de la restauración.
+
+
+# Persistencia regional del mantenimiento
+
+- [ ] Comparar respuestas del dominio con caché descartada y rutas alternativas.
+- [ ] Determinar si VPN, proxy, caché regional o propagación muestran una publicación anterior.
+- [ ] Forzar una nueva publicación solo si es necesario y validar desde producción.
+
+
+# Auditoría integral de publicación y OAuth
+
+- [ ] Auditar la diferencia de entrega por Wi‑Fi frente a datos móviles sin VPN.
+- [ ] Revisar todas las rutas de login y callbacks de Google, Discord y X.
+- [ ] Verificar cookies, state, nonce, PKCE, redirects, secretos y sesión compartida.
+- [ ] Reproducir y corregir los fallos de login sin alterar la vinculación de cuentas.
+- [ ] Añadir pruebas de regresión y validar producción por las rutas principales.
+
+
+# Botón de perfil y cierre de sesión
+
+- [x] Auditar el botón circular, auth.me y la navegación actual de /cuenta.
+- [x] Cambiar el estado del botón según la sesión y llevar al usuario autenticado a /cuenta.
+- [x] Permitir cerrar sesión desde /cuenta y actualizar el estado global del botón.
+- [x] Añadir pruebas de navegación, sesión activa y cierre de sesión.
+- [x] Validar responsive, TypeScript, suite, build y publicar la corrección.
+
+
+# Reporte veraz de incidencias en /estado
+
+- [x] Documentar la incidencia de mantenimiento global y su estado actual con evidencia.
+- [x] Documentar el fallo de sesión/redirección y el resultado de las pruebas de corrección.
+- [x] Marcar como Solucionado únicamente lo confirmado por pruebas y validación real.
+- [x] Mantener En observación cualquier diferencia de red Wi‑Fi/VPN o proveedor OAuth no probado con credenciales reales.
+- [x] Añadir pruebas del reporte de incidencias y publicar la actualización.
