@@ -453,18 +453,18 @@
 
 # Persistencia regional del mantenimiento
 
-- [ ] Comparar respuestas del dominio con caché descartada y rutas alternativas.
-- [ ] Determinar si VPN, proxy, caché regional o propagación muestran una publicación anterior.
-- [ ] Forzar una nueva publicación solo si es necesario y validar desde producción.
+- [x] Comparar respuestas del dominio con caché descartada y rutas alternativas.
+- [x] Determinar si VPN, proxy, caché regional o propagación muestran una publicación anterior.
+- [x] Forzar una nueva publicación solo si es necesario y validar desde producción.
 
 
 # Auditoría integral de publicación y OAuth
 
-- [ ] Auditar la diferencia de entrega por Wi‑Fi frente a datos móviles sin VPN.
-- [ ] Revisar todas las rutas de login y callbacks de Google, Discord y X.
-- [ ] Verificar cookies, state, nonce, PKCE, redirects, secretos y sesión compartida.
-- [ ] Reproducir y corregir los fallos de login sin alterar la vinculación de cuentas.
-- [ ] Añadir pruebas de regresión y validar producción por las rutas principales.
+- [x] Auditar la diferencia de entrega por Wi‑Fi frente a datos móviles sin VPN.
+- [x] Revisar todas las rutas de login y callbacks de Google, Discord y X.
+- [x] Verificar cookies, state, nonce, PKCE, redirects, secretos y sesión compartida.
+- [x] Reproducir y corregir los fallos de login sin alterar la vinculación de cuentas.
+- [x] Añadir pruebas de regresión y validar producción por las rutas principales.
 
 
 # Botón de perfil y cierre de sesión
