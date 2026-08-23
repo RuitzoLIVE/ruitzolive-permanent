@@ -24,6 +24,7 @@ function callbackUrl(req: Request) {
   return `${protocol}://${host}${X_REDIRECT_PATH}`;
 }
 function redirectError(res: Response, error: string) { res.redirect(302, `/login?authError=x_${encodeURIComponent(error)}`); }
+function redirectLinkError(res: Response, error: string) { res.redirect(302, `/cuenta?authError=x_${encodeURIComponent(error)}`); }
 function fail(res: Response, status: number, message: string) { res.status(status).send(`X login: ${message}`); }
 function createPkce() { const verifier = crypto.randomBytes(48).toString("base64url"); return { verifier, challenge: crypto.createHash("sha256").update(verifier).digest("base64url") }; }
 async function exchangeCode(code: string, redirectUri: string, verifier: string) {
@@ -79,14 +80,14 @@ export function registerXOAuthRoutes(app: Express) {
     if (!code || !state || !expectedState || state !== expectedState || !verifier) { fail(res, 403, "la verificación de seguridad no fue válida"); return; }
     try {
       const activeUser = intent === LINK_MODE ? await sdk.authenticateRequest(req) : null;
-      if (intent === LINK_MODE && !activeUser) { redirectError(res, "link_requires_session"); return; }
+      if (intent === LINK_MODE && !activeUser) { redirectLinkError(res, "link_requires_session"); return; }
       const token = await exchangeCode(code, callbackUrl(req), verifier);
       const identity = await fetchIdentity(token.access_token!, token.token_type);
       const providerAccountId = identity.id;
       const existingIdentity = db.getIdentityByProviderAccount ? await db.getIdentityByProviderAccount("x", providerAccountId) : undefined;
       let canonicalOpenId: string;
       if (intent === LINK_MODE) {
-        if (existingIdentity && existingIdentity.userOpenId !== activeUser!.openId) { redirectError(res, "already_linked"); return; }
+        if (existingIdentity && existingIdentity.userOpenId !== activeUser!.openId) { redirectLinkError(res, "already_linked"); return; }
         canonicalOpenId = activeUser!.openId;
         if (!db.linkAccountIdentity) throw new Error("IDENTITY_LINK_UNAVAILABLE");
         await db.linkAccountIdentity({ userOpenId: canonicalOpenId, provider: "x", providerAccountId, providerUsername: identity.username ?? null, providerEmail: identity.confirmed_email ?? null });
@@ -100,7 +101,9 @@ export function registerXOAuthRoutes(app: Express) {
       res.redirect(302, "/cuenta");
     } catch (callbackError) {
       console.error("[X OAuth] Callback failed", callbackError);
-      redirectError(res, callbackError instanceof Error && callbackError.message === "IDENTITY_ALREADY_LINKED" ? "already_linked" : "callback");
+      const callbackErrorCode = callbackError instanceof Error && callbackError.message === "IDENTITY_ALREADY_LINKED" ? "already_linked" : "callback";
+      if (intent === LINK_MODE) redirectLinkError(res, callbackErrorCode);
+      else redirectError(res, callbackErrorCode);
     }
   });
 }

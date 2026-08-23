@@ -105,6 +105,37 @@ describe("X OAuth routes", () => {
     expect(res.redirectLocation).toBe("/cuenta?linked=x");
   });
 
+  it("keeps an X identity conflict inside the active account flow", async () => {
+    authenticateRequest.mockResolvedValue({ openId: "google:existing", name: "Existing user" });
+    getIdentityByProviderAccount.mockResolvedValue({ userOpenId: "discord:other", provider: "x", providerAccountId: "already-used" });
+    const routes = captureRoutes();
+    const startResponse = responseDouble();
+    await routes.get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, startResponse);
+    const state = startResponse.cookies.get("__Host-x_oauth_state")!.value;
+    const verifier = startResponse.cookies.get("__Host-x_oauth_verifier")!.value;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: URL | RequestInfo) => {
+      if (String(input).endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "x-access", token_type: "Bearer" }), { status: 200 });
+      return new Response(JSON.stringify({ data: { id: "already-used", name: "Other", username: "other" } }), { status: 200 });
+    });
+    const res = responseDouble();
+    await routes.get("/api/auth/x/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `__Host-x_oauth_state=${state}; __Host-x_oauth_verifier=${verifier}; __Host-x_oauth_intent=link` }, protocol: "https" }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=x_already_linked");
+    expect(linkAccountIdentity).not.toHaveBeenCalled();
+  });
+
+  it("keeps X linking callback failures inside the active account flow", async () => {
+    authenticateRequest.mockResolvedValue({ openId: "google:existing", name: "Existing user" });
+    const routes = captureRoutes();
+    const startResponse = responseDouble();
+    await routes.get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, startResponse);
+    const state = startResponse.cookies.get("__Host-x_oauth_state")!.value;
+    const verifier = startResponse.cookies.get("__Host-x_oauth_verifier")!.value;
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 500 }));
+    const res = responseDouble();
+    await routes.get("/api/auth/x/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `__Host-x_oauth_state=${state}; __Host-x_oauth_verifier=${verifier}; __Host-x_oauth_intent=link` }, protocol: "https" }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=x_callback");
+  });
+
   it("exchanges the code, loads the X identity, upserts the account and emits the shared session", async () => {
     const routes = captureRoutes();
     const startResponse = responseDouble();

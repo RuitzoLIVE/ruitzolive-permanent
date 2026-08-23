@@ -454,3 +454,18 @@
 - [x] Consultar usuarios e identidades existentes sin insertar datos de prueba.
 - [x] Comparar loginMethod y proveedores vinculados contra el esquema permitido.
 - [x] Documentar cualquier inconsistencia real y separar límites de validación OAuth en vivo: no hubo inconsistencias; la base está vacía de identidades vinculadas y la validación OAuth en vivo sigue requiriendo una cuenta real.
+
+
+# Verificación real de vinculaciones OAuth
+
+- [ ] Probar vinculación Google sobre una sesión existente y confirmar `/cuenta?linked=google`.
+- [ ] Probar vinculación Discord sobre una sesión existente y confirmar `/cuenta?linked=discord`.
+- [ ] Probar vinculación X sobre una sesión existente y confirmar `/cuenta?linked=x`.
+- [ ] Confirmar que las tres identidades pertenecen al mismo perfil y no crean cuentas duplicadas.
+
+
+# Incidencia real: vinculación X
+
+- [x] Reproducir y localizar el fallo de vinculación X sin alterar Manus, Google ni Discord: las ramas de error del callback enviaban al login en vez de conservar la cuenta activa.
+- [x] Garantizar que Manus, Google o Discord puedan actuar como cuenta principal según el primer acceso.
+- [ ] Añadir regresiones y validar que X se vincula al mismo perfil sin crear otra cuenta; la regresión automatizada está añadida y queda pendiente la repetición real del usuario.
