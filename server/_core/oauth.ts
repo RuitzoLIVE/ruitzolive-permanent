@@ -14,6 +14,11 @@ function getQueryParam(req: Request, key: string): string | undefined {
 }
 
 
+export function isAuthorizedManusOwner(openId: string, config: Pick<typeof ENV, "isProduction" | "ownerOpenId"> = ENV): boolean {
+  if (!config.isProduction) return true;
+  return Boolean(config.ownerOpenId && openId === config.ownerOpenId);
+}
+
 function describeOAuthError(error: unknown): Record<string, unknown> {
   if (error && typeof error === "object" && "isAxiosError" in error) {
     const axiosError = error as { response?: { status?: number; data?: unknown }; code?: string; message?: string };
@@ -63,7 +68,7 @@ export function registerOAuthRoutes(app: Express) {
 
       // Manus es un acceso privado de gestión: nunca debe crear una cuenta
       // pública ni permitir que otro OpenID obtenga una sesión administrativa.
-      if (ENV.isProduction && (!ENV.ownerOpenId || userInfo.openId !== ENV.ownerOpenId)) {
+      if (!isAuthorizedManusOwner(userInfo.openId)) {
         console.warn("[OAuth] Manus private access rejected", { openId: userInfo.openId });
         res.redirect(302, "/login?authError=manus_private_access");
         return;

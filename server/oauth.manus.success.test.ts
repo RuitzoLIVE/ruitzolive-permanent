@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("./_core/sdk", () => ({ sdk: mocks }));
 vi.mock("./db", () => ({ upsertUser: mocks.upsertUser }));
 
-import { registerOAuthRoutes } from "./_core/oauth";
+import { isAuthorizedManusOwner, registerOAuthRoutes } from "./_core/oauth";
 
 type Handler = (req: any, res: any) => unknown;
 
@@ -58,6 +58,15 @@ function responseDouble() {
 }
 
 describe("Manus OAuth callback success", () => {
+  it("authorizes only the configured owner in production", () => {
+    expect(isAuthorizedManusOwner("owner-open-id", { isProduction: true, ownerOpenId: "owner-open-id" })).toBe(true);
+    expect(isAuthorizedManusOwner("another-open-id", { isProduction: true, ownerOpenId: "owner-open-id" })).toBe(false);
+    expect(isAuthorizedManusOwner("another-open-id", { isProduction: true, ownerOpenId: "" })).toBe(false);
+  });
+
+  it("keeps Manus available to local callback tests without weakening production policy", () => {
+    expect(isAuthorizedManusOwner("local-test-open-id", { isProduction: false, ownerOpenId: "" })).toBe(true);
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.exchangeCodeForToken.mockResolvedValue({ accessToken: "access-token" });

@@ -505,3 +505,11 @@
 - [x] Permitir que X sea cuenta principal o identidad secundaria de Google/Discord sin crear perfiles duplicados mediante resolución canónica pública.
 - [x] Mantener Manus fuera del linking público y reservarlo para administración privada del sitio.
 - [x] Validar la jerarquía y la base de datos sin reiniciarla; Manus permanece separado, Google y Discord están bajo el perfil público Google y no hay vínculos huérfanos.
+
+
+# Habilitación administrativa Manus
+
+- [x] Mantener Manus invisible para el público y habilitarlo solo tras una sesión Manus válida.
+- [x] Validar en servidor que la identidad Manus coincide con OWNER_OPEN_ID antes de crear la sesión administrativa.
+- [x] Añadir pruebas de rechazo para identidades no propietarias y acceso autorizado del administrador.
+- [x] Validar y publicar el control administrativo sin alterar Google, Discord ni X: 71 pruebas aprobadas, TypeScript y build correctos.
