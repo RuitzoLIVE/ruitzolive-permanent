@@ -364,3 +364,11 @@
 - [x] Actualizar Política de Privacidad con datos tratados, cookies de sesión, proveedores OAuth y terceros de métricas.
 - [x] Añadir pruebas de contenido, rutas canónicas y enlaces legales visibles.
 - [x] Validar responsive, build y publicar la actualización legal.
+
+
+# Restauración a checkpoint estable solicitada
+
+- [x] Aplicar rollback al checkpoint estable 7f8ee1db, anterior a la sincronización Blogger y a los cambios recientes de cuenta/mantenimiento.
+- [x] Confirmar que el rollback no modifica datos ni esquema de base de datos.
+- [x] Validar Manus OAuth, login, rutas principales, TypeScript, pruebas y build.
+- [x] Documentar qué mejoras posteriores quedan fuera y publicar el estado restaurado.

@@ -1,0 +1,2 @@
+ALTER TABLE `blogger_sync_state` ADD `scheduleCronTaskUid` varchar(65);--> statement-breakpoint
+ALTER TABLE `blogger_sync_state` ADD CONSTRAINT `blogger_sync_state_scheduleCronTaskUid_unique` UNIQUE(`scheduleCronTaskUid`);

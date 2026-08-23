@@ -15,6 +15,20 @@
       "when": 1787436915408,
       "tag": "0001_curious_kang",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1787440558521,
+      "tag": "0002_conscious_argent",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1787440887149,
+      "tag": "0003_chilly_scrambler",
+      "breakpoints": true
     }
   ]
 }
