@@ -64,7 +64,9 @@ export function registerOAuthRoutes(app: Express) {
         openId: userInfo.openId,
         name: userInfo.name || null,
         email: userInfo.email ?? null,
-        loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
+        // La ruta identifica el proveedor con certeza; no dependemos de que
+        // el proveedor devuelva `platform` o `loginMethod` con un alias variable.
+        loginMethod: "manus",
         lastSignedIn: new Date(),
       });
 

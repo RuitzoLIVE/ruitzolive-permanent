@@ -395,3 +395,18 @@
 - [x] Eliminar o unificar código duplicado y preservar linking X.
 - [x] Añadir pruebas de regresión contra el mensaje incorrecto.
 - [x] Validar build, producción y actualizar el reporte de incidencias.
+
+# Manus OAuth: sesión no creada tras el mensaje correcto
+
+- [x] Diagnosticar por qué el callback Manus no crea la sesión ni llega a /cuenta.
+- [x] Preservar el checkpoint estable y añadir logs controlados sin exponer tokens.
+- [x] Corregir intercambio, identidad, cookie de sesión o redirección según evidencia.
+- [x] Añadir pruebas de regresión del éxito y del fallo del callback Manus.
+- [ ] Validar el flujo publicado con un código nuevo y documentar el resultado.
+
+# Persistencia explícita del método OAuth
+
+- [x] Confirmar el contrato de loginMethod para Manus, Google, Discord y X.
+- [x] Normalizar Manus como proveedor explícito al crear o actualizar users.
+- [x] Añadir pruebas que verifiquen la persistencia de cada método sin mezclar proveedores.
+- [ ] Validar que /cuenta reconoce la sesión creada y documentar el resultado.

@@ -103,6 +103,35 @@ describe("Manus OAuth callback success", () => {
     expect(res.redirectLocation).toBe("/cuenta");
   });
 
+  it("persists Manus even when the provider response contains another alias", async () => {
+    mocks.getUserInfo.mockResolvedValueOnce({
+      openId: "manus-user-456",
+      name: "Ruitzo",
+      loginMethod: "google",
+      platform: "REGISTERED_PLATFORM_GOOGLE",
+    });
+    const callback = captureCallback();
+    const res = responseDouble();
+    const state = encodeOAuthState({
+      redirectUri: "https://ruitzolive-3udqnblu.manus.space/api/oauth/callback",
+      nonce: "nonce-provider",
+    });
+
+    await callback(
+      {
+        query: { code: "fresh-code", state },
+        headers: { cookie: `${OAUTH_STATE_COOKIE}=nonce-provider` },
+        protocol: "https",
+      },
+      res,
+    );
+
+    expect(mocks.upsertUser).toHaveBeenCalledWith(
+      expect.objectContaining({ openId: "manus-user-456", loginMethod: "manus" }),
+    );
+    expect(res.redirectLocation).toBe("/cuenta");
+  });
+
   it("labels callback failures as Manus errors", async () => {
     mocks.exchangeCodeForToken.mockRejectedValueOnce(new Error("token exchange failed"));
     const callback = captureCallback();
