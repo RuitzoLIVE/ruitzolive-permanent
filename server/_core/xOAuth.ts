@@ -61,6 +61,13 @@ function fail(res: ExpressResponse, status: number, message: string) {
   res.status(status).send(`X login: ${message}`);
 }
 
+function preventOAuthCaching(res: ExpressResponse) {
+  if (typeof res.set === "function") {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.set("Vary", "Cookie");
+  }
+}
+
 async function getActiveUser(req: Request) {
   const sessionUser = await sdk.authenticateRequest(req);
   if (!sessionUser) return null;
@@ -158,6 +165,7 @@ function redirectCallbackFailure(res: ExpressResponse, intent: XIntent, error: u
 
 export function registerXOAuthRoutes(app: Express) {
   app.get("/api/auth/x/start", async (req: Request, res: ExpressResponse) => {
+    preventOAuthCaching(res);
     if (!ENV.xOAuthClientId) {
       fail(res, 503, "X OAuth no está configurado todavía");
       return;
@@ -207,6 +215,7 @@ export function registerXOAuthRoutes(app: Express) {
   });
 
   app.get("/api/auth/x/callback", async (req: Request, res: ExpressResponse) => {
+    preventOAuthCaching(res);
     const earlyCookies = parseCookieHeader(req.headers.cookie ?? "");
     const earlyIntent: XIntent = earlyCookies[X_INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "login";
     const error = typeof req.query.error === "string" ? req.query.error : undefined;
