@@ -4,12 +4,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { startLoginMock } = vi.hoisted(() => ({ startLoginMock: vi.fn() }));
-
-vi.mock("@/const", () => ({
-  startLogin: startLoginMock,
-}));
-
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
@@ -27,16 +21,13 @@ describe("Login interactions and accessible entry points", () => {
   afterEach(() => cleanup());
 
   beforeEach(() => {
-    startLoginMock.mockClear();
     window.history.replaceState({}, "", "/login");
   });
 
-  it("starts the existing Manus OAuth flow without changing the social links", () => {
+  it("exposes only the public social OAuth flows without changing their links", () => {
     render(<Login />);
 
-    fireEvent.click(screen.getByRole("button", { name: /manus/i }));
-
-    expect(startLoginMock).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: /manus/i })).toBeNull();
     expect(screen.getByRole("link", { name: /google/i }).getAttribute("href")).toBe("/api/auth/google/start");
     expect(screen.getByRole("link", { name: /discord/i }).getAttribute("href")).toBe("/api/auth/discord/start");
     expect(screen.getByRole("link", { name: /Cuenta de X/i }).getAttribute("href")).toBe("/api/auth/x/start");
@@ -60,13 +51,12 @@ describe("Login interactions and accessible entry points", () => {
     }
   });
 
-  it("follows the real keyboard tab order from Manus through the legal links", async () => {
+  it("follows the real keyboard tab order from public methods through the legal links", async () => {
     const user = userEvent.setup();
     render(<Login />);
 
     screen.getByRole("link", { name: "Volver al archivo" }).focus();
     const focusable = [
-      screen.getByRole("button", { name: /manus/i }),
       screen.getByRole("link", { name: /google/i }),
       screen.getByRole("link", { name: /discord/i }),
       screen.getByRole("link", { name: /Cuenta de X/i }),
@@ -86,7 +76,7 @@ describe("Login interactions and accessible entry points", () => {
 
     cleanup();
     render(<Login />);
-    expect(screen.getByRole("button", { name: /manus/i }).className).toContain("focus-ring");
+    expect(screen.queryByRole("button", { name: /manus/i })).toBeNull();
     expect(screen.getByRole("link", { name: /google/i }).className).toContain("focus-ring");
     expect(screen.getByRole("link", { name: /Cuenta de X/i }).className).toContain("focus-ring");
   });

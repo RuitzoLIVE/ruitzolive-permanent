@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
-import { startLogin } from "@/const";
 import SiteFooter from "@/components/SiteFooter";
 import { authLegalLinks } from "@/lib/authLinks";
-
 const asset = {
   mark: "/manus-storage/ruitzolive-mark_df40bd4d.png",
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
@@ -66,10 +64,7 @@ export default function Login() {
           <h1 id="login-title">Iniciar<br /><em>sesión.</em></h1>
           <p className="login-card__intro">Elige cómo quieres entrar a RuitzoLIVE. Tu sesión se usa para identificarte y mantener el acceso seguro al sitio.</p>
 
-          <div className="login-methods" aria-label="Métodos de inicio de sesión">
-            <button className="login-method focus-ring login-method--manus" type="button" onClick={() => startLogin()}>
-              <span><strong>Manus</strong><small>Acceso principal del sitio</small></span><ArrowUpRight size={19} />
-            </button>
+          <div className="login-methods" aria-label="Métodos públicos de inicio de sesión">
             <a className={`login-method focus-ring ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>
               <span><strong>{socialLoading === "google" ? "Conectando..." : "Google"}</strong><small>Cuenta de Google</small></span>{socialLoading === "google" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>

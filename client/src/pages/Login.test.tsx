@@ -8,10 +8,10 @@ vi.mock("@/components/SiteFooter", () => ({
 }));
 
 describe("Login page", () => {
-  it("renders the three session methods and both legal links", () => {
+  it("renders the three public session methods and both legal links", () => {
     const html = renderToStaticMarkup(<Login />);
 
-    expect(html).toContain("Manus");
+    expect(html).not.toContain(">Manus<");
     expect(html).toContain("Google");
     expect(html).toContain("Discord");
     expect(html).toContain("X");
@@ -35,7 +35,7 @@ describe("Login page", () => {
     const html = renderToStaticMarkup(<Login />);
 
     expect(html).toContain('href="/"');
-    expect(html).toContain('aria-label="Métodos de inicio de sesión"');
+    expect(html).toContain('aria-label="Métodos públicos de inicio de sesión"');
     expect(html).toContain('href="/api/auth/google/start"');
     expect(html).toContain('href="/api/auth/discord/start"');
     expect(html).toContain('href="/api/auth/x/start"');

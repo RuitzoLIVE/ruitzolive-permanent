@@ -6,6 +6,7 @@ import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { registerGoogleOAuthRoutes } from "./googleOAuth";
 import { registerDiscordOAuthRoutes } from "./discordOAuth";
+import { ENV } from "./env";
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -57,6 +58,14 @@ export function registerOAuthRoutes(app: Express) {
 
       if (!userInfo.openId) {
         res.status(400).json({ error: "openId missing from user info" });
+        return;
+      }
+
+      // Manus es un acceso privado de gestión: nunca debe crear una cuenta
+      // pública ni permitir que otro OpenID obtenga una sesión administrativa.
+      if (ENV.isProduction && (!ENV.ownerOpenId || userInfo.openId !== ENV.ownerOpenId)) {
+        console.warn("[OAuth] Manus private access rejected", { openId: userInfo.openId });
+        res.redirect(302, "/login?authError=manus_private_access");
         return;
       }
 

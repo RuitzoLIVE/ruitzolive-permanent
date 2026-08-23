@@ -481,3 +481,11 @@
 
 - [x] Obtener conteos separados únicamente de usuarios e identidades OAuth ya registradas.
 - [x] Informar los resultados sin incluir proveedores no registrados ni supuestos adicionales.
+
+
+# Modelo público y privado de autenticación
+
+- [x] Ocultar Manus de la interfaz pública de login y linking.
+- [x] Permitir que Google, Discord o X sean cuenta principal según el primer acceso.
+- [x] Permitir linking únicamente entre Google, Discord y X, bloqueando Manus para cuentas públicas.
+- [x] Añadir pruebas de seguridad, regresión, build y publicación del nuevo modelo; suite completa: 69 pruebas aprobadas, TypeScript y build correctos.
