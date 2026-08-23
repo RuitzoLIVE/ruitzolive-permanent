@@ -410,3 +410,11 @@
 - [x] Normalizar Manus como proveedor explícito al crear o actualizar users.
 - [x] Añadir pruebas que verifiquen la persistencia de cada método sin mezclar proveedores.
 - [ ] Validar que /cuenta reconoce la sesión creada y documentar el resultado.
+
+# Contrato explícito para todos los métodos OAuth
+
+- [x] Auditar los callbacks Google, Discord y X y sus rutas de éxito.
+- [x] Persistir `google`, `discord` y `x` explícitamente en users.loginMethod.
+- [x] Verificar sesión compartida y redirección a /cuenta en los tres métodos.
+- [x] Añadir pruebas de regresión para proveedor, sesión y redirección.
+- [x] Validar build, publicación y linking de X.

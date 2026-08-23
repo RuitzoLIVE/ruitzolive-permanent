@@ -121,6 +121,6 @@ describe("X OAuth routes", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(upsertUser).toHaveBeenCalledWith(expect.objectContaining({ openId: "x:987", name: "RuitzoLIVE", email: "user@example.com", loginMethod: "x" }));
     expect(createSessionToken).toHaveBeenCalledWith("x:987", expect.objectContaining({ expiresInMs: expect.any(Number) }));
-    expect(res.redirectLocation).toBe("/login?auth=x");
+    expect(res.redirectLocation).toBe("/cuenta");
   });
 });

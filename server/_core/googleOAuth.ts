@@ -159,7 +159,7 @@ export function registerGoogleOAuthRoutes(app: Express) {
         ...getSessionCookieOptions(req),
         maxAge: ONE_YEAR_MS,
       });
-      res.redirect(302, "/?auth=google");
+      res.redirect(302, "/cuenta");
     } catch (callbackError) {
       console.error("[Google OAuth] Callback failed", callbackError);
       res.redirect(302, "/?authError=google_callback");
