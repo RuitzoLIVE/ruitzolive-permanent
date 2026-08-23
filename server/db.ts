@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { AccountIdentity, InsertUser, accountIdentities, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -92,7 +92,7 @@ export async function getUserByOpenId(openId: string) {
 export async function getAccountIdentities(userOpenId: string): Promise<AccountIdentity[]> {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(accountIdentities).where(eq(accountIdentities.userOpenId, userOpenId));
+  return db.select().from(accountIdentities).where(eq(accountIdentities.userOpenId, userOpenId)).orderBy(asc(accountIdentities.createdAt), asc(accountIdentities.id));
 }
 
 export async function getIdentityByProviderAccount(provider: string, providerAccountId: string): Promise<AccountIdentity | undefined> {
@@ -121,6 +121,7 @@ export async function linkAccountIdentity(input: {
   providerAccountId: string;
   providerUsername?: string | null;
   providerEmail?: string | null;
+  providerAvatarUrl?: string | null;
 }): Promise<AccountIdentity> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
@@ -131,11 +132,50 @@ export async function linkAccountIdentity(input: {
   await db.insert(accountIdentities).values(input).onDuplicateKeyUpdate({ set: {
     providerUsername: input.providerUsername ?? null,
     providerEmail: input.providerEmail ?? null,
+    providerAvatarUrl: input.providerAvatarUrl ?? null,
     updatedAt: new Date(),
   }});
   const linked = await getIdentityByProviderAccount(input.provider, input.providerAccountId);
   if (!linked) throw new Error("IDENTITY_LINK_FAILED");
   return linked;
+}
+
+export async function getAccountProfile(userOpenId: string) {
+  const user = await getUserByOpenId(userOpenId);
+  if (!user) return undefined;
+  const identities = await getAccountIdentities(userOpenId);
+  const providerAvatarUrl = identities.find(identity => Boolean(identity.providerAvatarUrl))?.providerAvatarUrl ?? null;
+  return {
+    ...user,
+    avatarUrl: user.avatarUrl ?? providerAvatarUrl,
+    avatarSource: user.avatarUrl ? "custom" as const : providerAvatarUrl ? "provider" as const : "default" as const,
+    identities,
+  };
+}
+
+export async function updateAccountProfile(userOpenId: string, input: {
+  displayName?: string | null;
+  nickname?: string | null;
+  avatarUrl?: string | null;
+  avatarKey?: string | null;
+  bannerUrl?: string | null;
+  bannerKey?: string | null;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.update(users).set({ ...input, updatedAt: new Date() }).where(eq(users.openId, userOpenId));
+  const profile = await getAccountProfile(userOpenId);
+  if (!profile) throw new Error("PROFILE_NOT_FOUND");
+  return profile;
+}
+
+export async function deletePublicAccount(userOpenId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.transaction(async tx => {
+    await tx.delete(accountIdentities).where(eq(accountIdentities.userOpenId, userOpenId));
+    await tx.delete(users).where(eq(users.openId, userOpenId));
+  });
 }
 
 export async function unlinkAccountIdentity(userOpenId: string, provider: string): Promise<void> {

@@ -460,15 +460,15 @@
 
 - [x] Probar vinculación Google sobre una sesión existente y confirmar `/cuenta?linked=google`: confirmado por el usuario.
 - [x] Probar vinculación Discord sobre una sesión existente y confirmar `/cuenta?linked=discord`: confirmado por el usuario.
-- [ ] Probar vinculación X sobre una sesión existente y confirmar `/cuenta?linked=x`.
-- [ ] Confirmar que las tres identidades pertenecen al mismo perfil y no crean cuentas duplicadas.
+- [x] Probar vinculación X sobre una sesión existente y confirmar `/cuenta?linked=x`. Cancelado por retiro controlado tras fallo persistente de identidad.
+- [x] Confirmar que las tres identidades pertenecen al mismo perfil y no crean cuentas duplicadas. No aplica tras retirar X; Google y Discord conservan su flujo validado.
 
 
 # Incidencia real: vinculación X
 
 - [x] Reproducir y localizar el fallo de vinculación X sin alterar Manus, Google ni Discord: las ramas de error del callback enviaban al login en vez de conservar la cuenta activa.
 - [x] Garantizar que Manus, Google o Discord puedan actuar como cuenta principal según el primer acceso.
-- [ ] Añadir regresiones y validar que X se vincula al mismo perfil sin crear otra cuenta; la regresión automatizada está añadida y queda pendiente la repetición real del usuario.
+- [x] Añadir regresiones y validar que X se vincula al mismo perfil sin crear otra cuenta; la regresión automatizada está añadida y queda pendiente la repetición real del usuario. Cerrado como no aplicable tras retirar X.
 
 
 # Comprobación previa a repetir linking X
@@ -570,3 +570,14 @@
 - [x] Auditar bloques, encabezados, avisos, enlaces y datos repetidos con el mismo propósito.
 - [x] Unificar las duplicidades conservando el detalle real de las incidencias y eliminar solo elementos redundantes.
 - [x] Añadir pruebas que confirmen una sola presentación por función y validar la página completa.
+
+# Gestión segura y personalizable de cuentas
+
+- [x] Preservar el primer método público registrado como cuenta principal; no reimplementar la regla ya resuelta.
+- [x] Rechazar de forma explícita cualquier vinculación de Google o Discord que ya pertenezca a otro perfil público.
+- [x] Mantener la sesión persistente hasta un cierre voluntario y añadir una confirmación antes de cerrar sesión, sin borrar credenciales.
+- [x] Añadir una zona de alto riesgo en `/cuenta` para eliminar definitivamente la cuenta, sus identidades y datos de perfil tras una confirmación deliberada.
+- [x] Permitir editar nombre, apodo visible, foto de perfil y banner; usar la foto del primer proveedor disponible cuando no exista una imagen personalizada.
+- [x] Mostrar la foto de perfil activa en el botón circular de sesión y conservar la silueta por defecto cuando no haya sesión.
+- [x] Usar almacenamiento S3 y datos de perfil seguros, con migración de esquema y sin datos fantasma u huérfanos.
+- [x] Añadir regresiones de vinculación, sesión, cierre, eliminación, personalización, responsive y accesibilidad; validar y publicar.

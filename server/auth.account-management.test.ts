@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { appRouter } from "./routers";
+import * as db from "./db";
+import { COOKIE_NAME } from "../shared/const";
+import type { TrpcContext } from "./_core/context";
+
+type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
+
+function contextFor(userOverrides: Partial<AuthenticatedUser> = {}) {
+  const cleared: Array<{ name: string; options: Record<string, unknown> }> = [];
+  const user: AuthenticatedUser = {
+    id: 4,
+    openId: "google:profile-owner",
+    name: "Profile Owner",
+    email: "owner@example.com",
+    loginMethod: "google",
+    role: "user",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    lastSignedIn: new Date(),
+    ...userOverrides,
+  };
+  return {
+    ctx: {
+      user,
+      req: { protocol: "https", headers: {} } as TrpcContext["req"],
+      res: { clearCookie: (name: string, options: Record<string, unknown>) => cleared.push({ name, options }) } as TrpcContext["res"],
+    } as TrpcContext,
+    cleared,
+  };
+}
+
+describe("auth.deleteAccount", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("requires the exact deliberate confirmation phrase", async () => {
+    const { ctx } = contextFor();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.auth.deleteAccount({ confirmation: "eliminar" } as never)).rejects.toBeTruthy();
+  });
+
+  it("deletes a public account and clears only its local session", async () => {
+    const remove = vi.spyOn(db, "deletePublicAccount").mockResolvedValue();
+    const { ctx, cleared } = contextFor();
+    const result = await appRouter.createCaller(ctx).auth.deleteAccount({ confirmation: "ELIMINAR MI CUENTA" });
+    expect(result).toEqual({ success: true });
+    expect(remove).toHaveBeenCalledWith("google:profile-owner");
+    expect(cleared).toEqual([expect.objectContaining({ name: COOKIE_NAME, options: expect.objectContaining({ maxAge: -1 }) })]);
+  });
+
+  it("protects the private Manus administration account from public deletion", async () => {
+    const remove = vi.spyOn(db, "deletePublicAccount").mockResolvedValue();
+    const { ctx } = contextFor({ loginMethod: "manus", role: "admin" });
+    await expect(appRouter.createCaller(ctx).auth.deleteAccount({ confirmation: "ELIMINAR MI CUENTA" })).rejects.toThrow("ADMIN_ACCOUNT_PROTECTED");
+    expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("auth.updateProfile", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("persists the visible name and nickname on the authenticated profile only", async () => {
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({
+      id: 4,
+      openId: "google:profile-owner",
+      name: "Profile Owner",
+      email: "owner@example.com",
+      loginMethod: "google",
+      role: "user",
+      displayName: "Ruitzo Personalizado",
+      nickname: "ruitzolive",
+      avatarUrl: null,
+      avatarKey: null,
+      avatarSource: null,
+      bannerUrl: null,
+      bannerKey: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      lastSignedIn: new Date(),
+    } as never);
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.updateProfile({ displayName: " Ruitzo Personalizado ", nickname: " ruitzolive " });
+    expect(save).toHaveBeenCalledWith("google:profile-owner", { displayName: "Ruitzo Personalizado", nickname: "ruitzolive" });
+  });
+});

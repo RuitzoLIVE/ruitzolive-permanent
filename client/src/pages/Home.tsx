@@ -179,6 +179,12 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTag, setActiveTag] = useState("Todos");
   const [query, setQuery] = useState("");
+  const [sessionProfile] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const stored = window.sessionStorage.getItem("ruitzolive-profile-toggle");
+    if (!stored) return null;
+    try { return JSON.parse(stored) as { avatarUrl?: string; signedIn?: boolean }; } catch { return null; }
+  });
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
     const haystack = `${post.title} ${post.excerpt} ${post.tags.join(" ")}`.toLowerCase();
@@ -196,7 +202,7 @@ export default function Home() {
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>
-          <Link className="profile-toggle focus-ring" href="/login" aria-label="Abrir inicio de sesión"><UserRound size={19} aria-hidden="true" /></Link>
+          <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <img src={sessionProfile.avatarUrl} alt="" /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
           </nav>

@@ -13,7 +13,11 @@ const DISCORD_REDIRECT_PATH = "/api/auth/discord/callback";
 const LINK_MODE = "link";
 
 type DiscordTokenResponse = { access_token?: string; token_type?: string; error?: string };
-type DiscordIdentity = { id: string; username?: string; global_name?: string; email?: string; verified?: boolean };
+type DiscordIdentity = { id: string; username?: string; global_name?: string; email?: string; avatar?: string | null; verified?: boolean };
+
+function discordAvatarUrl(identity: DiscordIdentity) {
+  return identity.avatar ? `https://cdn.discordapp.com/avatars/${identity.id}/${identity.avatar}.png?size=256` : null;
+}
 
 function isSecureRequest(req: Request) {
   return req.protocol === "https" || String(req.headers["x-forwarded-proto"] ?? "").includes("https");
@@ -142,7 +146,7 @@ export function registerDiscordOAuthRoutes(app: Express) {
           return;
         }
         if (!db.linkAccountIdentity) throw new Error("IDENTITY_LINK_UNAVAILABLE");
-        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null });
+        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null, providerAvatarUrl: discordAvatarUrl(identity) });
         res.redirect(302, "/cuenta?linked=discord");
         return;
       }
@@ -156,8 +160,8 @@ export function registerDiscordOAuthRoutes(app: Express) {
         loginMethod: publicCanonicalOpenId ? undefined : "discord",
         lastSignedIn: new Date(),
       });
-      if (!publicCanonicalOpenId && db.linkAccountIdentity) {
-        await db.linkAccountIdentity({ userOpenId: openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null });
+      if (db.linkAccountIdentity) {
+        await db.linkAccountIdentity({ userOpenId: openId, provider: "discord", providerAccountId, providerUsername: identity.username ?? identity.global_name ?? null, providerEmail: identity.email ?? null, providerAvatarUrl: discordAvatarUrl(identity) });
       }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.global_name ?? identity.username ?? identity.email ?? "Discord user",

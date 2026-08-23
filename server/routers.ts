@@ -5,7 +5,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { getAccountIdentities, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity } from "./db";
+import { deletePublicAccount, getAccountIdentities, getAccountProfile, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
+import { storagePut } from "./storage";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -43,6 +44,21 @@ const LASTFM_ERROR_HINTS: Record<number, string> = {
 
 const RETRYABLE_LASTFM_CODES = new Set([11, 16, 29]);
 const LASTFM_MAX_ATTEMPTS = 3;
+
+const PROFILE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+const profileImageInput = z.object({
+  kind: z.enum(["avatar", "banner"]),
+  dataUrl: z.string().min(32).max(3_000_000),
+});
+
+function decodeProfileImage(dataUrl: string) {
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!match) throw new Error("UNSUPPORTED_IMAGE");
+  const bytes = Buffer.from(match[2], "base64");
+  if (!bytes.length || bytes.length > PROFILE_IMAGE_MAX_BYTES) throw new Error("IMAGE_TOO_LARGE");
+  const extension = match[1] === "image/jpeg" ? "jpg" : match[1].split("/")[1];
+  return { bytes, contentType: match[1], extension };
+}
 const LASTFM_RETRY_DELAYS_MS = [350, 900] as const;
 
 function shouldRetryLastfm(error: unknown): error is LastfmRequestError {
@@ -224,6 +240,24 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),
+    profile: protectedProcedure.query(({ ctx }) => getAccountProfile(ctx.user.openId)),
+    updateProfile: protectedProcedure.input(z.object({
+      displayName: z.string().trim().max(100).optional(),
+      nickname: z.string().trim().max(60).optional(),
+    })).mutation(({ ctx, input }) => updateAccountProfile(ctx.user.openId, {
+      displayName: input.displayName?.trim() || null,
+      nickname: input.nickname?.trim() || null,
+    })),
+    uploadProfileImage: protectedProcedure.input(profileImageInput).mutation(async ({ ctx, input }) => {
+      const image = decodeProfileImage(input.dataUrl);
+      const uploaded = await storagePut(`accounts/${encodeURIComponent(ctx.user.openId)}/${input.kind}.${image.extension}`, image.bytes, image.contentType);
+      return updateAccountProfile(ctx.user.openId, input.kind === "avatar"
+        ? { avatarUrl: uploaded.url, avatarKey: uploaded.key }
+        : { bannerUrl: uploaded.url, bannerKey: uploaded.key });
+    }),
+    resetProfileImage: protectedProcedure.input(z.object({ kind: z.enum(["avatar", "banner"]) })).mutation(({ ctx, input }) => updateAccountProfile(ctx.user.openId, input.kind === "avatar"
+      ? { avatarUrl: null, avatarKey: null }
+      : { bannerUrl: null, bannerKey: null })),
     unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
@@ -234,6 +268,13 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+    deleteAccount: protectedProcedure.input(z.object({ confirmation: z.literal("ELIMINAR MI CUENTA") })).mutation(async ({ ctx, input: _input }) => {
+      if (ctx.user.loginMethod === "manus" || ctx.user.role === "admin") throw new Error("ADMIN_ACCOUNT_PROTECTED");
+      await deletePublicAccount(ctx.user.openId);
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
     }),
   }),
 

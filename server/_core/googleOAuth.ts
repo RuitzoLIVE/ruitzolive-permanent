@@ -171,7 +171,7 @@ export function registerGoogleOAuthRoutes(app: Express) {
           return;
         }
         if (!db.linkAccountIdentity) throw new Error("IDENTITY_LINK_UNAVAILABLE");
-        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null });
+        await db.linkAccountIdentity({ userOpenId: activeUser!.openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null, providerAvatarUrl: identity.picture ?? null });
         res.redirect(302, "/cuenta?linked=google");
         return;
       }
@@ -186,8 +186,8 @@ export function registerGoogleOAuthRoutes(app: Express) {
         loginMethod: publicCanonicalOpenId ? undefined : "google",
         lastSignedIn: new Date(),
       });
-      if (!publicCanonicalOpenId && db.linkAccountIdentity) {
-        await db.linkAccountIdentity({ userOpenId: openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null });
+      if (db.linkAccountIdentity) {
+        await db.linkAccountIdentity({ userOpenId: openId, provider: "google", providerAccountId, providerUsername: identity.email ?? identity.name ?? null, providerEmail: identity.email ?? null, providerAvatarUrl: identity.picture ?? null });
       }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.name ?? identity.email ?? "Google user",
