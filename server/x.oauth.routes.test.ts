@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { upsertUser, createSessionToken, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, authenticateRequest } = vi.hoisted(() => ({
+const { upsertUser, createSessionToken, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, getUserByOpenId, authenticateRequest } = vi.hoisted(() => ({
   upsertUser: vi.fn(),
   createSessionToken: vi.fn(),
   getIdentityByProviderAccount: vi.fn(),
   getPublicCanonicalOpenId: vi.fn(),
   linkAccountIdentity: vi.fn(),
+  getUserByOpenId: vi.fn(),
   authenticateRequest: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ upsertUser, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity }));
+vi.mock("./db", () => ({ upsertUser, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, getUserByOpenId }));
 vi.mock("./_core/sdk", () => ({ sdk: { createSessionToken, authenticateRequest } }));
 
 import { registerXOAuthRoutes } from "./_core/xOAuth";
@@ -45,6 +46,7 @@ describe("X OAuth routes", () => {
     getIdentityByProviderAccount.mockReset().mockResolvedValue(undefined);
     getPublicCanonicalOpenId.mockReset().mockResolvedValue(undefined);
     linkAccountIdentity.mockReset().mockResolvedValue(undefined);
+    getUserByOpenId.mockReset().mockResolvedValue(undefined);
     authenticateRequest.mockReset().mockResolvedValue(null);
     createSessionToken.mockReset().mockResolvedValue("x-session-token");
   });
@@ -87,6 +89,14 @@ describe("X OAuth routes", () => {
     const res = responseDouble();
     await captureRoutes().get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, res);
     expect(res.redirectLocation).toBe("/login?authError=x_link_requires_session");
+  });
+
+  it("does not allow the private Manus session to start public X linking", async () => {
+    authenticateRequest.mockResolvedValue({ openId: "manus:owner", name: "Owner", loginMethod: "manus" });
+    getUserByOpenId.mockResolvedValue({ openId: "manus:owner", loginMethod: "manus" });
+    const res = responseDouble();
+    await captureRoutes().get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, res);
+    expect(res.redirectLocation).toBe("/cuenta?authError=x_link_requires_public_session");
   });
 
   it("links X to the active Google or Discord profile and returns to the account page", async () => {

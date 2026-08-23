@@ -26,6 +26,15 @@ function callbackUrl(req: Request) {
 function redirectError(res: Response, error: string) { res.redirect(302, `/login?authError=x_${encodeURIComponent(error)}`); }
 function redirectLinkError(res: Response, error: string) { res.redirect(302, `/cuenta?authError=x_${encodeURIComponent(error)}`); }
 function fail(res: Response, status: number, message: string) { res.status(status).send(`X login: ${message}`); }
+async function getActiveUser(req: Request) {
+  const sessionUser = await sdk.authenticateRequest(req);
+  if (!sessionUser) return null;
+  const storedUser = db.getUserByOpenId ? await db.getUserByOpenId(sessionUser.openId) : undefined;
+  return storedUser ?? sessionUser;
+}
+function isPrivateManusUser(user: { loginMethod?: string | null } | null | undefined) {
+  return user?.loginMethod === "manus";
+}
 function createPkce() { const verifier = crypto.randomBytes(48).toString("base64url"); return { verifier, challenge: crypto.createHash("sha256").update(verifier).digest("base64url") }; }
 async function exchangeCode(code: string, redirectUri: string, verifier: string) {
   const basic = Buffer.from(`${ENV.xOAuthClientId}:${ENV.xOAuthClientSecret}`).toString("base64");
@@ -46,7 +55,11 @@ export function registerXOAuthRoutes(app: Express) {
   app.get("/api/auth/x/start", async (req: Request, res: Response) => {
     if (!ENV.xOAuthClientId || !ENV.xOAuthClientSecret) { fail(res, 503, "X OAuth no está configurado todavía"); return; }
     const requestedMode: XIntent = (req.query as Record<string, unknown> | undefined)?.mode === LINK_MODE ? LINK_MODE : "login";
-    if (requestedMode === LINK_MODE && !(await sdk.authenticateRequest(req))) { redirectError(res, "link_requires_session"); return; }
+    if (requestedMode === LINK_MODE) {
+      const activeUser = await getActiveUser(req);
+      if (!activeUser) { redirectError(res, "link_requires_session"); return; }
+      if (isPrivateManusUser(activeUser)) { redirectLinkError(res, "link_requires_public_session"); return; }
+    }
     const state = crypto.randomBytes(32).toString("hex");
     const { verifier, challenge } = createPkce();
     const redirectUri = callbackUrl(req);
@@ -79,8 +92,9 @@ export function registerXOAuthRoutes(app: Express) {
     res.clearCookie(X_STATE_COOKIE, clearOptions); res.clearCookie(X_VERIFIER_COOKIE, clearOptions); res.clearCookie(X_INTENT_COOKIE, clearOptions);
     if (!code || !state || !expectedState || state !== expectedState || !verifier) { fail(res, 403, "la verificación de seguridad no fue válida"); return; }
     try {
-      const activeUser = intent === LINK_MODE ? await sdk.authenticateRequest(req) : null;
+      const activeUser = intent === LINK_MODE ? await getActiveUser(req) : null;
       if (intent === LINK_MODE && !activeUser) { redirectLinkError(res, "link_requires_session"); return; }
+      if (intent === LINK_MODE && isPrivateManusUser(activeUser)) { redirectLinkError(res, "link_requires_public_session"); return; }
       const token = await exchangeCode(code, callbackUrl(req), verifier);
       const identity = await fetchIdentity(token.access_token!, token.token_type);
       const providerAccountId = identity.id;

@@ -513,3 +513,11 @@
 - [x] Validar en servidor que la identidad Manus coincide con OWNER_OPEN_ID antes de crear la sesión administrativa.
 - [x] Añadir pruebas de rechazo para identidades no propietarias y acceso autorizado del administrador.
 - [x] Validar y publicar el control administrativo sin alterar Google, Discord ni X: 71 pruebas aprobadas, TypeScript y build correctos.
+
+
+# Incidencia reproducida: x_callback
+
+- [x] Diagnosticar el fallo real observado al volver de X durante linking: `/login?authError=x_callback`; el linking no debe iniciar desde el perfil privado Manus.
+- [x] Verificar PKCE, state, redirect URI, intercambio de código y sesión activa de X.
+- [x] Corregir y probar X sin alterar Manus administrativo, Google ni Discord: suite completa con 72 pruebas aprobadas, TypeScript y build correctos.
+- [ ] Repetir la vinculación X en producción y confirmar `/cuenta?linked=x` y el mismo perfil.
