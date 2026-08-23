@@ -380,7 +380,7 @@
 - [x] Revisar cookie de estado, nonce, redirect URI, intercambio de código y emisión de sesión.
 - [x] Corregir el callback y devolver errores accionables a `/login`.
 - [x] Añadir pruebas de regresión para Manus OAuth y redirección a `/cuenta`.
-- [ ] Validar producción con un código nuevo y publicar solo cuando el flujo funcione.
+- [x] Validar producción con un código nuevo y publicar solo cuando el flujo funcione: confirmado por el usuario.
 
 
 # Etiquetado incorrecto del error Manus
@@ -402,14 +402,14 @@
 - [x] Preservar el checkpoint estable y añadir logs controlados sin exponer tokens.
 - [x] Corregir intercambio, identidad, cookie de sesión o redirección según evidencia.
 - [x] Añadir pruebas de regresión del éxito y del fallo del callback Manus.
-- [ ] Validar el flujo publicado con un código nuevo y documentar el resultado.
+- [x] Validar el flujo publicado con un código nuevo y documentar el resultado: el usuario confirmó que el login funciona.
 
 # Persistencia explícita del método OAuth
 
 - [x] Confirmar el contrato de loginMethod para Manus, Google, Discord y X.
 - [x] Normalizar Manus como proveedor explícito al crear o actualizar users.
 - [x] Añadir pruebas que verifiquen la persistencia de cada método sin mezclar proveedores.
-- [ ] Validar que /cuenta reconoce la sesión creada y documentar el resultado.
+- [x] Validar que /cuenta reconoce la sesión creada y documentar el resultado: confirmado en la prueba real del usuario.
 
 # Contrato explícito para todos los métodos OAuth
 
@@ -417,7 +417,7 @@
 - [x] Persistir `google`, `discord` y `x` explícitamente en users.loginMethod.
 - [x] Verificar sesión compartida y redirección a /cuenta en los tres métodos.
 - [x] Añadir pruebas de regresión para proveedor, sesión y redirección.
-- [x] Validar build, publicación y linking de X.
+- [x] Validar build y publicación de X; el linking real quedó pendiente hasta la nueva prueba posterior a la corrección.
 
 # Auditoría de duplicidad en App.tsx
 
@@ -521,3 +521,23 @@
 - [x] Verificar PKCE, state, redirect URI, intercambio de código y sesión activa de X.
 - [x] Corregir y probar X sin alterar Manus administrativo, Google ni Discord: suite completa con 72 pruebas aprobadas, TypeScript y build correctos.
 - [ ] Repetir la vinculación X en producción y confirmar `/cuenta?linked=x` y el mismo perfil.
+
+
+# Reproducción persistente de x_callback
+
+- [ ] Confirmar la segunda reproducción real en `/login?authError=x_callback` con el mismo destino observado.
+- [ ] Auditar logs seguros y configuración efectiva de redirect URI, client type y PKCE de X.
+- [ ] Corregir únicamente la causa raíz y retestar sin modificar Google, Discord, Manus ni datos existentes.
+
+# Auditoría y saneamiento del flujo OAuth de X
+
+- [x] Auditar código ofuscado, espagueti, duplicado o truncado en el flujo X y sus callbacks relacionados.
+- [x] Identificar y documentar funciones repetidas, ramas inalcanzables, errores ocultos y contratos inconsistentes entre cliente y servidor.
+- [x] Refactorizar el flujo X conservando PKCE, state/nonce, linking público y la separación administrativa de Manus.
+- [x] Añadir pruebas de regresión para cada causa corregida y para las rutas de error diagnósticas.
+- [x] Validar TypeScript, Vitest, build y callback de autorización en producción.
+- [x] Documentar el resultado de la auditoría y el estado final de x_callback.
+
+# Incidente confirmado por el usuario
+
+- [x] Investigar el x_callback persistente aun con la configuración de X aparentemente sin alteraciones.

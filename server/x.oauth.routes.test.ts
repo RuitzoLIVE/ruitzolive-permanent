@@ -59,7 +59,7 @@ describe("X OAuth routes", () => {
     expect(res.cookies.get("__Host-x_oauth_state")?.value).toBeTruthy();
     expect(res.cookies.get("__Host-x_oauth_verifier")?.value).toBeTruthy();
     const location = new URL(res.redirectLocation!);
-    expect(location.hostname).toBe("twitter.com");
+    expect(location.hostname).toBe("x.com");
     expect(location.searchParams.get("state")).toBe(res.cookies.get("__Host-x_oauth_state")?.value);
     expect(location.searchParams.get("code_challenge")).toBeTruthy();
     expect(location.searchParams.get("code_challenge_method")).toBe("S256");
@@ -145,7 +145,29 @@ describe("X OAuth routes", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 500 }));
     const res = responseDouble();
     await routes.get("/api/auth/x/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `__Host-x_oauth_state=${state}; __Host-x_oauth_verifier=${verifier}; __Host-x_oauth_intent=link` }, protocol: "https" }, res);
-    expect(res.redirectLocation).toBe("/cuenta?authError=x_callback");
+    expect(res.redirectLocation).toBe("/cuenta?authError=x_callback_token_exchange");
+  });
+
+  it("retries token exchange with client_id when X rejects confidential-client authentication", async () => {
+    const routes = captureRoutes();
+    const startResponse = responseDouble();
+    await routes.get("/api/auth/x/start")!({ protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, startResponse);
+    const state = startResponse.cookies.get("__Host-x_oauth_state")!.value;
+    const verifier = startResponse.cookies.get("__Host-x_oauth_verifier")!.value;
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: URL | RequestInfo, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/oauth2/token")) {
+        const body = String(init?.body ?? "");
+        if (!body.includes("client_id=")) return new Response(JSON.stringify({ error: "invalid_client" }), { status: 401 });
+        return new Response(JSON.stringify({ access_token: "x-public-access", token_type: "Bearer" }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ data: { id: "public-123", name: "Public X", username: "public_x" } }), { status: 200 });
+    });
+    const res = responseDouble();
+    await routes.get("/api/auth/x/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `__Host-x_oauth_state=${state}; __Host-x_oauth_verifier=${verifier}` }, protocol: "https" }, res);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(String(fetchMock.mock.calls[1]?.[1]?.body)).toContain("client_id=");
+    expect(res.redirectLocation).toBe("/cuenta");
   });
 
   it("exchanges the code, loads the X identity, upserts the account and emits the shared session", async () => {
