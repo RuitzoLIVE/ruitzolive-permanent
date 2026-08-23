@@ -424,3 +424,12 @@
 - [x] Corregir la causa del 404 sin romper autenticación ni rutas públicas.
 - [x] Añadir una prueba de regresión para la ruta afectada y validar todo el sitio.
 - [x] Publicar la corrección y confirmar el dominio funcional.
+
+
+# Restauración desde pantalla de mantenimiento
+
+- [x] Reproducir la pantalla de mantenimiento en el dominio público y el preview.
+- [x] Revisar logs de producción, visibilidad y estado del despliegue.
+- [x] Restaurar la aplicación normal si existe una bandera o despliegue incompleto.
+- [x] Validar portada, rutas públicas, autenticación, TypeScript, pruebas y build.
+- [x] Publicar la restauración y confirmar el dominio funcional.
