@@ -458,8 +458,8 @@
 
 # Verificación real de vinculaciones OAuth
 
-- [ ] Probar vinculación Google sobre una sesión existente y confirmar `/cuenta?linked=google`.
-- [ ] Probar vinculación Discord sobre una sesión existente y confirmar `/cuenta?linked=discord`.
+- [x] Probar vinculación Google sobre una sesión existente y confirmar `/cuenta?linked=google`: confirmado por el usuario.
+- [x] Probar vinculación Discord sobre una sesión existente y confirmar `/cuenta?linked=discord`: confirmado por el usuario.
 - [ ] Probar vinculación X sobre una sesión existente y confirmar `/cuenta?linked=x`.
 - [ ] Confirmar que las tres identidades pertenecen al mismo perfil y no crean cuentas duplicadas.
 
