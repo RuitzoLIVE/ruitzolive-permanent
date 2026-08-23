@@ -418,3 +418,10 @@
 - [x] Verificar sesión compartida y redirección a /cuenta en los tres métodos.
 - [x] Añadir pruebas de regresión para proveedor, sesión y redirección.
 - [x] Validar build, publicación y linking de X.
+
+# Auditoría de duplicidad en App.tsx
+
+- [x] Revisar la supuesta duplicidad alrededor de la línea 27 de App.tsx.
+- [x] Confirmar si duplica imports, providers, montaje o rutas y si afecta OAuth.
+- [x] Corregir solo la duplicidad confirmada y añadir o ajustar la prueba correspondiente.
+- [x] Validar rutas, autenticación, TypeScript, suite y build después del cambio.

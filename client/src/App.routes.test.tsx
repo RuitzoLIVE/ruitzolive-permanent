@@ -12,6 +12,7 @@ describe("public legal route integration", () => {
   it.each([
     ["/terminos-de-servicio", "Condiciones del Servicio"],
     ["/politica-de-privacidad", "Política de Privacidad"],
+    ["/politica-de-Privacidad", "Política de Privacidad"],
   ])("renders the correct page for %s", (path, heading) => {
     const hook = () => [path, () => null] as [string, (nextPath: string) => void];
     const markup = renderToStaticMarkup(
