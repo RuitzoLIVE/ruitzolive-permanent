@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { socialCounters } from "@/components/SocialCounters";
+import { socialCounterBrandIcons, socialCounters, socialPlatforms } from "@/components/SocialCounters";
 import SocialCounters from "@/components/SocialCounters";
 import { networkOptions } from "./Redes";
 
@@ -58,6 +58,17 @@ describe("Social counters", () => {
     expect(socialCounters.every(counter => counter.profile !== "0" && counter.profile !== "undefined")).toBe(true);
   });
 
+  it("uses a verified vector brand mark for each platform without relying on imagery alone", () => {
+    expect(Object.keys(socialCounterBrandIcons)).toEqual([...socialPlatforms]);
+    expect(Object.values(socialCounterBrandIcons).every(icon => icon.path.length > 0 && icon.hex.length > 0)).toBe(true);
+
+    const markup = renderToStaticMarkup(React.createElement(SocialCounters));
+    expect(markup.match(/counter-card__platform-icon/g)).toHaveLength(socialCounters.length);
+    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain("Instagram");
+    expect(markup).toContain("Bluesky");
+  });
+
   it("wraps third-party widgets in the site's own editorial frame without altering their iframe source", () => {
     const markup = renderToStaticMarkup(React.createElement(SocialCounters));
 
@@ -74,6 +85,7 @@ describe("Social counters", () => {
     expect(css).toContain(".counter-card__embed-shell");
     expect(css).toContain("isolation: isolate");
     expect(css).toContain(".counter-card__embed-label");
+    expect(css).toContain(".counter-card__platform-icon");
     expect(css).toContain("@media (max-width: 680px)");
   });
 });

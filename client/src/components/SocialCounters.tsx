@@ -1,8 +1,21 @@
 import React from "react";
 import { ExternalLink, Radio, Users } from "lucide-react";
+import { siBluesky, siFacebook, siInstagram, siTiktok, siTwitch, siYoutube } from "simple-icons";
+
+export const socialPlatforms = ["Instagram", "TikTok", "Facebook", "Bluesky", "YouTube", "Twitch"] as const;
+export type SocialPlatform = (typeof socialPlatforms)[number];
+
+export const socialCounterBrandIcons = {
+  Instagram: siInstagram,
+  TikTok: siTiktok,
+  Facebook: siFacebook,
+  Bluesky: siBluesky,
+  YouTube: siYoutube,
+  Twitch: siTwitch,
+} as const;
 
 export type SocialCounter = {
-  platform: string;
+  platform: SocialPlatform;
   metric: string;
   profile: string;
   embedUrl?: string;
@@ -10,6 +23,23 @@ export type SocialCounter = {
   sourceUrl: string;
   accent: string;
 };
+
+function BrandIcon({ platform }: { platform: SocialPlatform }) {
+  const icon = socialCounterBrandIcons[platform];
+  const usesMonochromeContrast = icon.hex === "000000";
+
+  return (
+    <span
+      className="counter-card__platform-icon"
+      aria-hidden="true"
+      style={usesMonochromeContrast ? undefined : { color: `#${icon.hex}` }}
+    >
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d={icon.path} />
+      </svg>
+    </span>
+  );
+}
 
 export const socialCounters: SocialCounter[] = [
   {
@@ -106,7 +136,10 @@ export default function SocialCounters() {
       <div className="social-counters__grid">
         {socialCounters.map(counter => (
           <article className={`counter-card ${counter.accent}`} key={counter.platform}>
-            <div className="counter-card__meta"><span>{counter.platform}</span><span>{counter.metric}</span></div>
+            <div className="counter-card__meta">
+              <span className="counter-card__platform"><BrandIcon platform={counter.platform} />{counter.platform}</span>
+              <span>{counter.metric}</span>
+            </div>
             <div className="counter-card__profile"><Users size={14} /> {counter.profile}</div>
             <CounterEmbed counter={counter} />
             <a className="counter-card__source" href={counter.sourceUrl} target="_blank" rel="noreferrer">

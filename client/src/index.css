@@ -546,8 +546,11 @@ button { cursor: pointer; }
 .counter-card--bluesky { --counter-accent: #0085ff; border-top: 3px solid var(--counter-accent); }
 .counter-card--youtube { --counter-accent: #ff0033; border-top: 3px solid var(--counter-accent); }
 .counter-card--twitch { --counter-accent: #9146ff; border-top: 3px solid var(--counter-accent); }
-.counter-card__meta { display: flex; justify-content: space-between; gap: .5rem; padding-bottom: .45rem; border-bottom: 1px solid rgba(245, 244, 238, .13); color: rgba(245, 244, 238, .58); font-size: .63rem; letter-spacing: .12em; text-transform: uppercase; }
+.counter-card__meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-bottom: .45rem; border-bottom: 1px solid rgba(245, 244, 238, .13); color: rgba(245, 244, 238, .58); font-size: .63rem; letter-spacing: .12em; text-transform: uppercase; }
 .counter-card__meta span:last-child { color: var(--counter-accent); }
+.counter-card__platform { display: inline-flex; align-items: center; min-width: 0; gap: .4rem; color: var(--paper); font-weight: 700; }
+.counter-card__platform-icon { display: inline-grid; place-items: center; width: 1rem; height: 1rem; flex: 0 0 1rem; color: var(--paper); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
+.counter-card__platform-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .counter-card__profile { display: flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .45rem .55rem; border-left: 2px solid var(--counter-accent); background: rgba(0, 0, 0, .18); font-size: .86rem; font-weight: 700; }
 .counter-card__embed-shell { position: relative; isolation: isolate; width: 100%; margin-top: .05rem; padding: 1.35rem .35rem .35rem; overflow: hidden; border: 1px solid rgba(245, 244, 238, .16); background: linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .015)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
 .counter-card__embed-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .45; pointer-events: none; background-image: linear-gradient(90deg, var(--counter-accent) 0 2px, transparent 2px 8px); background-size: 8px 1px; background-repeat: repeat-x; }
@@ -563,7 +566,7 @@ button { cursor: pointer; }
 .counter-card__source:hover, .counter-card__source:focus-visible { color: var(--paper); text-decoration: underline; transform: translateX(3px); }
 .social-counters__disclaimer { margin: 1.25rem 0 0; color: rgba(245, 244, 238, .46); font-size: .7rem; }
 @media (max-width: 1050px) { .social-counters__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } .counter-card__embed-shell { padding: 1.35rem .3rem .3rem; } }
+@media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } .counter-card__embed-shell { padding: 1.35rem .3rem .3rem; } .counter-card__platform-icon { width: 1.1rem; height: 1.1rem; flex-basis: 1.1rem; } }
 
 /* Social directory: official Spotify green, kept distinct from the editorial lime. */
 .network-card--spotify {

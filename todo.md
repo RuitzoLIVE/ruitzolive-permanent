@@ -633,3 +633,9 @@
 - [x] Eliminar el espacio visual sobrante bajo el iframe de YouTube respetando la altura oficial del proveedor.
 - [x] Hacer explícitos y distinguibles los estados de TikTok y Twitch sin fuente de contador verificada.
 - [x] Añadir regresiones, validar en escritorio y móvil, y publicar el refinamiento.
+
+# Iconos oficiales en contadores
+
+- [x] Verificar una fuente de iconos de marca que incluya Instagram, TikTok, Facebook, Bluesky, YouTube y Twitch.
+- [x] Incorporar iconos oficiales accesibles en las tarjetas sin crear o aproximar marcas de plataforma.
+- [x] Añadir regresiones, validar en escritorio y móvil, y publicar la mejora visual.

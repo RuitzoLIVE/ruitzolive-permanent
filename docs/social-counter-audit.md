@@ -24,3 +24,14 @@ La página de [Ruitzo en Livecounts.io](https://livecounts.io/youtube-live-subsc
 ## Alcance de la adaptación visual
 
 Los iframes de Livecounts se cargan desde un origen externo. Por la política de mismo origen del navegador, el sitio puede adaptar de forma segura su **contenedor** —marco, jerarquía, espacio, texto de procedencia y tratamiento responsive—, pero no inyectar CSS ni reescribir el contenido o la cifra dentro del iframe. La página pública de Bluesky de Livecounts ofrece los temas `Dark Mode`, `Rainbow Text Dark Background Mode` y `Rainbow Text White Background Mode`, además de tres estilos predefinidos. La selección de `Dark Mode` se propaga como el parámetro `t=1` en la página pública; sin embargo, al probar su URL equivalente en el iframe, el widget continuó con su presentación blanca. Por ello no se incorporará un parámetro de tema no efectivo: la integración conservará el widget original y una envoltura editorial propia.
+
+## Marcas en las tarjetas
+
+Las tarjetas incorporarán los SVG de Instagram, TikTok, Facebook, Bluesky, YouTube y Twitch desde la colección mantenida de **Simple Icons**, que cataloga marcas vectoriales y enlaza, cuando están disponibles, sus guías de uso [1]. La geometría de Bluesky corresponde al logotipo de la mariposa social anunciado por la propia plataforma [2]. Cada icono se presentará como un elemento decorativo junto al nombre textual de la plataforma, de modo que la identidad no depende solo de la imagen.
+
+La colección advierte que cada marca puede tener condiciones propias de licencia y uso; por ello se conservarán los nombres de plataforma, los colores de marca publicados y los enlaces de fuente, sin modificar ni redibujar las marcas [1].
+
+## Referencias
+
+[1]: https://simpleicons.org/ "Simple Icons — iconos SVG de marcas"
+[2]: https://bsky.social/about/blog/12-21-2023-butterfly "Bluesky — A New Look for Bluesky: The Social Butterfly"
