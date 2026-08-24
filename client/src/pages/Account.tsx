@@ -8,8 +8,8 @@ import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
-const labels: Record<string, string> = { google: "Google", discord: "Discord" };
-const providers = ["google", "discord"] as const;
+const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch" };
+const providers = ["google", "discord", "twitch"] as const;
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
 export const PROFILE_SAVE_FEEDBACK_DURATION_MS = 5_000;
 type Provider = (typeof providers)[number];
@@ -47,7 +47,8 @@ export default function Account() {
     const error = params.get("authError");
     if (error === "google_already_linked") setNotice("Esa cuenta de Google ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "discord_already_linked") setNotice("Esa cuenta de Discord ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "google_link_requires_session" || error === "discord_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
+    if (error === "twitch_already_linked") setNotice("Esa cuenta de Twitch ya está vinculada a otro perfil. No hicimos cambios.");
+    if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);
 

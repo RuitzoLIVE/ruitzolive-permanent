@@ -50,11 +50,11 @@ const profileImageInput = z.object({
   kind: z.enum(["avatar", "banner"]),
   dataUrl: z.string().min(32).max(3_000_000),
 });
-const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "gravatar", "custom"]) });
+const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "twitch", "gravatar", "custom"]) });
 const profileSaveInput = z.object({
   displayName: z.string().trim().max(100).optional(),
   nickname: z.string().trim().max(60).optional(),
-  avatarSource: z.enum(["google", "discord", "gravatar", "custom"]).nullable().optional(),
+  avatarSource: z.enum(["google", "discord", "twitch", "gravatar", "custom"]).nullable().optional(),
 });
 
 function decodeProfileImage(dataUrl: string) {
@@ -310,7 +310,7 @@ export const appRouter = router({
       await assertAvatarSourceAvailable(profile, input.source);
       return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
     }),
-    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord"]) })).mutation(async ({ ctx, input }) => {
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),

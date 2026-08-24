@@ -7,13 +7,14 @@ const asset = {
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
 };
 
-type SocialProvider = "google" | "discord";
-type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "proveedor seleccionado";
+type SocialProvider = "google" | "discord" | "twitch";
+type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "Twitch" | "proveedor seleccionado";
 
 export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
   if (authError.startsWith("manus_")) return "Manus";
   if (authError.startsWith("google_")) return "Google";
   if (authError.startsWith("discord_")) return "Discord";
+  if (authError.startsWith("twitch_")) return "Twitch";
   // Nunca atribuir un error sin prefijo a Google: cada proveedor tiene su
   // namespace y un fallback genérico evita diagnosticar el flujo equivocado.
   return "proveedor seleccionado";
@@ -29,6 +30,7 @@ export default function Login() {
     const authError = params.get("authError");
     if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
     if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
+    if (auth === "twitch") setAuthNotice("Sesión iniciada con Twitch.");
     if (authError) {
       const provider = getAuthNoticeProvider(authError);
       setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
@@ -68,6 +70,9 @@ export default function Login() {
             </a>
             <a className={`login-method focus-ring login-method--discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>
               <span><strong>{socialLoading === "discord" ? "Conectando..." : "Discord"}</strong><small>Cuenta de Discord</small></span>{socialLoading === "discord" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+            </a>
+            <a className={`login-method focus-ring login-method--twitch ${socialLoading === "twitch" ? "is-loading" : ""}`} href="/api/auth/twitch/start" onClick={(event) => startSocialLogin("twitch", event)} aria-disabled={socialLoading === "twitch"}>
+              <span><strong>{socialLoading === "twitch" ? "Conectando..." : "Twitch"}</strong><small>Cuenta de Twitch</small></span>{socialLoading === "twitch" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
           </div>
 

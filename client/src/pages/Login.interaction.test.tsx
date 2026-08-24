@@ -30,6 +30,7 @@ describe("Login interactions and accessible entry points", () => {
     expect(screen.queryByRole("button", { name: /manus/i })).toBeNull();
     expect(screen.getByRole("link", { name: /google/i }).getAttribute("href")).toBe("/api/auth/google/start");
     expect(screen.getByRole("link", { name: /discord/i }).getAttribute("href")).toBe("/api/auth/discord/start");
+    expect(screen.getByRole("link", { name: /twitch/i }).getAttribute("href")).toBe("/api/auth/twitch/start");
     expect(screen.queryByRole("link", { name: /Cuenta de X/i })).toBeNull();
   });
 
@@ -59,6 +60,7 @@ describe("Login interactions and accessible entry points", () => {
     const focusable = [
       screen.getByRole("link", { name: /google/i }),
       screen.getByRole("link", { name: /discord/i }),
+      screen.getByRole("link", { name: /twitch/i }),
       screen.getByRole("link", { name: "Condiciones del Servicio" }),
       screen.getByRole("link", { name: "Política de Privacidad" }),
     ];
@@ -77,6 +79,7 @@ describe("Login interactions and accessible entry points", () => {
     render(<Login />);
     expect(screen.queryByRole("button", { name: /manus/i })).toBeNull();
     expect(screen.getByRole("link", { name: /google/i }).className).toContain("focus-ring");
+    expect(screen.getByRole("link", { name: /twitch/i }).className).toContain("focus-ring");
     expect(screen.queryByRole("link", { name: /Cuenta de X/i })).toBeNull();
   });
 });

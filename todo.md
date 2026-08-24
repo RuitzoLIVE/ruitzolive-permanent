@@ -711,3 +711,11 @@
 - [x] Ordenar la cabecera de escritorio como Apariencia, Ver canal, notificaciones y perfil.
 - [x] Mantener sin cambios el orden y la interacción en móvil.
 - [x] Verificar ambos formatos y publicar la corrección.
+
+# Inicio de sesión con Twitch
+
+- [x] Confirmar el flujo OAuth oficial de Twitch y auditar los contratos actuales de Google y Discord.
+- [x] Añadir el método de inicio y vinculación de Twitch sin alterar los proveedores existentes.
+- [x] Configurar las credenciales y URI de redirección de Twitch de forma segura.
+- [x] Cubrir los flujos de éxito, error y cuenta ya vinculada con regresiones.
+- [x] Validar el flujo completo y publicar la integración.
