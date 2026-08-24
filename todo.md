@@ -731,3 +731,9 @@
 - [x] Mostrar una vista previa ampliada de la fuente de avatar seleccionada antes del guardado.
 - [x] Mantener alternativas accesibles para foto personalizada, proveedor y ausencia de imagen.
 - [x] Cubrir el comportamiento, verificar la interfaz y publicar la mejora.
+
+# Hover de marca para accesos sociales
+
+- [x] Aplicar el color oficial de Twitch al estado hover de su acceso sin alterar su función.
+- [x] Aplicar un gradiente basado en los colores oficiales de Google al estado hover de su acceso.
+- [x] Conservar sin cambios el acceso Discord y verificar contraste, foco y regresiones antes de publicar.

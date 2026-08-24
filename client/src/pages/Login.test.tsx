@@ -43,4 +43,12 @@ describe("Login page", () => {
     expect(html).toContain('href="/api/auth/twitch/start"');
     expect(html).not.toContain('/api/auth/x/start');
   });
+
+  it("identifies Google and Twitch for their dedicated brand hover styles", () => {
+    const html = renderToStaticMarkup(<Login />);
+
+    expect(html).toContain("login-method--google");
+    expect(html).toContain("login-method--twitch");
+    expect(html).toContain("login-method--discord");
+  });
 });

@@ -438,8 +438,12 @@ button { cursor: pointer; }
 .login-method small { margin-top:3px; color:var(--muted); font-size:12px; letter-spacing:.04em; }
 .login-method:hover small, .login-method:focus-visible small { color:color-mix(in srgb,var(--ink) 70%,transparent); }
 .login-method--manus { border-color:var(--lime); }
+.login-method--google:hover, .login-method--google:focus-visible { background:linear-gradient(135deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%); border-color:#4285f4; color:#101010; }
+.login-method--google:hover small, .login-method--google:focus-visible small { color:rgba(16,16,16,.76); }
 .login-method--discord:hover, .login-method--discord:focus-visible { background:#5865f2; border-color:#aeb5ff; color:#fff; }
 .login-method--discord:hover small, .login-method--discord:focus-visible small { color:rgba(255,255,255,.78); }
+.login-method--twitch:hover, .login-method--twitch:focus-visible { background:#9146ff; border-color:#bf94ff; color:#fff; }
+.login-method--twitch:hover small, .login-method--twitch:focus-visible small { color:rgba(255,255,255,.8); }
 .login-method.is-loading { pointer-events:none; opacity:.64; }
 .login-spinner { animation:spin .8s linear infinite; }
 .login-legal { display:flex; align-items:flex-start; gap:10px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.45; }

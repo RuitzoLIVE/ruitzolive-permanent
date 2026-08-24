@@ -65,7 +65,7 @@ export default function Login() {
           <p className="login-card__intro">Elige cómo quieres entrar a RuitzoLIVE. Tu sesión se usa para identificarte y mantener el acceso seguro al sitio.</p>
 
           <div className="login-methods" aria-label="Métodos públicos de inicio de sesión">
-            <a className={`login-method focus-ring ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>
+            <a className={`login-method focus-ring login-method--google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>
               <span><strong>{socialLoading === "google" ? "Conectando..." : "Google"}</strong><small>Cuenta de Google</small></span>{socialLoading === "google" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
             <a className={`login-method focus-ring login-method--discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>
