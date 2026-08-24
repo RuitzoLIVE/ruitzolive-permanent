@@ -768,3 +768,14 @@
 - [x] Eliminar directamente el cartel de próximamente en /media y presentar secciones separadas de Instagram, TikTok y YouTube.
 - [x] Añadir incrustaciones compatibles y enlaces directos a cada publicación verificada, sin mezclar plataformas.
 - [x] Añadir regresiones, validar el diseño en escritorio y móvil, y publicar el archivo.
+
+# Estados de carga de reproductores multimedia
+- [x] Añadir skeletons accesibles a los embeds de Instagram y YouTube mientras se cargan.
+- [x] Ocultar el skeleton tras la carga del reproductor y conservar un estado legible ante errores de terceros.
+- [x] Añadir regresiones, validar escritorio y móvil, y publicar la mejora visual.
+
+# Títulos y acceso alternativo de YouTube
+- [x] Recuperar y verificar los títulos públicos de todos los videos y Shorts del catálogo incorporado.
+- [x] Mostrar el título de cada publicación de YouTube junto a su reproductor y enlace directo.
+- [x] Mantener el título y el enlace como alternativa clara si un video está restringido por edad o no se puede incrustar.
+- [x] Añadir regresiones, validar escritorio y móvil, y publicar la mejora.

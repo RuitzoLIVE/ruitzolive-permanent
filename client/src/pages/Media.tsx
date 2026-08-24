@@ -1,51 +1,91 @@
-import React from "react";
+import React, { useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowLeft, ArrowUpRight, ExternalLink, Instagram, Play, Youtube } from "lucide-react";
 
 type YouTubePublication = {
   id: string;
   format: "Video" | "Short";
+  title: string;
 };
 
 export const instagramReels = [{ id: "C4-f6tbL1pF" }] as const;
 
 export const youtubeLongForm: readonly YouTubePublication[] = [
-  { id: "0cQVYRpCul0", format: "Video" },
-  { id: "QYnhkRPanMI", format: "Video" },
-  { id: "9Lq_EQIHLnQ", format: "Video" },
-  { id: "tIzFstyg6a4", format: "Video" },
-  { id: "18zXwWh5z3c", format: "Video" },
-  { id: "QFPq_dk_fco", format: "Video" },
-  { id: "cJv5L8Kj1mc", format: "Video" },
-  { id: "vo0idcaW-os", format: "Video" },
-  { id: "e495Xq_AWZM", format: "Video" },
-  { id: "JN96xWB2LJ8", format: "Video" },
-  { id: "TBOWPXxnoLI", format: "Video" },
-  { id: "UjKqGK_YkPs", format: "Video" },
-  { id: "mbgsWyvgtUc", format: "Video" },
-  { id: "mUjLz-dYKjk", format: "Video" },
-  { id: "ywEPUzTwlu4", format: "Video" },
-  { id: "0aBTOJFOjig", format: "Video" },
+  { id: "0cQVYRpCul0", format: "Video", title: "#fapparamoar en #Twitch | ahora sí diré que..... s3l3f1ltr0L@n0p0r4lf4p xd" },
+  { id: "QYnhkRPanMI", format: "Video", title: "#soy_epic en #Twitch | 🤩🤩EL GORDO REVIVIÓ🤩🤩 | !tacosdesal | !redes: soy_epicwe" },
+  { id: "9Lq_EQIHLnQ", format: "Video", title: "#fapparamoar en #Twitch | OtravezTirandoVerdadesCalbroRata? heh" },
+  { id: "tIzFstyg6a4", format: "Video", title: "En serio Paren Con esto....😞 | Lobotomy Dash Random [LVL GD]" },
+  { id: "18zXwWh5z3c", format: "Video", title: "WHAT (GD LVL)" },
+  { id: "QFPq_dk_fco", format: "Video", title: "amigo que es esto XD" },
+  { id: "cJv5L8Kj1mc", format: "Video", title: "TIKTOKS RANDOM 12" },
+  { id: "vo0idcaW-os", format: "Video", title: "XD #17 | TIKTOKS RANDOM 10 | #tiktok #memes #tercermundista #cringe #memesrandom" },
+  { id: "e495Xq_AWZM", format: "Video", title: "XD #16 TIKTOKS RANDOM 9 | ESTE VIDEO NO TIENE SENTIDO #tiktok #tercermundista #memes #xd" },
+  { id: "JN96xWB2LJ8", format: "Video", title: "XD#14 Tiktoks Random 7" },
+  { id: "TBOWPXxnoLI", format: "Video", title: "XD #13 TIKTOKS RANDOM 6 O TERCERMUNDISTAS YA LO KE SEA PUES XD" },
+  { id: "UjKqGK_YkPs", format: "Video", title: "XD #12 Tiktoks Randoms 5 #tiktok #random #tiktokviral #cringe" },
+  { id: "mbgsWyvgtUc", format: "Video", title: "XD #11 (TIKTOKS TERCERMUNDISTAS) Parte 4 #Tiktok #Cringe" },
+  { id: "mUjLz-dYKjk", format: "Video", title: "XD #10 (Tiktoks Tercermundistas) Parte 3" },
+  { id: "ywEPUzTwlu4", format: "Video", title: "XD #9 (Tiktoks Tercermundistas) Parte 2" },
+  { id: "0aBTOJFOjig", format: "Video", title: "XD #8 (Tiktoks Tercermundistas)" },
 ];
 
 export const youtubeShorts: readonly YouTubePublication[] = [
-  { id: "phQiSGZB-sI", format: "Short" },
-  { id: "BBydzFyZB0E", format: "Short" },
-  { id: "I08WcGddib4", format: "Short" },
-  { id: "SOfa2N4spec", format: "Short" },
-  { id: "PFtEay7o5EM", format: "Short" },
-  { id: "wYVwx3CoAEo", format: "Short" },
-  { id: "CT9v4J7K4vQ", format: "Short" },
-  { id: "ljHrXtLNUjs", format: "Short" },
-  { id: "c3jBqRG9Mrc", format: "Short" },
-  { id: "JXDSFNK1IRU", format: "Short" },
-  { id: "aZpE-3yTJi0", format: "Short" },
-  { id: "9j4dsyLdud8", format: "Short" },
-  { id: "Dd0UYQLSz0k", format: "Short" },
+  { id: "phQiSGZB-sI", format: "Short", title: "QueCojonesTioWTFlolenplanholychit XD | #clips #twitchstreamer #random #xd" },
+  { id: "BBydzFyZB0E", format: "Short", title: "Que te gusta el que? 🤨📷 #twitch #xd #roblox #clips #random #humor #twitchclips" },
+  { id: "I08WcGddib4", format: "Short", title: "*Hace Un Rito Satanico e invoca a Mutumbú* 😨 #twitchclips #twitchstreamer #clips #random #reels" },
+  { id: "SOfa2N4spec", format: "Short", title: "Brayan asi bn edgy 👀 | #fyp #twitch #clips #random #twitchclips #memes #humor #stream" },
+  { id: "PFtEay7o5EM", format: "Short", title: "uy qué milagro 🗣️💥🗣️💥🗣️ | el del clip: @Brayanfthecrack #reels #roblox #streamer #funny #twitch" },
+  { id: "wYVwx3CoAEo", format: "Short", title: "Creé que ganó el pibe | el del clip @Brayanfthecrack #roblox #reels #streamer #twitch #twitchclips" },
+  { id: "CT9v4J7K4vQ", format: "Short", title: "#fapparamoar en #Twitch | Aqui el Rata Criticas Al Habla (Dices puras verdades cabron :v)" },
+  { id: "ljHrXtLNUjs", format: "Short", title: "Esto era lost media ahora ya no lo es 👀 #bobesponja #retro #lostmedia" },
+  { id: "c3jBqRG9Mrc", format: "Short", title: "Un Manguito XDDD 🍋#memes" },
+  { id: "JXDSFNK1IRU", format: "Short", title: "Una Ameñaza 😱" },
+  { id: "aZpE-3yTJi0", format: "Short", title: "XDD" },
+  { id: "9j4dsyLdud8", format: "Short", title: "MAMAWEBO XD!" },
+  { id: "Dd0UYQLSz0k", format: "Short", title: "Bobid XD" },
 ];
 
 const videoHref = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 const shortHref = (videoId: string) => `https://www.youtube.com/shorts/${videoId}`;
+
+type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
+  frameClassName: string;
+  statusLabel: string;
+};
+
+export function MediaEmbed({ frameClassName, statusLabel, onError, onLoad, ...iframeProps }: MediaEmbedProps) {
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  const handleLoad: React.ReactEventHandler<HTMLIFrameElement> = event => {
+    setState("ready");
+    onLoad?.(event);
+  };
+
+  const handleError: React.ReactEventHandler<HTMLIFrameElement> = event => {
+    setState("error");
+    onError?.(event);
+  };
+
+  const statusMessage = state === "ready"
+    ? `${statusLabel} cargado.`
+    : state === "error"
+      ? `No se pudo cargar ${statusLabel}. Usa el enlace directo de la publicación.`
+      : `Cargando ${statusLabel}.`;
+
+  return (
+    <div className={`${frameClassName} media-post__frame--embed is-${state}`} data-embed-state={state} aria-busy={state === "loading"}>
+      <div className="media-embed-placeholder" aria-hidden="true">
+        <span className="media-embed-placeholder__shimmer" />
+        <span className="media-embed-placeholder__eyebrow">Archivo multimedia</span>
+        <span className="media-embed-placeholder__line" />
+        <span className="media-embed-placeholder__line media-embed-placeholder__line--short" />
+        <span className="media-embed-placeholder__label">{state === "error" ? "Embed no disponible" : "Cargando reproductor"}</span>
+      </div>
+      <iframe {...iframeProps} onLoad={handleLoad} onError={handleError} />
+      <span className="sr-only" role="status" aria-live="polite">{statusMessage}</span>
+    </div>
+  );
+}
 
 export default function Media() {
   return (
@@ -88,14 +128,13 @@ export default function Media() {
             {instagramReels.map((reel, index) => (
               <article className="media-post media-post--instagram" key={reel.id}>
                 <div className="media-post__topline"><span>REEL {String(index + 1).padStart(2, "0")}</span><span>INSTAGRAM</span></div>
-                <div className="media-post__frame media-post__frame--instagram">
-                  <iframe
+                <MediaEmbed
+                  frameClassName="media-post__frame media-post__frame--instagram"
+                  statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
                     src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
                     title={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
                     loading="lazy"
-                    allowTransparency
-                  />
-                </div>
+                />
                 <a className="media-post__action" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">Abrir reel <ExternalLink size={15} /></a>
               </article>
             ))}
@@ -128,7 +167,7 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.youtube.com/@ruitzolive" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
           </div>
-          <p className="media-platform__intro">29 publicaciones reproducibles verificadas desde las pestañas públicas de videos y Shorts del canal. Cada reproducción usa el reproductor de privacidad mejorada de YouTube y conserva su enlace original.</p>
+          <p className="media-platform__intro">29 publicaciones reproducibles verificadas desde las pestañas públicas de videos y Shorts del canal. Cada tarjeta muestra el título original y conserva un enlace directo como alternativa si YouTube limita su reproducción incrustada.</p>
 
           <div className="media-subsection">
             <div className="media-subsection__heading"><h3>Videos</h3><span>{youtubeLongForm.length} publicados</span></div>
@@ -136,16 +175,17 @@ export default function Media() {
               {youtubeLongForm.map((video, index) => (
                 <article className="media-post media-post--youtube" key={video.id}>
                   <div className="media-post__topline"><span>VIDEO {String(index + 1).padStart(2, "0")}</span><span>YOUTUBE</span></div>
-                  <div className="media-post__frame media-post__frame--video">
-                    <iframe
+                  <a className="media-post__title" href={videoHref(video.id)} target="_blank" rel="noreferrer">{video.title}</a>
+                  <MediaEmbed
+                    frameClassName="media-post__frame media-post__frame--video"
+                    statusLabel={`video ${index + 1} de RuitzoLIVE en YouTube`}
                       src={`https://www.youtube-nocookie.com/embed/${video.id}`}
                       title={`Reproductor de YouTube: video ${index + 1} de RuitzoLIVE`}
                       loading="lazy"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                       referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                  </div>
+                  />
                   <a className="media-post__action" href={videoHref(video.id)} target="_blank" rel="noreferrer">Ver video <ExternalLink size={15} /></a>
                 </article>
               ))}
@@ -158,16 +198,17 @@ export default function Media() {
               {youtubeShorts.map((short, index) => (
                 <article className="media-post media-post--short" key={short.id}>
                   <div className="media-post__topline"><span>SHORT {String(index + 1).padStart(2, "0")}</span><span>YOUTUBE</span></div>
-                  <div className="media-post__frame media-post__frame--short">
-                    <iframe
+                  <a className="media-post__title" href={shortHref(short.id)} target="_blank" rel="noreferrer">{short.title}</a>
+                  <MediaEmbed
+                    frameClassName="media-post__frame media-post__frame--short"
+                    statusLabel={`Short ${index + 1} de RuitzoLIVE en YouTube`}
                       src={`https://www.youtube-nocookie.com/embed/${short.id}`}
                       title={`Reproductor de YouTube: Short ${index + 1} de RuitzoLIVE`}
                       loading="lazy"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                       referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                  </div>
+                  />
                   <a className="media-post__action" href={shortHref(short.id)} target="_blank" rel="noreferrer"><Play size={14} /> Ver Short</a>
                 </article>
               ))}
