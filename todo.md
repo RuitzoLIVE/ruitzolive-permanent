@@ -699,3 +699,9 @@
 - [x] Ubicar en escritorio notificaciones y perfil exactamente entre «Apariencia» y «Ver canal».
 - [x] Preservar sin cambios la cabecera móvil.
 - [x] Verificar visualmente ambas composiciones y publicar la corrección.
+
+# Distribución de cabecera en pantallas amplias
+
+- [x] Optimizar el reparto horizontal entre marca, navegación y acciones en monitores grandes.
+- [x] Mantener el orden de Apariencia, notificaciones, perfil y Ver canal, sin regresiones en anchos intermedios y móviles.
+- [x] Validar visualmente los puntos de corte relevantes y publicar la mejora.

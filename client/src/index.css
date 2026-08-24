@@ -447,6 +447,10 @@ button { cursor: pointer; }
 .login-legal p { margin:0; }
 .login-legal a { color:var(--lime); text-decoration:underline; text-underline-offset:3px; }
 @keyframes spin { to { transform:rotate(360deg); } }
+@media (min-width: 1440px) {
+  .masthead__main { width:min(100%, 1880px); margin-inline:auto; gap:clamp(24px, 1.65vw, 42px); padding-inline:clamp(32px, 3.5vw, 96px); }
+  .masthead__nav { gap:clamp(20px, 1.15vw, 30px); }
+}
 @media (min-width: 981px) {
   .masthead__nav { order:2; }
   .masthead__notifications { order:3; margin-left:-8px; }

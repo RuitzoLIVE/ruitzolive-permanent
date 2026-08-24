@@ -36,4 +36,12 @@ describe("Home mobile navigation", () => {
     expect(styles).toContain(".masthead__notifications { order:3; }");
     expect(styles).toContain(".profile-toggle { display:inline-flex; order:4; }");
   });
+
+  it("constrains the header rhythm on very wide screens without changing smaller breakpoints", () => {
+    const wideScreenHeader = styles.match(/@media \(min-width: 1440px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(wideScreenHeader).toContain(".masthead__main { width:min(100%, 1880px);");
+    expect(wideScreenHeader).toContain("margin-inline:auto;");
+    expect(wideScreenHeader).toContain(".masthead__nav { gap:clamp(20px, 1.15vw, 30px); }");
+    expect(styles).toContain("@media (max-width: 980px)");
+  });
 });
