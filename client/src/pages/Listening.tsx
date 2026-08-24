@@ -1,6 +1,7 @@
 /* Style direction: Archivo Op-art — dark editorial listening room, paper panels, acid-lime signal accents. */
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowUpRight, ExternalLink, Headphones, Loader2, Radio } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -30,7 +31,7 @@ export default function Listening() {
         <div className="masthead__utility"><span>RUITZO LIVE / LISTENING 001</span><span>LO QUE SUENA DEL OTRO LADO</span></div>
         <div className="masthead__main">
           <a href="/" className="brand" aria-label="RuitzoLIVE inicio">
-            <img src="/manus-storage/ruitzolive-mark_df40bd4d.png" alt="" className="brand__mark" />
+            <BrandMark />
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <nav className="masthead__nav masthead__nav--always" aria-label="Navegación principal">

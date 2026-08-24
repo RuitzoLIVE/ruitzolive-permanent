@@ -656,3 +656,9 @@
 - [x] Verificar que el iframe de TikTok aportado resuelva `ruitzolive` con una métrica real tras completar la carga.
 - [x] Restaurar el embed de TikTok a 80 px solo si queda verificado, sin avisos ni relleno innecesarios.
 - [x] Actualizar regresiones, validar en escritorio y móvil, y publicar el resultado.
+
+# Corrección del logo de cabecera
+
+- [x] Identificar la causa por la que el logo de RuitzoLIVE no carga en la vista publicada.
+- [x] Corregir la referencia o estrategia de carga del logo sin alterar su identidad visual.
+- [x] Añadir regresión, validar la cabecera en escritorio y móvil, y publicar la corrección.

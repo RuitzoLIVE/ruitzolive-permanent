@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import BrandMark from "@/components/BrandMark";
 import { authLegalLinks } from "@/lib/authLinks";
 const asset = {
-  mark: "/manus-storage/ruitzolive-mark_df40bd4d.png",
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
 };
 
@@ -48,7 +48,7 @@ export default function Login() {
       {authNotice && <div className="auth-notice" role="status">{authNotice}<button type="button" onClick={() => setAuthNotice(null)} aria-label="Cerrar aviso">×</button></div>}
       <header className="login-header">
         <a href="/" className="brand" aria-label="RuitzoLIVE inicio">
-          <img src={asset.mark} alt="" className="brand__mark" />
+          <BrandMark />
           <span>Ruitzo<span>LIVE</span></span>
         </a>
         <a className="login-back" href="/"><ArrowLeft size={16} /> Volver al archivo</a>

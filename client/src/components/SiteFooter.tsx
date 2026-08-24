@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Crosshair, Eye, Instagram, MessageCircle, Music2, Twitch, Youtube } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import BrandMark from "@/components/BrandMark";
 
 export const getCopyrightYear = (date = new Date()) => date.getFullYear();
 export const retroCounterClassName = "footer__visit-digits footer__visit-digits--retro";
@@ -44,7 +45,7 @@ export default function SiteFooter({
     <footer className="footer">
       <div className="footer__main">
         <div className="footer__brand">
-          <img src="/manus-storage/ruitzolive-mark_df40bd4d.png" alt="" />
+          <BrandMark />
           <span>RuitzoLIVE</span>
         </div>
         <p>{description}</p>

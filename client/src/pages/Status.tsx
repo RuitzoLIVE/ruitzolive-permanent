@@ -1,5 +1,6 @@
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowUpRight, CheckCircle2, Clock3, History, TriangleAlert } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -101,7 +102,7 @@ export default function Status() {
       <header className="masthead">
         <div className="masthead__utility"><span>RUITZO LIVE / STATUS 001</span><span>SEÑAL DE SERVICIO PÚBLICA</span></div>
         <div className="masthead__main">
-          <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><img src="/manus-storage/ruitzolive-mark_df40bd4d.png" alt="" className="brand__mark" /><span>Ruitzo<span>LIVE</span></span></a>
+          <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a>
           <nav className="masthead__nav masthead__nav--static" aria-label="Navegación principal">
             <a href="/">Archivo</a><a href="/ruitzolistening">Listening</a><a href="/media">Media</a><a className="is-active" href="/estado" aria-current="page">Estado</a>
           </nav>

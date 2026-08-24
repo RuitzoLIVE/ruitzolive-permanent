@@ -2,11 +2,12 @@ import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCir
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
+import BrandMark from "@/components/BrandMark";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-const asset = { mark: "/manus-storage/ruitzolive-mark_df40bd4d.png", texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
+const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
 const labels: Record<string, string> = { google: "Google", discord: "Discord" };
 const providers = ["google", "discord"] as const;
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
@@ -135,7 +136,7 @@ export default function Account() {
 
   return <div className="site-shell login-page">
     <header className="login-header">
-      <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><img src={asset.mark} alt="" className="brand__mark" /><span>Ruitzo<span>LIVE</span></span></a>
+      <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a>
       <Link className="login-back" href="/"><ArrowLeft size={16} /> Volver al archivo</Link>
     </header>
     <main className="login-main account-main">

@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
+import BrandMark from "@/components/BrandMark";
 import {
   ArrowUpRight,
   Check,
@@ -23,7 +24,6 @@ export { authLegalLinks } from "@/lib/authLinks";
 const asset = {
   hero: "/manus-storage/ruitzolive-hero-editorial_9219b7f8.png",
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
-  mark: "/manus-storage/ruitzolive-mark_df40bd4d.png",
 };
 
 export const primaryNavLinks = [
@@ -198,7 +198,7 @@ export default function Home() {
         <div className="masthead__utility"><span>RUITZO LIVE / ARCHIVO 001</span><span>VARIEDAD Y REELS / DESDE INTERNET</span></div>
         <div className="masthead__main">
           <a href="/" className="brand" aria-label="RuitzoLIVE inicio">
-            <img src={asset.mark} alt="" className="brand__mark" />
+            <BrandMark />
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /> Menú</button>

@@ -1,5 +1,6 @@
 import SiteFooter from "@/components/SiteFooter";
 import SocialCounters from "@/components/SocialCounters";
+import BrandMark from "@/components/BrandMark";
 import { ArrowUpRight, Check, ExternalLink, Link2 } from "lucide-react";
 import { useEffect } from "react";
 
@@ -59,7 +60,7 @@ export default function Redes() {
       <header className="masthead">
         <div className="masthead__utility"><span>RUITZO LIVE / REDES 001</span><span>DIRECTORIO DE CONEXIONES</span></div>
         <div className="masthead__main">
-          <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><img src="/manus-storage/ruitzolive-mark_df40bd4d.png" alt="" className="brand__mark" /><span>Ruitzo<span>LIVE</span></span></a>
+          <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a>
           <nav className="masthead__nav masthead__nav--static" aria-label="Navegación principal">
             <a href="/">Archivo</a><a href="/ruitzolistening">Listening</a><a href="/media">Media</a><a href="/redes" className="is-active" aria-current="page">Redes</a>
           </nav>
