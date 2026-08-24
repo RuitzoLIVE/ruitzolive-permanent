@@ -72,6 +72,19 @@ export default function Account() {
   const profileName = profile.data?.displayName || profile.data?.name || user.name || "Usuario de RuitzoLIVE";
   const profileAvatar = profile.data?.avatarUrl;
   const avatarSources = profile.data?.availableAvatarSources ?? [];
+  const previewAvatarSource = selectedAvatarSource ?? (profile.data?.avatarSource as AvatarSource | null);
+  const previewAvatarUrl = previewAvatarSource === "custom"
+    ? profile.data?.customAvatarUrl ?? null
+    : previewAvatarSource === "gravatar"
+      ? gravatar.data?.avatarUrl ?? null
+      : avatarSources.find(source => source.provider === previewAvatarSource)?.avatarUrl ?? profileAvatar ?? null;
+  const previewAvatarLabel = previewAvatarSource === "gravatar"
+    ? "Gravatar"
+    : previewAvatarSource === "custom"
+      ? "tu imagen personalizada"
+      : previewAvatarSource && previewAvatarSource in labels
+        ? labels[previewAvatarSource]
+        : "tu foto actual";
   const isSaving = saveProfile.isPending || uploadImage.isPending || resetImage.isPending;
   const hasPendingProfileChanges = displayName !== (profile.data?.displayName ?? profile.data?.name ?? "")
     || nickname !== (profile.data?.nickname ?? "")
@@ -172,6 +185,16 @@ export default function Account() {
               {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><img src={source.avatarUrl} alt="" /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
               {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
               {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
+            </div>
+            <div className="account-avatar-preview" aria-live="polite">
+              <div className="account-avatar-preview__image" aria-hidden={!previewAvatarUrl}>
+                {previewAvatarUrl ? <img src={previewAvatarUrl} alt={`Vista previa ampliada de ${previewAvatarLabel}`} /> : <span>{previewAvatarSource === "gravatar" ? "G" : initials(profileName)}</span>}
+              </div>
+              <div>
+                <p className="account-profile__label">VISTA PREVIA AMPLIADA</p>
+                <h4>{previewAvatarLabel}</h4>
+                <p>{hasPendingProfileChanges ? "Esta foto se aplicará cuando guardes los cambios." : "Esta es la foto actualmente visible en tu perfil."}</p>
+              </div>
             </div>
             <p className="account-avatar-sources__privacy">Solo se muestran fotos que existan en tus identidades vinculadas. Gravatar se consulta únicamente si lo solicitas y no guardamos su hash.</p>
           </section>

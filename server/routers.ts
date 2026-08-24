@@ -302,8 +302,10 @@ export const appRouter = router({
       : { bannerUrl: null, bannerKey: null })),
     checkGravatar: protectedProcedure.query(async ({ ctx }) => {
       const profile = await getAccountProfile(ctx.user.openId);
-      if (!profile?.email) return { available: false };
-      return { available: await hasGravatar(profile.email) };
+      if (!profile?.email) return { available: false, avatarUrl: null };
+      const avatarUrl = getGravatarUrl(profile.email);
+      const available = await hasGravatar(profile.email);
+      return { available, avatarUrl: available ? avatarUrl : null };
     }),
     selectAvatarSource: protectedProcedure.input(avatarSourceInput).mutation(async ({ ctx, input }) => {
       const profile = await getAccountProfile(ctx.user.openId);

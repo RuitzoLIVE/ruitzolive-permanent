@@ -178,6 +178,18 @@ describe("auth.selectAvatarSource", () => {
   it("no consulta ni ofrece Gravatar si el perfil no tiene correo", async () => {
     vi.spyOn(db, "getAccountProfile").mockResolvedValue({ openId: "google:profile-owner", email: null } as never);
     const { ctx } = contextFor();
-    await expect(appRouter.createCaller(ctx).auth.checkGravatar()).resolves.toEqual({ available: false });
+    await expect(appRouter.createCaller(ctx).auth.checkGravatar()).resolves.toEqual({ available: false, avatarUrl: null });
+  });
+
+  it("expone la URL de vista previa de Gravatar solo después de verificar la imagen", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({ openId: "google:profile-owner", email: "owner@example.com" } as never);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ "content-type": "image/jpeg" }) }));
+    const { ctx } = contextFor();
+
+    await expect(appRouter.createCaller(ctx).auth.checkGravatar()).resolves.toEqual({
+      available: true,
+      avatarUrl: db.getGravatarUrl("owner@example.com"),
+    });
+    vi.unstubAllGlobals();
   });
 });

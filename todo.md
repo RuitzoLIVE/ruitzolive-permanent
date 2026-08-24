@@ -725,3 +725,9 @@
 - [x] Incluir el avatar de Twitch vinculado entre las fuentes de foto seleccionables de la cuenta.
 - [x] Mantener la validación de fuente disponible y la persistencia mediante el guardado explícito del perfil.
 - [x] Cubrir el nuevo selector con regresiones, verificar la interfaz y publicar la mejora.
+
+# Vista previa ampliada de avatar
+
+- [x] Mostrar una vista previa ampliada de la fuente de avatar seleccionada antes del guardado.
+- [x] Mantener alternativas accesibles para foto personalizada, proveedor y ausencia de imagen.
+- [x] Cubrir el comportamiento, verificar la interfaz y publicar la mejora.

@@ -74,6 +74,8 @@ describe("confirmación temporal de guardado de perfil", () => {
     fireEvent.click(screen.getByRole("button", { name: /Twitch/ }));
 
     expect(screen.getAllByRole("status").some(node => node.textContent?.includes("Seleccionaste la foto de Twitch"))).toBe(true);
+    expect((screen.getByRole("img", { name: "Vista previa ampliada de Twitch" }) as HTMLImageElement).src).toBe("https://cdn.example/twitch-avatar.png");
+    expect(screen.getByText("Esta foto se aplicará cuando guardes los cambios.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios del perfil" }));
 
     await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({
