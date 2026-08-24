@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, getPageStatus, publicPages, siteCorrections } from "./Status";
+import { formatDuration, getPageHref, getPageStatus, publicPages, siteNews, siteResolved } from "./Status";
 
 describe("Status public page inventory", () => {
   it("lists each public route exactly once", () => {
@@ -8,6 +8,7 @@ describe("Status public page inventory", () => {
       "/ruitzolistening",
       "/media",
       "/redes",
+      "/cuenta",
       "/estado",
     ]);
     expect(new Set(publicPages.map(page => page.path)).size).toBe(publicPages.length);
@@ -20,13 +21,21 @@ describe("Status public page inventory", () => {
     expect(getPageStatus(404, false)).toBe("unknown");
   });
 
-  it("summarizes the visible site corrections without duplicate entries", () => {
-    const titles = siteCorrections.map(correction => correction.title);
+  it("redirects the protected account cell to login without an active session", () => {
+    const accountPage = publicPages.find(page => page.path === "/cuenta");
+    expect(accountPage).toMatchObject({ name: "Cuenta", requiresSession: true });
+    expect(getPageHref(accountPage!, false)).toBe("/login");
+    expect(getPageHref(accountPage!, true)).toBe("/cuenta");
+  });
+
+  it("separates recent news from completed site improvements without duplicates", () => {
+    const titles = siteResolved.map(correction => correction.title);
     expect(titles).toContain("Visitas sin inflación");
     expect(titles).toContain("Navegación móvil visible");
     expect(titles).toContain("Estado transparente");
-    expect(titles).toContain("Errores OAuth identificados");
+    expect(titles).toContain("Mensajes de autenticación claros");
     expect(new Set(titles).size).toBe(titles.length);
+    expect(siteNews.map(item => item.title)).toContain("Cuentas vinculadas más claras");
   });
 
   it("formats incident durations for the detailed history", () => {

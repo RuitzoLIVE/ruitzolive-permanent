@@ -17,6 +17,10 @@ export function shouldCountVisit(cookieHeader?: string) {
   return !parseCookieHeader(cookieHeader ?? "")[VISIT_DEDUP_COOKIE];
 }
 
+export function getAuthenticationStatus(configuredProviders: readonly boolean[]) {
+  return configuredProviders.every(Boolean) ? "operational" as const : "degraded" as const;
+}
+
 type LastfmResponse = Record<string, any>;
 type LastfmPayload = LastfmResponse & { error?: number; message?: string };
 
@@ -243,6 +247,11 @@ const siteRouter = router({
   }),
   status: publicProcedure.query(async () => {
     const checkedAt = new Date().toISOString();
+    const authentication = getAuthenticationStatus([
+      Boolean(ENV.googleOAuthClientId && ENV.googleOAuthClientSecret),
+      Boolean(ENV.discordOAuthClientId && ENV.discordOAuthClientSecret),
+      Boolean(ENV.twitchOAuthClientId && ENV.twitchOAuthClientSecret),
+    ]);
     let database = "unknown" as "operational" | "degraded" | "unknown";
     try {
       const count = await getSiteVisitCount();
@@ -257,6 +266,7 @@ const siteRouter = router({
       components: [
         { id: "application", name: "Aplicación web", status: "operational" as const, detail: "Respondiendo desde el servidor." },
         { id: "database", name: "Base de datos", status: database, detail: database === "operational" ? "Consulta verificada." : "No se pudo verificar la conexión." },
+        { id: "authentication", name: "Autenticación", status: authentication, detail: authentication === "operational" ? "Configuración de Google, Discord y Twitch verificada." : "La configuración de acceso público requiere atención." },
         { id: "storage", name: "Archivos multimedia", status: "operational" as const, detail: "Servicio de archivos configurado." },
       ],
       incidents: await getSiteIncidents(),

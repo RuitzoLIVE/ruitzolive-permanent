@@ -16,7 +16,7 @@ vi.mock("./db", () => ({
   recordSiteVisit: visitMocks.recordSiteVisit,
 }));
 
-import { appRouter, shouldCountVisit, VISIT_DEDUP_COOKIE } from "./routers";
+import { appRouter, getAuthenticationStatus, shouldCountVisit, VISIT_DEDUP_COOKIE } from "./routers";
 
 function createContext(cookie?: string) {
   return {
@@ -43,6 +43,18 @@ describe("organic site visits", () => {
   it("does not count a repeated visit during the deduplication window", () => {
     expect(shouldCountVisit(`${VISIT_DEDUP_COOKIE}=1`)).toBe(false);
     expect(shouldCountVisit(`theme=dark; ${VISIT_DEDUP_COOKIE}=1; session=abc`)).toBe(false);
+  });
+
+  it("marks authentication as operational only when every public provider is configured", () => {
+    expect(getAuthenticationStatus([true, true, true])).toBe("operational");
+    expect(getAuthenticationStatus([true, false, true])).toBe("degraded");
+  });
+
+  it("includes authentication in the public system pulse", async () => {
+    const systemStatus = await appRouter.createCaller(createContext()).site.status();
+    expect(systemStatus.components).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "authentication", name: "Autenticación" }),
+    ]));
   });
 
   it("counts the first footer mount and ignores the repeated mount", async () => {

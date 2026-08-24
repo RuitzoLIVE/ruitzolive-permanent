@@ -745,7 +745,15 @@
 - [x] Comprobar los inicios OAuth preparados y documentar el diagnóstico antes de probar sesiones reales.
 
 # Indicadores de cuentas vinculadas
-
 - [x] Revisar los estados disponibles de Google, Discord y Twitch en inicio y configuración de cuenta.
 - [x] Añadir texto e iconografía accesible que señalen las cuentas ya vinculadas sin ocultar sus acciones de gestión.
 - [x] Cubrir los estados vinculados y no vinculados con regresiones, verificar la interfaz y publicar la mejora.
+
+# Actualización editorial y operativa de /estado
+- [x] Consolidar en /estado un reporte verificable de las mejoras realizadas en el sitio.
+- [x] Añadir una sección editorial de Novedades con las incorporaciones recientes confirmadas.
+- [x] Separar los elementos aún en observación de las correcciones ya finalizadas mediante una sección Resuelto.
+- [x] Incorporar la ruta /cuenta al mapa de páginas, con su disponibilidad real.
+- [x] Hacer que la celda Cuenta abra /cuenta solo con sesión activa y redirija a /login cuando la visita sea anónima.
+- [x] Añadir Autenticación al pulso del sistema con una descripción precisa de su cobertura.
+- [x] Añadir regresiones, validar la interfaz en escritorio y móvil, y publicar la actualización.
