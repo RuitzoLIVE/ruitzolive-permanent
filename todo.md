@@ -687,3 +687,9 @@
 
 - [x] Retirar el aviso horizontal redundante de contenido nuevo de la cabecera principal.
 - [x] Verificar que el botón exclusivo de notificaciones siga ofreciendo el único acceso a los avisos reales y publicar el ajuste.
+
+# Reubicación de controles de cabecera en escritorio
+
+- [x] Mover los botones de notificaciones y perfil junto a «Ver canal» únicamente en escritorio.
+- [x] Mantener sin cambios la distribución y los objetivos táctiles de la cabecera móvil.
+- [x] Validar ambas composiciones y publicar el ajuste.
