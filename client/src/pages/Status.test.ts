@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, getPageHref, getPageStatus, publicPages, siteNews, siteResolved } from "./Status";
+import { filterIncidents, formatDuration, getPageHref, getPageStatus, publicPages, siteNews, siteResolved } from "./Status";
 
 describe("Status public page inventory", () => {
   it("lists each public route exactly once", () => {
@@ -42,5 +42,16 @@ describe("Status public page inventory", () => {
     const startedAt = "2026-01-01T00:00:00.000Z";
     expect(formatDuration(startedAt, "2026-01-01T00:45:00.000Z")).toBe("45 min");
     expect(formatDuration(startedAt, "2026-01-01T02:30:00.000Z")).toBe("2 h 30 min");
+  });
+
+  it("filters the incident history by its selected status", () => {
+    const incidents = [
+      { id: 1, status: "resolved" as const },
+      { id: 2, status: "unresolved" as const },
+      { id: 3, status: "resolved" as const },
+    ];
+    expect(filterIncidents(incidents, "all")).toHaveLength(3);
+    expect(filterIncidents(incidents, "resolved").map(incident => incident.id)).toEqual([1, 3]);
+    expect(filterIncidents(incidents, "monitoring")).toEqual([]);
   });
 });

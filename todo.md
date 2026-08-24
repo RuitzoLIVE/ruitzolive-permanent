@@ -757,3 +757,8 @@
 - [x] Hacer que la celda Cuenta abra /cuenta solo con sesión activa y redirija a /login cuando la visita sea anónima.
 - [x] Añadir Autenticación al pulso del sistema con una descripción precisa de su cobertura.
 - [x] Añadir regresiones, validar la interfaz en escritorio y móvil, y publicar la actualización.
+
+# Filtro de incidencias por estado
+- [x] Añadir un selector accesible para filtrar el historial por estado de incidencia.
+- [x] Mostrar el resultado filtrado y un estado vacío claro cuando no existan coincidencias.
+- [x] Añadir regresiones, verificar responsive y publicar el filtro.

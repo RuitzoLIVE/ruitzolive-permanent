@@ -1,5 +1,5 @@
 import SiteFooter from "@/components/SiteFooter";
-import { ArrowUpRight, CheckCircle2, Clock3, History, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, History, SlidersHorizontal, Sparkles, TriangleAlert } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -68,6 +68,13 @@ const incidentLabels = {
   unresolved: "Sin solución",
 } as const;
 
+export type IncidentStatus = keyof typeof incidentLabels;
+export type IncidentFilter = IncidentStatus | "all";
+
+export function filterIncidents<T extends { status: IncidentStatus }>(incidents: readonly T[], filter: IncidentFilter) {
+  return filter === "all" ? incidents : incidents.filter(incident => incident.status === filter);
+}
+
 function formatDate(value: string | Date | null) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("es-MX", {
@@ -94,6 +101,7 @@ export default function Status() {
   });
   const auth = trpc.auth.me.useQuery();
   const [pageStatuses, setPageStatuses] = useState<Record<string, PageStatus>>({});
+  const [incidentFilter, setIncidentFilter] = useState<IncidentFilter>("all");
 
   useEffect(() => {
     document.title = "Estado del sitio — RuitzoLIVE";
@@ -119,6 +127,8 @@ export default function Status() {
   }, []);
 
   const components = status.data?.components ?? [];
+  const incidents = status.data?.incidents ?? [];
+  const filteredIncidents = filterIncidents(incidents, incidentFilter);
   const isAuthenticated = Boolean(auth.data);
   const hasIncident = components.some(component => component.status === "degraded");
   const overallLabel = status.isLoading ? "Comprobando" : hasIncident ? "Incidencia detectada" : "Todos los sistemas operativos";
@@ -178,11 +188,12 @@ export default function Status() {
 
         <section className="status-history" aria-labelledby="history-title">
           <div className="section-kicker"><span className="register-dot" /> 04 / HISTORIAL</div>
-          <div className="status-section__heading"><h2 id="history-title"><History size={25} /> Incidencias</h2><span>Detalle, impacto y seguimiento</span></div>
-          {status.data?.incidents?.length ? <div className="incident-list">{status.data.incidents.map((incident, index) => <article className={`incident incident--${incident.status}`} key={incident.id}>
+          <div className="status-section__heading status-history__heading"><div><h2 id="history-title"><History size={25} /> Incidencias</h2><span>Detalle, impacto y seguimiento</span></div><label className="status-history__filter"><span><SlidersHorizontal size={14} /> Filtrar por estado</span><select value={incidentFilter} onChange={event => setIncidentFilter(event.target.value as IncidentFilter)} aria-describedby="incident-filter-summary"><option value="all">Todos los estados</option>{Object.entries(incidentLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+          <p id="incident-filter-summary" className="status-history__summary">{incidents.length ? `${filteredIncidents.length} de ${incidents.length} incidencia${incidents.length === 1 ? "" : "s"} mostrada${filteredIncidents.length === 1 ? "" : "s"}.` : "No hay incidencias registradas."}</p>
+          {incidents.length ? filteredIncidents.length ? <div className="incident-list">{filteredIncidents.map((incident, index) => <article className={`incident incident--${incident.status}`} key={incident.id}>
             <div className="incident__rail"><span className="incident__number">{String(index + 1).padStart(2, "0")}</span><span className="incident__marker" aria-hidden="true" /></div>
             <div className="incident__body"><div className="incident__topline"><p className="incident__date">{formatDate(incident.startedAt)}</p><span className={`incident__status incident__status--${incident.status}`}>{incidentLabels[incident.status]}</span></div><h3>{incident.title}</h3><div className="incident__meta"><span><small>Componente</small><strong>{incident.component}</strong></span><span><small>Duración</small><strong>{formatDuration(incident.startedAt, incident.resolvedAt)}</strong></span><span><small>Actualizado</small><strong>{incident.resolvedAt ? formatDate(incident.resolvedAt) : "En curso"}</strong></span></div><div className="incident__detail"><span className="incident__detail-label">Detalle del problema</span><p>{incident.description || "Sin descripción adicional."}</p></div></div>
-          </article>)}</div> : <div className="status-empty status-empty--quiet"><History size={20} /><p>Aún no hay incidencias registradas en el historial.</p><small>Los eventos se mostrarán aquí cuando exista un registro verificable.</small></div>}
+          </article>)}</div> : <div className="status-empty status-empty--quiet status-empty--filtered"><SlidersHorizontal size={20} /><p>No hay incidencias con el estado «{incidentLabels[incidentFilter as IncidentStatus]}».</p><small>Elige «Todos los estados» para volver a ver el historial completo.</small></div> : <div className="status-empty status-empty--quiet"><History size={20} /><p>Aún no hay incidencias registradas en el historial.</p><small>Los eventos se mostrarán aquí cuando exista un registro verificable.</small></div>}
         </section>
 
         <section className="status-report status-resolved" aria-labelledby="resolved-title">
