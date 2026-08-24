@@ -29,7 +29,7 @@ describe("Social counters", () => {
       "@ruitzolive",
       "RuitzoLIVE",
       "ruitzolive.bsky.social",
-      "UCKSRe8PvUZ0Q4zbV-CgrExQ",
+      "Ruitzo",
       "RuitzoLIVE",
     ]);
     expect(socialCounters.find(counter => counter.platform === "Instagram")?.embedUrl).toBe("https://livecounts.nl/instagram-realtime/embed/?u=ruitzolive");
@@ -44,6 +44,7 @@ describe("Social counters", () => {
     expect(youtube?.embedUrl).toBe("https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
     expect(youtube?.sourceUrl).toBe("https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
     expect(youtube?.embedHeight).toBe(80);
+    expect(youtube?.profile).toBe("Ruitzo");
   });
 
   it("uses the verified Bluesky profile embed at its documented height", () => {

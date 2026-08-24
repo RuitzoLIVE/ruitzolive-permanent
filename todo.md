@@ -639,3 +639,8 @@
 - [x] Verificar una fuente de iconos de marca que incluya Instagram, TikTok, Facebook, Bluesky, YouTube y Twitch.
 - [x] Incorporar iconos oficiales accesibles en las tarjetas sin crear o aproximar marcas de plataforma.
 - [x] Añadir regresiones, validar en escritorio y móvil, y publicar la mejora visual.
+
+# Etiqueta legible de YouTube
+
+- [x] Sustituir el ID técnico visible del canal de YouTube por el nombre verificado «Ruitzo» sin cambiar el embed.
+- [x] Actualizar la regresión, revisar el resultado y publicar el ajuste.

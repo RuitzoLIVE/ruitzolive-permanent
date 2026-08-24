@@ -77,7 +77,7 @@ export const socialCounters: SocialCounter[] = [
   {
     platform: "YouTube",
     metric: "Suscriptores",
-    profile: "UCKSRe8PvUZ0Q4zbV-CgrExQ",
+    profile: "Ruitzo",
     embedUrl: "https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
     embedHeight: 80,
     sourceUrl: "https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
