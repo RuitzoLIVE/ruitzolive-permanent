@@ -29,7 +29,7 @@ describe("Home mobile navigation", () => {
 
   it("keeps the desktop account controls immediately before Ver canal without changing mobile orders", () => {
     const desktopControls = styles.match(/@media \(min-width: 981px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(desktopControls).toContain(".masthead__notifications { order:3; }");
+    expect(desktopControls).toContain(".masthead__notifications { order:3; margin-left:-8px; }");
     expect(desktopControls).toContain(".profile-toggle { order:4; }");
     expect(desktopControls).toContain(".masthead__cta { order:5; }");
     expect(styles).toContain("@media (max-width: 980px)");

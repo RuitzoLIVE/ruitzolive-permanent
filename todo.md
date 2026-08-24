@@ -693,3 +693,9 @@
 - [x] Mover los botones de notificaciones y perfil junto a «Ver canal» únicamente en escritorio.
 - [x] Mantener sin cambios la distribución y los objetivos táctiles de la cabecera móvil.
 - [x] Validar ambas composiciones y publicar el ajuste.
+
+# Precisión de controles junto a Apariencia
+
+- [x] Ubicar en escritorio notificaciones y perfil exactamente entre «Apariencia» y «Ver canal».
+- [x] Preservar sin cambios la cabecera móvil.
+- [x] Verificar visualmente ambas composiciones y publicar la corrección.
