@@ -607,7 +607,7 @@
 
 - [x] Sustituir el contador de YouTube que no carga por el embed oficial de Livecounts.io que resuelve el canal confirmado.
 - [x] Mantener el bloque accesible y responsive en escritorio y móvil.
-- [ ] Validar la página de redes, añadir regresión si corresponde y publicar.
+- [x] Validar la página de redes, añadir regresión si corresponde y publicar.
 
 # Auditoría de contadores sociales
 
