@@ -762,3 +762,9 @@
 - [x] Añadir un selector accesible para filtrar el historial por estado de incidencia.
 - [x] Mostrar el resultado filtrado y un estado vacío claro cuando no existan coincidencias.
 - [x] Añadir regresiones, verificar responsive y publicar el filtro.
+
+# Archivo multimedia por plataforma
+- [x] Verificar publicaciones públicas y enlaces insertables de Instagram, TikTok y YouTube para RuitzoLIVE.
+- [x] Eliminar directamente el cartel de próximamente en /media y presentar secciones separadas de Instagram, TikTok y YouTube.
+- [x] Añadir incrustaciones compatibles y enlaces directos a cada publicación verificada, sin mezclar plataformas.
+- [x] Añadir regresiones, validar el diseño en escritorio y móvil, y publicar el archivo.
