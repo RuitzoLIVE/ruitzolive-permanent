@@ -104,34 +104,6 @@ const posts = [
 
 const tags = ["Todos", ...Array.from(new Set(posts.flatMap((post) => post.tags)))];
 const latestPost = posts[0];
-const CONTENT_NOTICE_KEY = "ruitzolive-content-notice-dismissed";
-
-function ContentNotice() {
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return window.sessionStorage.getItem(CONTENT_NOTICE_KEY) !== "1";
-  });
-
-  if (!visible) return null;
-
-  const dismiss = () => {
-    window.sessionStorage.setItem(CONTENT_NOTICE_KEY, "1");
-    setVisible(false);
-  };
-
-  return (
-    <aside className="content-notice focus-ring" role="status" aria-live="polite">
-      <div className="content-notice__mark" aria-hidden="true"><Sparkles size={16} /></div>
-      <div className="content-notice__copy">
-        <span className="content-notice__eyebrow">CONTENIDO NUEVO EN EL ARCHIVO</span>
-        <strong>{latestPost.title}</strong>
-        <span>{latestPost.date} · {latestPost.kicker}</span>
-      </div>
-      <a className="content-notice__link focus-ring" href={latestPost.href} target="_blank" rel="noreferrer">Ver entrada <ArrowUpRight size={14} /></a>
-      <button className="content-notice__close focus-ring" type="button" onClick={dismiss} aria-label="Cerrar aviso de contenido nuevo">×</button>
-    </aside>
-  );
-}
 
 function NotificationsPanel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
@@ -244,7 +216,6 @@ export default function Home() {
       </header>
 
       <main>
-        <ContentNotice />
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__image" style={{ backgroundImage: `url(${asset.hero})` }} aria-hidden="true" />
           <div className="hero__content">

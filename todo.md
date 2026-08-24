@@ -682,3 +682,8 @@
 - [x] Inventariar cada ruta, cabecera, pie, tarjeta, modal y estado visual que conserve colores no vinculados a la paleta.
 - [x] Documentar y corregir las excepciones legítimas de marca, alerta y contenido externo sin reducir su legibilidad.
 - [x] Verificar visualmente la apariencia personalizada en todas las rutas públicas y de cuenta.
+
+# Simplificación del aviso de contenido
+
+- [x] Retirar el aviso horizontal redundante de contenido nuevo de la cabecera principal.
+- [x] Verificar que el botón exclusivo de notificaciones siga ofreciendo el único acceso a los avisos reales y publicar el ajuste.
