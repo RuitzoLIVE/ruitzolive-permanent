@@ -39,11 +39,11 @@ describe("Social counters", () => {
     expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBeUndefined();
   });
 
-  it("uses the verified Livecounts.io embed and height for the YouTube channel", () => {
+  it("uses the verified Livecounts.io embed at the provider's compact documented height", () => {
     const youtube = socialCounters.find(counter => counter.platform === "YouTube");
     expect(youtube?.embedUrl).toBe("https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
     expect(youtube?.sourceUrl).toBe("https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
-    expect(youtube?.embedHeight).toBe(180);
+    expect(youtube?.embedHeight).toBe(80);
   });
 
   it("uses the verified Bluesky profile embed at its documented height", () => {
@@ -63,7 +63,8 @@ describe("Social counters", () => {
 
     expect(markup.match(/class="counter-card__embed-shell[^"]*"/g)).toHaveLength(socialCounters.length);
     expect(markup).toContain("Lectura externa");
-    expect(markup).toContain("Contador externo no disponible en este momento");
+    expect(markup.match(/Sin contador verificable/g)).toHaveLength(2);
+    expect(markup).toContain("No mostramos una cifra hasta disponer de una fuente externa");
     expect(markup).toContain('sandbox="allow-scripts allow-same-origin"');
   });
 

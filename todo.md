@@ -627,3 +627,9 @@
 - [x] Identificar qué controles visuales admite cada embed activo y delimitar el contenido que no puede estilizarse por origen cruzado.
 - [x] Adaptar el marco, jerarquía, espaciado y estados de carga de las tarjetas al lenguaje editorial del sitio, sin modificar métricas de terceros.
 - [x] Validar la nueva presentación en escritorio y móvil, cubrirla con pruebas y publicar el resultado.
+
+# Refinamiento de tarjetas de contador
+
+- [x] Eliminar el espacio visual sobrante bajo el iframe de YouTube respetando la altura oficial del proveedor.
+- [x] Hacer explícitos y distinguibles los estados de TikTok y Twitch sin fuente de contador verificada.
+- [x] Añadir regresiones, validar en escritorio y móvil, y publicar el refinamiento.

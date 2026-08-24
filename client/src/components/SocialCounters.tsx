@@ -49,7 +49,7 @@ export const socialCounters: SocialCounter[] = [
     metric: "Suscriptores",
     profile: "UCKSRe8PvUZ0Q4zbV-CgrExQ",
     embedUrl: "https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
-    embedHeight: 180,
+    embedHeight: 80,
     sourceUrl: "https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
     accent: "counter-card--youtube",
   },
@@ -82,8 +82,11 @@ function CounterEmbed({ counter }: { counter: SocialCounter }) {
         />
       ) : (
         <div className="counter-card__unavailable" role="status">
-          <Radio size={15} />
-          <span>Contador externo no disponible en este momento</span>
+          <div className="counter-card__unavailable-title">
+            <Radio size={15} />
+            <strong>Sin contador verificable</strong>
+          </div>
+          <p>No mostramos una cifra hasta disponer de una fuente externa que identifique este perfil correctamente.</p>
         </div>
       )}
     </div>

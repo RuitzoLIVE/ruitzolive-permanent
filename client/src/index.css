@@ -554,9 +554,11 @@ button { cursor: pointer; }
 .counter-card__embed-label { position: absolute; top: .35rem; left: .45rem; right: .45rem; display: flex; justify-content: space-between; gap: .5rem; color: rgba(245, 244, 238, .52); font-size: .54rem; font-weight: 600; letter-spacing: .11em; line-height: 1; text-transform: uppercase; }
 .counter-card__embed-label span:last-child { color: var(--counter-accent); }
 .counter-card__embed { position: relative; z-index: 1; display: block; width: 100%; height: 5.4rem; border: 0; background: #fff; color-scheme: light; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
-.counter-card--youtube .counter-card__embed { min-height: 180px; }
 .counter-card__embed-shell--unavailable { min-height: 7rem; background: repeating-linear-gradient(135deg, rgba(245, 244, 238, .05) 0 7px, transparent 7px 14px); }
-.counter-card__unavailable { min-height: 5.4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; border: 1px dashed rgba(245, 244, 238, .22); color: rgba(245, 244, 238, .64); font-size: .72rem; line-height: 1.35; text-align: center; background: rgba(0, 0, 0, .18); }
+.counter-card__unavailable { min-height: 5.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; padding: .7rem; border: 1px dashed rgba(245, 244, 238, .28); color: rgba(245, 244, 238, .72); font-size: .72rem; line-height: 1.35; text-align: center; background: rgba(0, 0, 0, .18); }
+.counter-card__unavailable-title { display: flex; align-items: center; justify-content: center; gap: .4rem; color: var(--paper); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.counter-card__unavailable-title svg { color: var(--counter-accent); }
+.counter-card__unavailable p { max-width: 17rem; margin: 0; color: rgba(245, 244, 238, .58); font-size: .67rem; }
 .counter-card__source { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; width: fit-content; color: var(--lime); font-size: .68rem; text-decoration: none; transition: color 180ms ease, transform 180ms var(--ease-out); }
 .counter-card__source:hover, .counter-card__source:focus-visible { color: var(--paper); text-decoration: underline; transform: translateX(3px); }
 .social-counters__disclaimer { margin: 1.25rem 0 0; color: rgba(245, 244, 238, .46); font-size: .7rem; }
