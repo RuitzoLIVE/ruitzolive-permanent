@@ -54,7 +54,9 @@ export const socialCounters: SocialCounter[] = [
     platform: "TikTok",
     metric: "Seguidores",
     profile: "@ruitzolive",
-    sourceUrl: "https://livecounts.nl/tiktok-realtime/?u=ruitzolive",
+    embedUrl: "https://livecounts.io/embed/tiktok-live-follower-counter/ruitzolive",
+    embedHeight: 80,
+    sourceUrl: "https://livecounts.io/tiktok-live-follower-counter/ruitzolive",
     accent: "counter-card--tiktok",
   },
   {

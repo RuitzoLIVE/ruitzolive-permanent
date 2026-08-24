@@ -650,3 +650,9 @@
 - [x] Verificar que el iframe de Twitch aportado resuelva el perfil `ruitzolive` con una métrica real.
 - [x] Restaurar el embed de Twitch a 80 px y eliminar cualquier presentación de disponibilidad o relleno innecesario.
 - [x] Actualizar regresiones, validar en escritorio y móvil, y publicar la corrección.
+
+# Restauración del contador de TikTok
+
+- [x] Verificar que el iframe de TikTok aportado resuelva `ruitzolive` con una métrica real tras completar la carga.
+- [x] Restaurar el embed de TikTok a 80 px solo si queda verificado, sin avisos ni relleno innecesarios.
+- [x] Actualizar regresiones, validar en escritorio y móvil, y publicar el resultado.

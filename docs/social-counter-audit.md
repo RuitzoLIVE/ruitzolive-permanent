@@ -5,7 +5,7 @@ Fecha de revisión: 24 de agosto de 2026.
 | Plataforma | Resultado inicial | Evidencia |
 | --- | --- | --- |
 | Instagram | Válido | El embed identifica `ruitzolive` y muestra una cifra de seguidores. |
-| TikTok | No válido | El embed carga con el nombre genérico de Livecounts y el valor `0`, sin resolver el perfil solicitado. |
+| TikTok | Válido | El iframe `tiktok-live-follower-counter/ruitzolive` identifica **Ruitzo** y, tras completar la carga, muestra 80 seguidores. |
 | Facebook | Válido | El embed identifica `RuitzoLIVE`, muestra la imagen de perfil y un conteo numérico de seguidores. |
 | YouTube | Corregido | El iframe hash de Livecounts.nl redirigía a otro canal y mostraba `0`. La página pública de Livecounts.io resolvió correctamente `UCKSRe8PvUZ0Q4zbV-CgrExQ` como **Ruitzo**, mostró 26 suscriptores y expuso el embed oficial por ID. |
 | Twitch | Válido | El iframe `twitch-live-follower-counter/ruitzolive` identifica **RuitzoLIVE** y, tras completar la carga, muestra 109 seguidores. |
@@ -15,7 +15,7 @@ La primera comprobación del embed de Bluesky mostró una animación de carga in
 
 ## Nota sobre TikTok y Twitch
 
-Las páginas informativas de Livecounts.io para [Twitch](https://livecounts.io/twitch-live-follower-counter) y [TikTok](https://livecounts.io/tiktok-live-follower-counter) indican que el usuario debe escogerse desde la interfaz mediante **Change User** y luego usarse su widget de embed. El patrón de Twitch aportado y verificado es `https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive`; por tanto, el contador puede mantenerse activo con altura de 80 px. TikTok continúa sin un embed que resuelva el perfil solicitado y permanecerá en estado no verificable.
+Las páginas informativas de Livecounts.io para [Twitch](https://livecounts.io/twitch-live-follower-counter) y [TikTok](https://livecounts.io/tiktok-live-follower-counter) indican que el usuario debe escogerse desde la interfaz mediante **Change User** y luego usarse su widget de embed. Los patrones verificados son `https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive` y `https://livecounts.io/embed/tiktok-live-follower-counter/ruitzolive`. Ambos resuelven el perfil solicitado tras completar su carga y se integran con la altura compacta de 80 px.
 
 ## Formato válido de YouTube
 

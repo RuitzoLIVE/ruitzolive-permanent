@@ -33,9 +33,9 @@ describe("Social counters", () => {
       "RuitzoLIVE",
     ]);
     expect(socialCounters.find(counter => counter.platform === "Instagram")?.embedUrl).toBe("https://livecounts.nl/instagram-realtime/embed/?u=ruitzolive");
+    expect(socialCounters.find(counter => counter.platform === "TikTok")?.embedUrl).toBe("https://livecounts.io/embed/tiktok-live-follower-counter/ruitzolive");
     expect(socialCounters.find(counter => counter.platform === "Facebook")?.embedUrl).toBe("https://livecounts.nl/facebook-realtime/embed/?u=RuitzoLIVE");
     expect(socialCounters.find(counter => counter.platform === "Bluesky")?.embedUrl).toBe("https://livecounts.nl/bsky-realtime/embed/?c=ruitzolive.bsky.social");
-    expect(socialCounters.find(counter => counter.platform === "TikTok")?.embedUrl).toBeUndefined();
     expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBe("https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive");
   });
 
@@ -61,6 +61,13 @@ describe("Social counters", () => {
     expect(twitch?.sourceUrl).toBe("https://livecounts.io/twitch-live-follower-counter/ruitzolive");
   });
 
+  it("uses the verified TikTok embed at the provider's compact height", () => {
+    const tiktok = socialCounters.find(counter => counter.platform === "TikTok");
+    expect(tiktok?.profile).toBe("@ruitzolive");
+    expect(tiktok?.embedHeight).toBe(80);
+    expect(tiktok?.sourceUrl).toBe("https://livecounts.io/tiktok-live-follower-counter/ruitzolive");
+  });
+
   it("keeps an attributed source link for every counter and never represents an error as a zero ficticio", () => {
     expect(socialCounters.every(counter => counter.sourceUrl.startsWith("https://livecounts.nl/") || counter.sourceUrl.startsWith("https://livecounts.io/"))).toBe(true);
     expect(socialCounters.every(counter => counter.profile !== "0" && counter.profile !== "undefined")).toBe(true);
@@ -82,8 +89,8 @@ describe("Social counters", () => {
 
     expect(markup.match(/class="counter-card__embed-shell[^"]*"/g)).toHaveLength(socialCounters.length);
     expect(markup).toContain("Lectura externa");
-    expect(markup.match(/Sin contador verificable/g)).toHaveLength(1);
-    expect(markup).toContain("No mostramos una cifra hasta disponer de una fuente externa");
+    expect(markup.match(/Sin contador verificable/g)).toBeNull();
+    expect(markup).not.toContain("No mostramos una cifra hasta disponer de una fuente externa");
     expect(markup).toContain('sandbox="allow-scripts allow-same-origin"');
   });
 
