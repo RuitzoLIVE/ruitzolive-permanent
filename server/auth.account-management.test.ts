@@ -144,6 +144,22 @@ describe("auth.selectAvatarSource", () => {
     expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "google" });
   });
 
+  it("permite guardar una fuente Twitch que existe en las identidades del perfil activo", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      avatarUrl: "https://cdn.example/twitch-avatar.png",
+      avatarKey: null,
+      identities: [{ provider: "twitch", providerAvatarUrl: "https://cdn.example/twitch-avatar.png" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.selectAvatarSource({ source: "twitch" });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "twitch" });
+  });
+
   it("rechaza una fuente de proveedor sin foto en la cuenta autenticada", async () => {
     vi.spyOn(db, "getAccountProfile").mockResolvedValue({
       openId: "google:profile-owner",

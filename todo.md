@@ -719,3 +719,9 @@
 - [x] Configurar las credenciales y URI de redirección de Twitch de forma segura.
 - [x] Cubrir los flujos de éxito, error y cuenta ya vinculada con regresiones.
 - [x] Validar el flujo completo y publicar la integración.
+
+# Avatar principal desde Twitch
+
+- [x] Incluir el avatar de Twitch vinculado entre las fuentes de foto seleccionables de la cuenta.
+- [x] Mantener la validación de fuente disponible y la persistencia mediante el guardado explícito del perfil.
+- [x] Cubrir el nuevo selector con regresiones, verificar la interfaz y publicar la mejora.

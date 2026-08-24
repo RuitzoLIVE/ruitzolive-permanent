@@ -62,4 +62,24 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(screen.getAllByRole("status").some(node => node.textContent?.includes("Cambios de perfil guardados."))).toBe(true);
     expect(PROFILE_SAVE_FEEDBACK_DURATION_MS).toBe(5_000);
   });
+
+  it("permite elegir el avatar de Twitch vinculado y lo guarda como foto principal", async () => {
+    profileData.availableAvatarSources = [{
+      provider: "twitch",
+      label: "Twitch",
+      avatarUrl: "https://cdn.example/twitch-avatar.png",
+    }] as never;
+
+    render(<Account />);
+    fireEvent.click(screen.getByRole("button", { name: /Twitch/ }));
+
+    expect(screen.getAllByRole("status").some(node => node.textContent?.includes("Seleccionaste la foto de Twitch"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios del perfil" }));
+
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({
+      displayName: "Ruitzo",
+      nickname: "",
+      avatarSource: "twitch",
+    }));
+  });
 });
