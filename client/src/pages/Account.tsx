@@ -140,7 +140,7 @@ export default function Account() {
       <Link className="login-back" href="/"><ArrowLeft size={16} /> Volver al archivo</Link>
     </header>
     <main className="login-main account-main">
-      <section className="login-card account-card" style={{ backgroundImage: `linear-gradient(120deg, rgba(16,16,16,.97), rgba(16,16,16,.82)), url(${asset.texture})` }} aria-labelledby="account-title">
+      <section className="login-card account-card" style={{ backgroundImage: `linear-gradient(120deg, color-mix(in srgb, var(--ink) 97%, transparent), color-mix(in srgb, var(--ink) 82%, transparent)), url(${asset.texture})` }} aria-labelledby="account-title">
         <div className="login-card__index">RZ / PROFILE 002</div><div className="login-card__icon" aria-hidden="true"><UserRound size={30} /></div>
         <p className="section-kicker"><span className="register-dot" /> PERFIL DEL ARCHIVO</p>
         <h1 id="account-title">Tu<br /><em>cuenta.</em></h1>
@@ -148,7 +148,7 @@ export default function Account() {
         {notice && <div className="auth-notice" role="status"><Check size={16} /> {notice}<button type="button" onClick={() => setNotice(null)} aria-label="Cerrar aviso"><X size={15} /></button></div>}
 
         <section className="account-profile" aria-labelledby="profile-customization-title">
-          <div className="account-banner" style={profile.data?.bannerUrl ? { backgroundImage: `linear-gradient(90deg, rgba(16,16,16,.72), rgba(16,16,16,.25)), url(${profile.data.bannerUrl})` } : undefined}>
+          <div className="account-banner" style={profile.data?.bannerUrl ? { backgroundImage: `linear-gradient(90deg, color-mix(in srgb, var(--ink) 72%, transparent), color-mix(in srgb, var(--ink) 25%, transparent)), url(${profile.data.bannerUrl})` } : undefined}>
             <button type="button" className="account-image-action" onClick={() => bannerInput.current?.click()} disabled={isSaving}><ImagePlus size={15} /> Cambiar banner</button>
             {profile.data?.bannerUrl && <button type="button" className="account-image-action account-image-action--ghost" onClick={() => resetImage.mutate({ kind: "banner" })} disabled={isSaving}>Quitar</button>}
           </div>

@@ -15,7 +15,7 @@ describe("AppearancePanel", () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.classList.remove("dark");
-    ["--ink", "--ink-soft", "--paper", "--paper-deep", "--lime", "--line", "--accent-ink"].forEach(property => document.documentElement.style.removeProperty(property));
+    ["--ink", "--ink-soft", "--paper", "--paper-deep", "--lime", "--line", "--reverse-line", "--surface-dark", "--surface-light", "--ink-overlay", "--accent-wash"].forEach(property => document.documentElement.style.removeProperty(property));
   });
 
   it("switches to light mode from the separated appearance panel", () => {
@@ -39,6 +39,8 @@ describe("AppearancePanel", () => {
     fireEvent.click(applyButton);
 
     expect(document.documentElement.style.getPropertyValue("--ink")).toBe("#FFFFFF");
+    expect(document.documentElement.style.getPropertyValue("--surface-dark")).toContain("#FFFFFF");
+    expect(document.documentElement.style.getPropertyValue("--surface-light")).toContain("#101010");
     expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain('"background":"#FFFFFF"');
 
     fireEvent.change(screen.getByLabelText("Color HEX de fondo"), { target: { value: "#fff" } });

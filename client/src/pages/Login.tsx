@@ -55,7 +55,7 @@ export default function Login() {
       </header>
 
       <main className="login-main">
-        <section className="login-card" style={{ backgroundImage: `linear-gradient(120deg, rgba(16,16,16,.97), rgba(16,16,16,.82)), url(${asset.texture})` }} aria-labelledby="login-title">
+        <section className="login-card" style={{ backgroundImage: `linear-gradient(120deg, color-mix(in srgb, var(--ink) 97%, transparent), color-mix(in srgb, var(--ink) 82%, transparent)), url(${asset.texture})` }} aria-labelledby="login-title">
           <div className="login-card__index">RZ / ACCESS 001</div>
           <div className="login-card__icon" aria-hidden="true"><UserRound size={30} /></div>
           <p className="section-kicker"><span className="register-dot" /> ACCESO AL ARCHIVO</p>

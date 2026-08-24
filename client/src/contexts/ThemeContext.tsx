@@ -46,6 +46,39 @@ function isPalette(value: unknown): value is PaletteColors {
   return ["background", "surface", "text", "accent"].every(key => typeof candidate[key] === "string" && /^#[0-9A-Fa-f]{6}$/.test(candidate[key] as string));
 }
 
+function relativeLuminance(hex: string) {
+  const channels = [1, 3, 5].map(offset => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
+  const [red, green, blue] = channels.map(channel => channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(first: string, second: string) {
+  const [light, dark] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function getDerivedTokens(palette: PaletteColors) {
+  const onAccent = contrastRatio(palette.background, palette.accent) >= contrastRatio(palette.text, palette.accent)
+    ? palette.background
+    : palette.text;
+
+  return {
+    "--paper-deep": `color-mix(in srgb, ${palette.text} 78%, ${palette.background})`,
+    "--muted": `color-mix(in srgb, ${palette.text} 54%, ${palette.background})`,
+    "--reverse-muted": `color-mix(in srgb, ${palette.background} 58%, ${palette.text})`,
+    "--line": `color-mix(in srgb, ${palette.text} 20%, transparent)`,
+    "--reverse-line": `color-mix(in srgb, ${palette.background} 18%, transparent)`,
+    "--surface-dark": `color-mix(in srgb, ${palette.background} 88%, ${palette.surface})`,
+    "--surface-dark-raised": `color-mix(in srgb, ${palette.surface} 86%, ${palette.text})`,
+    "--surface-light": `color-mix(in srgb, ${palette.text} 94%, ${palette.surface})`,
+    "--surface-light-muted": `color-mix(in srgb, ${palette.text} 86%, ${palette.surface})`,
+    "--ink-overlay": `color-mix(in srgb, ${palette.background} 88%, transparent)`,
+    "--accent-wash": `color-mix(in srgb, ${palette.accent} 11%, transparent)`,
+    "--accent-glow": `color-mix(in srgb, ${palette.accent} 26%, transparent)`,
+    "--on-accent": onAccent,
+  };
+}
+
 function readStoredPreferences(defaultTheme: Theme) {
   if (typeof window === "undefined") return { theme: defaultTheme, palettes: {} as PalettesByTheme };
 
@@ -76,6 +109,7 @@ export function ThemeProvider({ children, defaultTheme = "dark", switchable = tr
     root.style.setProperty("--ink-soft", palette.surface);
     root.style.setProperty("--paper", palette.text);
     root.style.setProperty("--lime", palette.accent);
+    Object.entries(getDerivedTokens(palette)).forEach(([name, value]) => root.style.setProperty(name, value));
 
     if (switchable) {
       window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ theme, palettes: customPalettes }));

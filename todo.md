@@ -669,3 +669,16 @@
 - [x] Permitir alternar entre modo claro y oscuro, con persistencia de la preferencia en el navegador.
 - [x] Añadir controles de color HEX accesibles para personalizar una paleta sin degradar la legibilidad.
 - [x] Cubrir el comportamiento con regresiones, validar en escritorio y móvil, y publicar la mejora.
+
+# Notificaciones y aplicación global de paleta
+
+- [x] Revisar los controles existentes de notificaciones y colocar un acceso exclusivo junto al menú principal.
+- [x] Sustituir las superficies y colores fijos restantes por tokens que respondan al modo y la paleta HEX elegidos.
+- [x] Confirmar que la preferencia persista y se aplique al navegar entre las páginas del sitio.
+- [x] Añadir regresiones, validar en escritorio y móvil, y publicar la mejora.
+
+# Auditoría integral de apariencia
+
+- [x] Inventariar cada ruta, cabecera, pie, tarjeta, modal y estado visual que conserve colores no vinculados a la paleta.
+- [x] Documentar y corregir las excepciones legítimas de marca, alerta y contenido externo sin reducir su legibilidad.
+- [x] Verificar visualmente la apariencia personalizada en todas las rutas públicas y de cuenta.
