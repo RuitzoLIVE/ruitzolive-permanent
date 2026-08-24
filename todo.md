@@ -705,3 +705,9 @@
 - [x] Optimizar el reparto horizontal entre marca, navegación y acciones en monitores grandes.
 - [x] Mantener el orden de Apariencia, notificaciones, perfil y Ver canal, sin regresiones en anchos intermedios y móviles.
 - [x] Validar visualmente los puntos de corte relevantes y publicar la mejora.
+
+# Orden definitivo de acciones en escritorio
+
+- [x] Ordenar la cabecera de escritorio como Apariencia, Ver canal, notificaciones y perfil.
+- [x] Mantener sin cambios el orden y la interacción en móvil.
+- [x] Verificar ambos formatos y publicar la corrección.
