@@ -84,4 +84,12 @@ describe("confirmación temporal de guardado de perfil", () => {
       avatarSource: "twitch",
     }));
   });
+
+  it("identifica de forma visible y accesible el proveedor que ya está vinculado", () => {
+    render(<Account />);
+
+    expect(screen.getByText("Vinculada")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Desvincular cuenta de Google" })).toBeTruthy();
+    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(2);
+  });
 });

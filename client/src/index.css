@@ -511,6 +511,8 @@ button { cursor: pointer; }
 .account-identity strong { color:var(--paper); font-size:15px; letter-spacing:.08em; text-transform:uppercase; }
 .account-identity small { margin-top:4px; color:var(--muted); font-size:12px; }
 .account-status { display:inline-flex; align-items:center; gap:5px; color:var(--lime); font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+.account-identity__actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap; }
+.account-identity--linked { border-color:color-mix(in srgb,var(--lime) 46%,var(--line)); }
 .account-action, .account-logout { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:8px 11px; border:1px solid var(--lime); color:var(--lime); background:transparent; font:inherit; font-size:11px; letter-spacing:.06em; text-transform:uppercase; transition:color 180ms ease, background 180ms ease, transform 180ms var(--ease-out); }
 .account-action:hover, .account-action:focus-visible, .account-logout:hover, .account-logout:focus-visible { color:var(--ink); background:var(--lime); transform:translateY(-2px); }
 .account-action--danger { border-color:#ff8c8c; color:#ffb1b1; cursor:pointer; }
@@ -529,7 +531,7 @@ button { cursor: pointer; }
 @keyframes accountFeedbackIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
 .account-logout { margin-top:24px; border-color:var(--line); color:var(--muted); }
 .account-logout:hover, .account-logout:focus-visible { color:var(--ink); border-color:var(--lime); }
-@media (max-width:560px) { .account-identity { align-items:flex-start; flex-direction:column; gap:12px; } .account-action, .account-logout { width:100%; } }
+@media (max-width:560px) { .account-identity { align-items:flex-start; flex-direction:column; gap:12px; } .account-identity__actions { width:100%; justify-content:space-between; } .account-action, .account-logout { width:100%; } }
 
 /* Account profile — single editorial surface for identity, access and risk controls. */
 .account-profile, .account-section, .account-danger { margin-top:24px; padding-top:24px; border-top:1px solid var(--line); }

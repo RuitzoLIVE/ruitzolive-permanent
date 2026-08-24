@@ -743,3 +743,9 @@
 - [x] Verificar integridad, unicidad y relaciones de las identidades Google, Discord y Twitch sin modificar datos.
 - [x] Confirmar que cada identidad pública tenga una cuenta válida y que no existan vínculos cruzados o huérfanos.
 - [x] Comprobar los inicios OAuth preparados y documentar el diagnóstico antes de probar sesiones reales.
+
+# Indicadores de cuentas vinculadas
+
+- [x] Revisar los estados disponibles de Google, Discord y Twitch en inicio y configuración de cuenta.
+- [x] Añadir texto e iconografía accesible que señalen las cuentas ya vinculadas sin ocultar sus acciones de gestión.
+- [x] Cubrir los estados vinculados y no vinculados con regresiones, verificar la interfaz y publicar la mejora.
