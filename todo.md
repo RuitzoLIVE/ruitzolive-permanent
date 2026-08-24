@@ -662,3 +662,10 @@
 - [x] Identificar la causa por la que el logo de RuitzoLIVE no carga en la vista publicada.
 - [x] Corregir la referencia o estrategia de carga del logo sin alterar su identidad visual.
 - [x] Añadir regresión, validar la cabecera en escritorio y móvil, y publicar la corrección.
+
+# Panel de apariencia y paleta
+
+- [x] Revisar el menú y los estilos globales para integrar un panel de apariencia separado.
+- [x] Permitir alternar entre modo claro y oscuro, con persistencia de la preferencia en el navegador.
+- [x] Añadir controles de color HEX accesibles para personalizar una paleta sin degradar la legibilidad.
+- [x] Cubrir el comportamiento con regresiones, validar en escritorio y móvil, y publicar la mejora.

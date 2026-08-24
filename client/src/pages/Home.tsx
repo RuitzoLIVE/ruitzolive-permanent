@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
+import AppearancePanel from "@/components/AppearancePanel";
 import {
   ArrowUpRight,
   Check,
@@ -205,6 +206,7 @@ export default function Home() {
           <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <img src={sessionProfile.avatarUrl} alt="" /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+            <div className="masthead__appearance-entry"><AppearancePanel /></div>
           </nav>
           <a className="masthead__cta" href="https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
         </div>
