@@ -1,3 +1,4 @@
+import React from "react";
 import { ExternalLink, Radio, Users } from "lucide-react";
 
 export type SocialCounter = {
@@ -5,6 +6,7 @@ export type SocialCounter = {
   metric: string;
   profile: string;
   embedUrl?: string;
+  embedHeight?: number;
   sourceUrl: string;
   accent: string;
 };
@@ -22,7 +24,6 @@ export const socialCounters: SocialCounter[] = [
     platform: "TikTok",
     metric: "Seguidores",
     profile: "@ruitzolive",
-    embedUrl: "https://livecounts.nl/tiktok-realtime/embed/?u=ruitzolive",
     sourceUrl: "https://livecounts.nl/tiktok-realtime/?u=ruitzolive",
     accent: "counter-card--tiktok",
   },
@@ -35,42 +36,57 @@ export const socialCounters: SocialCounter[] = [
     accent: "counter-card--facebook",
   },
   {
+    platform: "Bluesky",
+    metric: "Seguidores",
+    profile: "ruitzolive.bsky.social",
+    embedUrl: "https://livecounts.nl/bsky-realtime/embed/?c=ruitzolive.bsky.social",
+    embedHeight: 80,
+    sourceUrl: "https://livecounts.nl/bsky-realtime/?c=ruitzolive.bsky.social",
+    accent: "counter-card--bluesky",
+  },
+  {
     platform: "YouTube",
     metric: "Suscriptores",
     profile: "UCKSRe8PvUZ0Q4zbV-CgrExQ",
-    embedUrl: "https://livecounts.nl/embed/?c=UCKSRe8PvUZ0Q4zbV-CgrExQ&o=0",
-    sourceUrl: "https://livecounts.nl/yt-sub-counter/",
+    embedUrl: "https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
+    embedHeight: 180,
+    sourceUrl: "https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ",
     accent: "counter-card--youtube",
   },
   {
     platform: "Twitch",
     metric: "Seguidores",
     profile: "RuitzoLIVE",
-    embedUrl: "https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive",
-    sourceUrl: "https://livecounts.io/twitch-live-follower-counter/ruitzolive",
+    sourceUrl: "https://livecounts.io/twitch-live-follower-counter",
     accent: "counter-card--twitch",
   },
 ];
 
 function CounterEmbed({ counter }: { counter: SocialCounter }) {
-  if (!counter.embedUrl) {
-    return (
-      <div className="counter-card__unavailable" role="status">
-        <Radio size={15} />
-        <span>Contador externo no disponible en este momento</span>
-      </div>
-    );
-  }
-
   return (
-    <iframe
-      className="counter-card__embed"
-      src={counter.embedUrl}
-      title={`${counter.platform}: ${counter.metric} de ${counter.profile}`}
-      loading="eager"
-      referrerPolicy="strict-origin-when-cross-origin"
-      sandbox="allow-scripts allow-same-origin"
-    />
+    <div className={`counter-card__embed-shell${counter.embedUrl ? "" : " counter-card__embed-shell--unavailable"}`}>
+      <div className="counter-card__embed-label" aria-hidden="true">
+        <span>{counter.embedUrl ? "Lectura externa" : "Verificación"}</span>
+        <span>{counter.embedUrl ? "Livecounts" : "Sin fuente"}</span>
+      </div>
+      {counter.embedUrl ? (
+        <iframe
+          className="counter-card__embed"
+          src={counter.embedUrl}
+          title={`${counter.platform}: ${counter.metric} de ${counter.profile}`}
+          loading="eager"
+          referrerPolicy="strict-origin-when-cross-origin"
+          sandbox="allow-scripts allow-same-origin"
+          allowFullScreen
+          style={counter.embedHeight ? { height: `${counter.embedHeight}px` } : undefined}
+        />
+      ) : (
+        <div className="counter-card__unavailable" role="status">
+          <Radio size={15} />
+          <span>Contador externo no disponible en este momento</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -82,7 +98,7 @@ export default function SocialCounters() {
           <p className="section-kicker"><span className="register-dot" /> 02 / MÉTRICAS PÚBLICAS</p>
           <h2 id="social-counters-title">Señal<br /><em>social.</em></h2>
         </div>
-        <p className="social-counters__intro">Contadores públicos servidos por livecounts.nl. Los valores pueden tardar en cargar y no se sustituyen por ceros cuando la fuente no responde.</p>
+        <p className="social-counters__intro">Contadores públicos consultados desde Livecounts. Los valores pueden tardar en cargar y una fuente no verificada nunca se sustituye por un cero.</p>
       </div>
       <div className="social-counters__grid">
         {socialCounters.map(counter => (
@@ -91,12 +107,12 @@ export default function SocialCounters() {
             <div className="counter-card__profile"><Users size={14} /> {counter.profile}</div>
             <CounterEmbed counter={counter} />
             <a className="counter-card__source" href={counter.sourceUrl} target="_blank" rel="noreferrer">
-              Ver fuente en livecounts.nl <ExternalLink size={13} />
+              Ver fuente externa <ExternalLink size={13} />
             </a>
           </article>
         ))}
       </div>
-      <p className="social-counters__disclaimer">Fuente externa: livecounts.nl. RuitzoLIVE no modifica ni garantiza la disponibilidad del dato mostrado.</p>
+      <p className="social-counters__disclaimer">Fuente externa: Livecounts. RuitzoLIVE no modifica ni garantiza la disponibilidad del dato mostrado.</p>
     </section>
   );
 }

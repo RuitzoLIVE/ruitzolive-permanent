@@ -536,22 +536,32 @@ button { cursor: pointer; }
 .social-counters__heading h2 { margin: .25rem 0 0; font-size: clamp(2.6rem, 7vw, 6rem); line-height: .86; letter-spacing: -.07em; text-transform: uppercase; }
 .social-counters__heading h2 em { color: var(--lime); font-style: normal; }
 .social-counters__intro { max-width: 27rem; margin: 0; color: rgba(245, 244, 238, .68); font-size: .9rem; line-height: 1.55; }
-.social-counters__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
-.counter-card { min-width: 0; min-height: 13rem; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; background: #171916; border: 1px solid rgba(245, 244, 238, .18); }
-.counter-card--instagram { border-top: 3px solid #f58529; }
-.counter-card--tiktok { border-top: 3px solid #ff0050; }
-.counter-card--facebook { border-top: 3px solid #1877f2; }
-.counter-card--youtube { border-top: 3px solid #ff0033; }
-.counter-card--twitch { border-top: 3px solid #9146ff; }
-.counter-card__meta { display: flex; justify-content: space-between; gap: .5rem; color: rgba(245, 244, 238, .58); font-size: .63rem; letter-spacing: .12em; text-transform: uppercase; }
-.counter-card__profile { display: flex; align-items: center; gap: .35rem; font-size: .86rem; font-weight: 700; }
-.counter-card__embed { width: 100%; height: 5.4rem; border: 0; background: #fff; color-scheme: light; }
-.counter-card__unavailable { min-height: 5.4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; color: rgba(245, 244, 238, .64); font-size: .72rem; line-height: 1.35; text-align: center; background: #20221e; }
-.counter-card__source { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; color: var(--lime); font-size: .68rem; text-decoration: none; }
-.counter-card__source:hover, .counter-card__source:focus-visible { text-decoration: underline; }
+.social-counters__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.counter-card { --counter-accent: var(--lime); position: relative; isolation: isolate; min-width: 0; min-height: 13rem; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; overflow: hidden; background: linear-gradient(145deg, #1c1e1a 0%, #121310 78%); border: 1px solid rgba(245, 244, 238, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .025); transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease; }
+.counter-card::after { content: ""; position: absolute; z-index: -1; top: 0; right: 1rem; width: 2.75rem; height: 100%; pointer-events: none; opacity: .5; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(245, 244, 238, .035) 5px 6px); }
+.counter-card:hover { transform: translateY(-4px); border-color: var(--counter-accent); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 5px 5px 0 rgba(199, 255, 47, .16); }
+.counter-card--instagram { --counter-accent: #f58529; border-top: 3px solid var(--counter-accent); }
+.counter-card--tiktok { --counter-accent: #ff0050; border-top: 3px solid var(--counter-accent); }
+.counter-card--facebook { --counter-accent: #1877f2; border-top: 3px solid var(--counter-accent); }
+.counter-card--bluesky { --counter-accent: #0085ff; border-top: 3px solid var(--counter-accent); }
+.counter-card--youtube { --counter-accent: #ff0033; border-top: 3px solid var(--counter-accent); }
+.counter-card--twitch { --counter-accent: #9146ff; border-top: 3px solid var(--counter-accent); }
+.counter-card__meta { display: flex; justify-content: space-between; gap: .5rem; padding-bottom: .45rem; border-bottom: 1px solid rgba(245, 244, 238, .13); color: rgba(245, 244, 238, .58); font-size: .63rem; letter-spacing: .12em; text-transform: uppercase; }
+.counter-card__meta span:last-child { color: var(--counter-accent); }
+.counter-card__profile { display: flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .45rem .55rem; border-left: 2px solid var(--counter-accent); background: rgba(0, 0, 0, .18); font-size: .86rem; font-weight: 700; }
+.counter-card__embed-shell { position: relative; isolation: isolate; width: 100%; margin-top: .05rem; padding: 1.35rem .35rem .35rem; overflow: hidden; border: 1px solid rgba(245, 244, 238, .16); background: linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .015)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+.counter-card__embed-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .45; pointer-events: none; background-image: linear-gradient(90deg, var(--counter-accent) 0 2px, transparent 2px 8px); background-size: 8px 1px; background-repeat: repeat-x; }
+.counter-card__embed-label { position: absolute; top: .35rem; left: .45rem; right: .45rem; display: flex; justify-content: space-between; gap: .5rem; color: rgba(245, 244, 238, .52); font-size: .54rem; font-weight: 600; letter-spacing: .11em; line-height: 1; text-transform: uppercase; }
+.counter-card__embed-label span:last-child { color: var(--counter-accent); }
+.counter-card__embed { position: relative; z-index: 1; display: block; width: 100%; height: 5.4rem; border: 0; background: #fff; color-scheme: light; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
+.counter-card--youtube .counter-card__embed { min-height: 180px; }
+.counter-card__embed-shell--unavailable { min-height: 7rem; background: repeating-linear-gradient(135deg, rgba(245, 244, 238, .05) 0 7px, transparent 7px 14px); }
+.counter-card__unavailable { min-height: 5.4rem; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem; border: 1px dashed rgba(245, 244, 238, .22); color: rgba(245, 244, 238, .64); font-size: .72rem; line-height: 1.35; text-align: center; background: rgba(0, 0, 0, .18); }
+.counter-card__source { margin-top: auto; display: inline-flex; align-items: center; gap: .35rem; width: fit-content; color: var(--lime); font-size: .68rem; text-decoration: none; transition: color 180ms ease, transform 180ms var(--ease-out); }
+.counter-card__source:hover, .counter-card__source:focus-visible { color: var(--paper); text-decoration: underline; transform: translateX(3px); }
 .social-counters__disclaimer { margin: 1.25rem 0 0; color: rgba(245, 244, 238, .46); font-size: .7rem; }
-@media (max-width: 1050px) { .social-counters__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } }
+@media (max-width: 1050px) { .social-counters__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .social-counters { padding-top: 3.5rem; } .social-counters__heading { display: block; } .social-counters__intro { margin-top: 1.25rem; } .social-counters__grid { grid-template-columns: 1fr; } .counter-card { min-height: 11.5rem; } .counter-card__embed-shell { padding: 1.35rem .3rem .3rem; } }
 
 /* Social directory: official Spotify green, kept distinct from the editorial lime. */
 .network-card--spotify {

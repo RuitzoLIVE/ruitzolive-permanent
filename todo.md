@@ -602,3 +602,28 @@
 - [x] Mostrar un mensaje temporal de éxito tras guardar los cambios de perfil.
 - [x] Comunicar errores de guardado de forma accesible sin perder el borrador del usuario.
 - [x] Añadir regresiones, verificar responsive y publicar el feedback visual.
+
+# Corrección del contador de YouTube
+
+- [x] Sustituir el contador de YouTube que no carga por el embed oficial de Livecounts.io que resuelve el canal confirmado.
+- [x] Mantener el bloque accesible y responsive en escritorio y móvil.
+- [ ] Validar la página de redes, añadir regresión si corresponde y publicar.
+
+# Auditoría de contadores sociales
+
+- [x] Verificar la disponibilidad de los embeds de Instagram, TikTok, Facebook y Twitch, junto con sus identificadores configurados.
+- [x] Documentar qué contadores muestran una respuesta válida y corregir solo aquellos con un origen confirmado.
+- [x] Validar la página de redes tras la auditoría y publicar el estado verificado.
+
+# Contador de Bluesky condicionado a datos reales
+
+- [x] Investigar si existe un contador público verificable de Bluesky compatible con la página de redes.
+- [x] Añadir Bluesky únicamente si se confirma un embed o fuente que muestre datos reales del perfil correcto.
+- [x] Documentar el resultado y mantener la página sin Bluesky si no existe una fuente válida.
+- [x] Verificar específicamente el iframe de Livecounts.nl para `ruitzolive.bsky.social` aportado por el usuario antes de añadirlo.
+
+# Integración visual de contadores externos
+
+- [x] Identificar qué controles visuales admite cada embed activo y delimitar el contenido que no puede estilizarse por origen cruzado.
+- [x] Adaptar el marco, jerarquía, espaciado y estados de carga de las tarjetas al lenguaje editorial del sitio, sin modificar métricas de terceros.
+- [x] Validar la nueva presentación en escritorio y móvil, cubrirla con pruebas y publicar el resultado.

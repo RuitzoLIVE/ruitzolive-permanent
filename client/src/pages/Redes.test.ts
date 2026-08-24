@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { socialCounters } from "@/components/SocialCounters";
+import SocialCounters from "@/components/SocialCounters";
 import { networkOptions } from "./Redes";
 
 describe("Redes directory", () => {
@@ -18,21 +22,57 @@ describe("Redes directory", () => {
 });
 
 describe("Social counters", () => {
-  it("uses the confirmed RuitzoLIVE identifiers and public livecounts embeds", () => {
-    expect(socialCounters).toHaveLength(5);
+  it("uses confirmed identifiers and only renders embeds verified to show profile data", () => {
+    expect(socialCounters).toHaveLength(6);
     expect(socialCounters.map(counter => counter.profile)).toEqual([
       "@ruitzolive",
       "@ruitzolive",
       "RuitzoLIVE",
+      "ruitzolive.bsky.social",
       "UCKSRe8PvUZ0Q4zbV-CgrExQ",
       "RuitzoLIVE",
     ]);
-    expect(socialCounters.slice(0, 4).every(counter => counter.embedUrl?.startsWith("https://livecounts.nl/"))).toBe(true);
-    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBe("https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive");
+    expect(socialCounters.find(counter => counter.platform === "Instagram")?.embedUrl).toBe("https://livecounts.nl/instagram-realtime/embed/?u=ruitzolive");
+    expect(socialCounters.find(counter => counter.platform === "Facebook")?.embedUrl).toBe("https://livecounts.nl/facebook-realtime/embed/?u=RuitzoLIVE");
+    expect(socialCounters.find(counter => counter.platform === "Bluesky")?.embedUrl).toBe("https://livecounts.nl/bsky-realtime/embed/?c=ruitzolive.bsky.social");
+    expect(socialCounters.find(counter => counter.platform === "TikTok")?.embedUrl).toBeUndefined();
+    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBeUndefined();
   });
 
-  it("keeps an attributed source link for every counter and never encodes errors as zero", () => {
+  it("uses the verified Livecounts.io embed and height for the YouTube channel", () => {
+    const youtube = socialCounters.find(counter => counter.platform === "YouTube");
+    expect(youtube?.embedUrl).toBe("https://livecounts.io/embed/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
+    expect(youtube?.sourceUrl).toBe("https://livecounts.io/youtube-live-subscriber-counter/UCKSRe8PvUZ0Q4zbV-CgrExQ");
+    expect(youtube?.embedHeight).toBe(180);
+  });
+
+  it("uses the verified Bluesky profile embed at its documented height", () => {
+    const bluesky = socialCounters.find(counter => counter.platform === "Bluesky");
+    expect(bluesky?.profile).toBe("ruitzolive.bsky.social");
+    expect(bluesky?.embedHeight).toBe(80);
+    expect(bluesky?.sourceUrl).toBe("https://livecounts.nl/bsky-realtime/?c=ruitzolive.bsky.social");
+  });
+
+  it("keeps an attributed source link for every counter and never represents an error as a zero ficticio", () => {
     expect(socialCounters.every(counter => counter.sourceUrl.startsWith("https://livecounts.nl/") || counter.sourceUrl.startsWith("https://livecounts.io/"))).toBe(true);
-    expect(socialCounters.every(counter => !counter.sourceUrl.includes("0"))).toBe(true);
+    expect(socialCounters.every(counter => counter.profile !== "0" && counter.profile !== "undefined")).toBe(true);
+  });
+
+  it("wraps third-party widgets in the site's own editorial frame without altering their iframe source", () => {
+    const markup = renderToStaticMarkup(React.createElement(SocialCounters));
+
+    expect(markup.match(/class="counter-card__embed-shell[^"]*"/g)).toHaveLength(socialCounters.length);
+    expect(markup).toContain("Lectura externa");
+    expect(markup).toContain("Contador externo no disponible en este momento");
+    expect(markup).toContain('sandbox="allow-scripts allow-same-origin"');
+  });
+
+  it("defines a responsive editorial shell around embeds instead of styling cross-origin documents", () => {
+    const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+
+    expect(css).toContain(".counter-card__embed-shell");
+    expect(css).toContain("isolation: isolate");
+    expect(css).toContain(".counter-card__embed-label");
+    expect(css).toContain("@media (max-width: 680px)");
   });
 });
