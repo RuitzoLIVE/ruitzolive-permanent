@@ -737,3 +737,9 @@
 - [x] Aplicar el color oficial de Twitch al estado hover de su acceso sin alterar su función.
 - [x] Aplicar un gradiente basado en los colores oficiales de Google al estado hover de su acceso.
 - [x] Conservar sin cambios el acceso Discord y verificar contraste, foco y regresiones antes de publicar.
+
+# Auditoría previa de sesiones públicas
+
+- [x] Verificar integridad, unicidad y relaciones de las identidades Google, Discord y Twitch sin modificar datos.
+- [x] Confirmar que cada identidad pública tenga una cuenta válida y que no existan vínculos cruzados o huérfanos.
+- [x] Comprobar los inicios OAuth preparados y documentar el diagnóstico antes de probar sesiones reales.
