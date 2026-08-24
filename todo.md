@@ -644,3 +644,9 @@
 
 - [x] Sustituir el ID técnico visible del canal de YouTube por el nombre verificado «Ruitzo» sin cambiar el embed.
 - [x] Actualizar la regresión, revisar el resultado y publicar el ajuste.
+
+# Restauración del contador de Twitch
+
+- [x] Verificar que el iframe de Twitch aportado resuelva el perfil `ruitzolive` con una métrica real.
+- [x] Restaurar el embed de Twitch a 80 px y eliminar cualquier presentación de disponibilidad o relleno innecesario.
+- [x] Actualizar regresiones, validar en escritorio y móvil, y publicar la corrección.

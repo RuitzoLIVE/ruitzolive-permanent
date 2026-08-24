@@ -8,14 +8,14 @@ Fecha de revisión: 24 de agosto de 2026.
 | TikTok | No válido | El embed carga con el nombre genérico de Livecounts y el valor `0`, sin resolver el perfil solicitado. |
 | Facebook | Válido | El embed identifica `RuitzoLIVE`, muestra la imagen de perfil y un conteo numérico de seguidores. |
 | YouTube | Corregido | El iframe hash de Livecounts.nl redirigía a otro canal y mostraba `0`. La página pública de Livecounts.io resolvió correctamente `UCKSRe8PvUZ0Q4zbV-CgrExQ` como **Ruitzo**, mostró 26 suscriptores y expuso el embed oficial por ID. |
-| Twitch | No válido | La respuesta del proveedor muestra `Loading...`, `@undefined` y `0`, por lo que el identificador no está resolviendo un perfil. |
+| Twitch | Válido | El iframe `twitch-live-follower-counter/ruitzolive` identifica **RuitzoLIVE** y, tras completar la carga, muestra 109 seguidores. |
 | Bluesky | Válido | El iframe `bsky-realtime/embed/?c=ruitzolive.bsky.social` identifica **RuitzoLIVE** y, tras completar su carga, muestra 26 seguidores. |
 
 La primera comprobación del embed de Bluesky mostró una animación de carga incompleta. Al revisar el iframe aportado por el usuario tras estabilizarse, Livecounts resolvió el perfil correcto y el valor 26. Por ello, el contador se incorpora con el identificador explícito `ruitzolive.bsky.social`, la altura documentada de 80 px y un enlace atribuido a la fuente externa.
 
 ## Nota sobre TikTok y Twitch
 
-Las páginas informativas de Livecounts.io para [Twitch](https://livecounts.io/twitch-live-follower-counter) y [TikTok](https://livecounts.io/tiktok-live-follower-counter) indican que el usuario debe escogerse desde la interfaz mediante **Change User** y luego usarse su widget de embed. La documentación textual revisada no publica un formato estable de URL que permita inyectar de forma segura `ruitzolive` o `RuitzoLIVE` directamente. Dado que las URLs configuradas devolvieron datos indefinidos, no deben mantenerse como contadores activos hasta contar con un embed confirmado por el proveedor.
+Las páginas informativas de Livecounts.io para [Twitch](https://livecounts.io/twitch-live-follower-counter) y [TikTok](https://livecounts.io/tiktok-live-follower-counter) indican que el usuario debe escogerse desde la interfaz mediante **Change User** y luego usarse su widget de embed. El patrón de Twitch aportado y verificado es `https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive`; por tanto, el contador puede mantenerse activo con altura de 80 px. TikTok continúa sin un embed que resuelva el perfil solicitado y permanecerá en estado no verificable.
 
 ## Formato válido de YouTube
 

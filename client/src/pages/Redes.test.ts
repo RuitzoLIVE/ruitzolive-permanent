@@ -36,7 +36,7 @@ describe("Social counters", () => {
     expect(socialCounters.find(counter => counter.platform === "Facebook")?.embedUrl).toBe("https://livecounts.nl/facebook-realtime/embed/?u=RuitzoLIVE");
     expect(socialCounters.find(counter => counter.platform === "Bluesky")?.embedUrl).toBe("https://livecounts.nl/bsky-realtime/embed/?c=ruitzolive.bsky.social");
     expect(socialCounters.find(counter => counter.platform === "TikTok")?.embedUrl).toBeUndefined();
-    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBeUndefined();
+    expect(socialCounters.find(counter => counter.platform === "Twitch")?.embedUrl).toBe("https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive");
   });
 
   it("uses the verified Livecounts.io embed at the provider's compact documented height", () => {
@@ -52,6 +52,13 @@ describe("Social counters", () => {
     expect(bluesky?.profile).toBe("ruitzolive.bsky.social");
     expect(bluesky?.embedHeight).toBe(80);
     expect(bluesky?.sourceUrl).toBe("https://livecounts.nl/bsky-realtime/?c=ruitzolive.bsky.social");
+  });
+
+  it("uses the verified Twitch embed at the provider's compact height", () => {
+    const twitch = socialCounters.find(counter => counter.platform === "Twitch");
+    expect(twitch?.profile).toBe("RuitzoLIVE");
+    expect(twitch?.embedHeight).toBe(80);
+    expect(twitch?.sourceUrl).toBe("https://livecounts.io/twitch-live-follower-counter/ruitzolive");
   });
 
   it("keeps an attributed source link for every counter and never represents an error as a zero ficticio", () => {
@@ -75,7 +82,7 @@ describe("Social counters", () => {
 
     expect(markup.match(/class="counter-card__embed-shell[^"]*"/g)).toHaveLength(socialCounters.length);
     expect(markup).toContain("Lectura externa");
-    expect(markup.match(/Sin contador verificable/g)).toHaveLength(2);
+    expect(markup.match(/Sin contador verificable/g)).toHaveLength(1);
     expect(markup).toContain("No mostramos una cifra hasta disponer de una fuente externa");
     expect(markup).toContain('sandbox="allow-scripts allow-same-origin"');
   });

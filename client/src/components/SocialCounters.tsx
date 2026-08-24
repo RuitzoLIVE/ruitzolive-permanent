@@ -87,7 +87,9 @@ export const socialCounters: SocialCounter[] = [
     platform: "Twitch",
     metric: "Seguidores",
     profile: "RuitzoLIVE",
-    sourceUrl: "https://livecounts.io/twitch-live-follower-counter",
+    embedUrl: "https://livecounts.io/embed/twitch-live-follower-counter/ruitzolive",
+    embedHeight: 80,
+    sourceUrl: "https://livecounts.io/twitch-live-follower-counter/ruitzolive",
     accent: "counter-card--twitch",
   },
 ];
