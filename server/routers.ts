@@ -59,6 +59,7 @@ const profileSaveInput = z.object({
   displayName: z.string().trim().max(100).optional(),
   nickname: z.string().trim().max(60).optional(),
   avatarSource: z.enum(["google", "discord", "twitch", "gravatar", "custom"]).nullable().optional(),
+  discordAvatarDecorationEnabled: z.boolean().optional(),
 });
 
 function decodeProfileImage(dataUrl: string) {
@@ -291,6 +292,7 @@ export const appRouter = router({
         displayName: input.displayName?.trim() || null,
         nickname: input.nickname?.trim() || null,
         ...(input.avatarSource !== undefined ? { avatarSource: input.avatarSource } : {}),
+        ...(input.discordAvatarDecorationEnabled !== undefined ? { discordAvatarDecorationEnabled: input.discordAvatarDecorationEnabled } : {}),
       });
     }),
     updateProfile: protectedProcedure.input(z.object({

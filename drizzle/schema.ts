@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, unique } from "drizzle-orm/mysql-core";
+import { boolean, int, mysqlEnum, mysqlTable, text, timestamp, varchar, unique } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -16,6 +16,7 @@ export const users = mysqlTable("users", {
   avatarUrl: varchar("avatarUrl", { length: 500 }),
   avatarKey: varchar("avatarKey", { length: 500 }),
   avatarSource: varchar("avatarSource", { length: 32 }),
+  discordAvatarDecorationEnabled: boolean("discordAvatarDecorationEnabled").default(true).notNull(),
   bannerUrl: varchar("bannerUrl", { length: 500 }),
   bannerKey: varchar("bannerKey", { length: 500 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),

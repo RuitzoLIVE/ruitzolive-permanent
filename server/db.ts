@@ -152,7 +152,7 @@ export async function getAccountProfile(userOpenId: string) {
     ? identities.find(identity => identity.provider === user.avatarSource) ?? null
     : null;
   const selectedProviderAvatar = selectedProviderIdentity?.providerAvatarUrl ?? null;
-  const avatarDecorationUrl = user.avatarSource === "discord" && selectedProviderAvatar
+  const avatarDecorationUrl = user.avatarSource === "discord" && user.discordAvatarDecorationEnabled && selectedProviderAvatar
     ? selectedProviderIdentity?.providerAvatarDecorationUrl ?? null
     : null;
   const gravatarUrl = user.avatarSource === "gravatar" && user.email
@@ -205,6 +205,7 @@ export async function updateAccountProfile(userOpenId: string, input: {
   avatarUrl?: string | null;
   avatarKey?: string | null;
   avatarSource?: string | null;
+  discordAvatarDecorationEnabled?: boolean;
   bannerUrl?: string | null;
   bannerKey?: string | null;
 }) {

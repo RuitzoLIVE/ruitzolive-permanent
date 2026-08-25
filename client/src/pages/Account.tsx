@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCircle, LogOut, ShieldAlert, ShieldCheck, Trash2, Unlink, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCircle, LogOut, ShieldAlert, ShieldCheck, Sparkles, Trash2, Unlink, UserRound, X } from "lucide-react";
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
@@ -39,6 +39,7 @@ export default function Account() {
   const [displayName, setDisplayName] = useState("");
   const [nickname, setNickname] = useState("");
   const [selectedAvatarSource, setSelectedAvatarSource] = useState<AvatarSource | null>(null);
+  const [isDiscordAvatarDecorationEnabled, setIsDiscordAvatarDecorationEnabled] = useState(true);
   const [saveFeedback, setSaveFeedback] = useState<"success" | "error" | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
@@ -60,6 +61,7 @@ export default function Account() {
     setDisplayName(profile.data.displayName ?? profile.data.name ?? "");
     setNickname(profile.data.nickname ?? "");
     setSelectedAvatarSource((profile.data.avatarSource as AvatarSource | null) ?? null);
+    setIsDiscordAvatarDecorationEnabled(profile.data.discordAvatarDecorationEnabled ?? true);
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: profile.data.avatarUrl ?? null, avatarDecorationUrl: profile.data.avatarDecorationUrl ?? null, signedIn: true }));
   }, [profile.data]);
 
@@ -82,9 +84,10 @@ export default function Account() {
     : previewAvatarSource === "gravatar"
       ? (profile.data?.avatarSource === "gravatar" ? profile.data.avatarUrl : gravatar.data?.avatarUrl ?? null)
       : avatarSources.find(source => source.provider === previewAvatarSource)?.avatarUrl ?? profileAvatar ?? null;
-  const previewAvatarDecoration = previewAvatarSource === "discord"
+  const previewAvatarDecoration = previewAvatarSource === "discord" && isDiscordAvatarDecorationEnabled
     ? avatarSources.find(source => source.provider === "discord")?.avatarDecorationUrl ?? null
     : null;
+  const hasDiscordAvatarDecoration = previewAvatarSource === "discord" && Boolean(avatarSources.find(source => source.provider === "discord")?.avatarDecorationUrl);
   const previewAvatarLabel = previewAvatarSource === "gravatar"
     ? "Gravatar"
     : previewAvatarSource === "custom"
@@ -95,7 +98,8 @@ export default function Account() {
   const isSaving = saveProfile.isPending || uploadImage.isPending || resetImage.isPending || refreshGravatar.isPending;
   const hasPendingProfileChanges = displayName !== (profile.data?.displayName ?? profile.data?.name ?? "")
     || nickname !== (profile.data?.nickname ?? "")
-    || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null);
+    || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null)
+    || isDiscordAvatarDecorationEnabled !== (profile.data?.discordAvatarDecorationEnabled ?? true);
   const isUsingGravatar = selectedAvatarSource === "gravatar" || profile.data?.avatarSource === "gravatar";
 
   const syncProfileAvatar = (avatarUrl?: string | null, avatarDecorationUrl?: string | null) => {
@@ -134,7 +138,7 @@ export default function Account() {
 
   const handleSaveProfile = async () => {
     try {
-      const savedProfile = await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
+      const savedProfile = await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource, discordAvatarDecorationEnabled: isDiscordAvatarDecorationEnabled });
       syncProfileAvatar(savedProfile.avatarUrl, savedProfile.avatarDecorationUrl);
       await profile.refetch();
       setNotice("Los cambios de tu perfil fueron guardados.");
@@ -212,10 +216,11 @@ export default function Account() {
             <div className="account-avatar-sources__choices">
               {avatarSources.map(source => source.provider === "discord" && source.needsAvatarRefresh
                 ? <a key={source.provider} className="account-avatar-source account-avatar-source--check" href="/api/auth/discord/start?mode=link" aria-label="Actualizar avatar Discord"><span className="account-avatar-source__mono">D</span><span>Actualizar Discord</span><ArrowUpRight size={14} aria-hidden="true" /></a>
-                : <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><AvatarWithDecoration className="account-avatar-source__image" avatarUrl={source.avatarUrl} decorationUrl={source.provider === "discord" ? source.avatarDecorationUrl : null} /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
+                : <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><AvatarWithDecoration className="account-avatar-source__image" avatarUrl={source.avatarUrl} decorationUrl={source.provider === "discord" && selectedAvatarSource === "discord" && isDiscordAvatarDecorationEnabled ? source.avatarDecorationUrl : null} /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
               {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
               {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : isUsingGravatar ? <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarRefresh} disabled={isSaving}><span className="account-avatar-source__mono">G</span><span>{refreshGravatar.isPending ? "Actualizando…" : "Actualizar Gravatar"}</span></button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
             </div>
+            {hasDiscordAvatarDecoration && <button type="button" className={`account-text-button account-avatar-decoration-toggle${isDiscordAvatarDecorationEnabled ? " is-active" : ""}`} onClick={() => { setIsDiscordAvatarDecorationEnabled(enabled => !enabled); setSaveFeedback(null); setNotice(isDiscordAvatarDecorationEnabled ? "Ocultarás la decoración Discord al guardar los cambios." : "Usarás la decoración oficial de Discord al guardar los cambios."); }} disabled={isSaving} aria-pressed={isDiscordAvatarDecorationEnabled}><Sparkles size={15} aria-hidden="true" /> {isDiscordAvatarDecorationEnabled ? "Decoración Discord activada" : "Usar decoración Discord"}</button>}
             {gravatar.data?.available && isUsingGravatar && <button type="button" className="account-text-button" onClick={handleGravatarRefresh} disabled={isSaving}>{refreshGravatar.isPending ? "Actualizando Gravatar…" : "Actualizar foto Gravatar"}</button>}
             <div className="account-avatar-preview" aria-live="polite">
               <div className="account-avatar-preview__image" aria-hidden={!previewAvatarUrl}>
@@ -227,7 +232,7 @@ export default function Account() {
                 <p>{hasPendingProfileChanges ? "Esta foto se aplicará cuando guardes los cambios." : "Esta es la foto actualmente visible en tu perfil."}</p>
               </div>
             </div>
-            <p className="account-avatar-sources__privacy">Solo se pueden seleccionar fotos que existan en tus identidades vinculadas. Si Discord pide actualizarse, vuelve a autorizarlo para recuperar su foto; la decoración aparece únicamente cuando Discord la entrega. Gravatar se consulta solo si lo solicitas y no guardamos su hash.</p>
+            <p className="account-avatar-sources__privacy">Solo se pueden seleccionar fotos que existan en tus identidades vinculadas. Si Discord pide actualizarse, vuelve a autorizarlo para recuperar su foto; si entrega una decoración oficial, puedes activarla u ocultarla antes de guardar. Gravatar se consulta solo si lo solicitas y no guardamos su hash.</p>
           </section>
           <div className="account-form-actions account-form-actions--final">
             <button type="button" className="account-action" onClick={handleSaveProfile} disabled={isSaving || !hasPendingProfileChanges}>{saveProfile.isPending ? "Guardando..." : "Guardar cambios del perfil"}</button>

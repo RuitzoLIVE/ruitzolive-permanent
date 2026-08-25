@@ -862,3 +862,6 @@
 
 # Corrección de origen de foto Discord
 - [x] Diagnosticar por qué Discord no aparece como origen disponible en `/cuenta` y completar su disponibilidad, actualización y validación sin inventar una imagen.
+
+# Decoración Discord opcional
+- [x] Permitir activar o desactivar bajo el origen Discord una decoración oficial disponible, persistir la preferencia y sincronizarla con la cabecera.

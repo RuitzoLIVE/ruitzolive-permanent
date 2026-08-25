@@ -63,7 +63,7 @@ describe("confirmación temporal de guardado de perfil", () => {
     fireEvent.change(screen.getByLabelText("Nombre visible"), { target: { value: "Ruitzo nuevo" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios del perfil" }));
 
-    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: "Ruitzo nuevo", nickname: "", avatarSource: null }));
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ displayName: "Ruitzo nuevo", nickname: "", avatarSource: null, discordAvatarDecorationEnabled: true }));
     expect(screen.getAllByRole("status").some(node => node.textContent?.includes("Cambios de perfil guardados."))).toBe(true);
     expect(PROFILE_SAVE_FEEDBACK_DURATION_MS).toBe(5_000);
   });
@@ -87,6 +87,7 @@ describe("confirmación temporal de guardado de perfil", () => {
       displayName: "Ruitzo",
       nickname: "",
       avatarSource: "twitch",
+      discordAvatarDecorationEnabled: true,
     }));
   });
 
@@ -115,7 +116,7 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "ruitzolive-profile-updated" }));
   });
 
-  it("muestra la decoración oficial de Discord en la vista previa y ofrece reautorizar para actualizarla", () => {
+  it("permite ocultar opcionalmente la decoración oficial de Discord antes de guardar el perfil", async () => {
     identitiesData.splice(0, identitiesData.length, { provider: "discord" });
     Object.assign(profileData, {
       avatarSource: "discord",
@@ -130,6 +131,17 @@ describe("confirmación temporal de guardado de perfil", () => {
     const decorations = document.querySelectorAll(".avatar-with-decoration__decoration");
     expect(decorations.length).toBeGreaterThanOrEqual(2);
     expect(decorations[0]?.getAttribute("src")).toContain("avatar-decoration-presets/decoration_asset.png");
+
+    fireEvent.click(screen.getByRole("button", { name: "Decoración Discord activada" }));
+    expect(screen.getByRole("button", { name: "Usar decoración Discord" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios del perfil" }));
+
+    await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({
+      displayName: "Ruitzo",
+      nickname: "",
+      avatarSource: "discord",
+      discordAvatarDecorationEnabled: false,
+    }));
   });
 
   it("muestra Discord en el origen de la foto y solicita actualizarlo si la identidad vinculada aún no entregó avatar", () => {

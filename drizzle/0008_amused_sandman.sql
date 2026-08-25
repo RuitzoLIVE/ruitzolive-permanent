@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `discordAvatarDecorationEnabled` boolean DEFAULT true NOT NULL;

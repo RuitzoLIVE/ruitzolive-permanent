@@ -111,6 +111,24 @@ describe("auth.saveProfile", () => {
     });
   });
 
+  it("persiste la preferencia de ocultar una decoración Discord sin alterar la fuente elegida", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      identities: [{ provider: "discord", providerAvatarUrl: "https://cdn.example/discord-avatar.png", providerAvatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/asset.png?size=256&passthrough=true" }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.saveProfile({ discordAvatarDecorationEnabled: false });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", {
+      displayName: null,
+      nickname: null,
+      discordAvatarDecorationEnabled: false,
+    });
+  });
+
   it("rechaza una foto no disponible y no guarda cambios parciales", async () => {
     vi.spyOn(db, "getAccountProfile").mockResolvedValue({
       openId: "google:profile-owner",
