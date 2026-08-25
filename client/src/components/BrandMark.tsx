@@ -16,6 +16,8 @@ export default function BrandMark({ className }: BrandMarkProps) {
       <img
         src={BRAND_MARK_URL}
         alt=""
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         onError={event => {
           event.currentTarget.hidden = true;

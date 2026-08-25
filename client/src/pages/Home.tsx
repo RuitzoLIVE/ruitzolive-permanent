@@ -242,12 +242,12 @@ export default function Home() {
         <div className="content-layout" id="archivo">
           <aside className="social-rail" id="social">
             <div className="social-rail__heading"><span>02</span><strong>MEDIA</strong><span className="social-rail__line" /></div>
-            <p>El próximo cajón del archivo: reels, videos, clips y VODs en construcción.</p>
+            <p>Reels, TikToks y videos recientes, organizados por plataforma para encontrarlos sin perder el hilo.</p>
             <div className="social-links">
-              <a href="/media"><Sparkles size={16} /> Próximamente <ArrowUpRight size={13} /></a>
+              <a href="/media"><Sparkles size={16} /> Ver media <ArrowUpRight size={13} /></a>
               <a href="/ruitzolistening"><Sparkles size={16} /> Lo que escucha <ArrowUpRight size={13} /></a>
             </div>
-            <div className="rail-note">El archivo crece por capas. Esta puerta abre pronto.</div>
+            <div className="rail-note">El archivo crece por capas. Explora lo último de cada plataforma.</div>
           </aside>
 
           <section className="feed" aria-labelledby="feed-title">

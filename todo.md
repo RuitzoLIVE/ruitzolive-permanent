@@ -816,3 +816,9 @@
 - [x] Auditar la selección, generación de URL, guardado y refresco visual de la foto Gravatar en `/cuenta`.
 - [x] Contrastar la implementación con la documentación oficial de Gravatar y aplicar los requisitos faltantes sin exponer datos personales.
 - [x] Añadir regresiones, validar la actualización del avatar y publicar la corrección.
+
+# Auditoría de contenido y recursos del sitio principal
+- [x] Inventariar los textos y logos visibles de la página principal y distinguir los elementos vigentes de los desactualizados o faltantes.
+- [x] Corregir únicamente contenidos y referencias gráficas verificables, preservando la identidad visual y los enlaces existentes.
+- [x] Añadir regresiones, validar en escritorio y móvil, y publicar las correcciones.
+- [x] Evitar que el titular «sobreviven» se divida dentro de la palabra en la portada.

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { primaryNavLinks, socialLinks } from "./Home";
 
 const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
+const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 
 describe("Home mobile navigation", () => {
   it("includes Redes and Estado exactly once", () => {
@@ -25,6 +26,18 @@ describe("Home mobile navigation", () => {
     expect(labels.some(label => label.includes("patreon"))).toBe(false);
     expect(labels.some(label => label.includes("deviantart"))).toBe(false);
     expect(destinations.some(href => href.includes("patreon") || href.includes("deviantart"))).toBe(false);
+  });
+
+  it("describes the existing media archive instead of a future placeholder", () => {
+    expect(homeSource).toContain("Reels, TikToks y videos recientes");
+    expect(homeSource).toContain("> Ver media <");
+    expect(homeSource).toContain("Explora lo último de cada plataforma.");
+    expect(homeSource).not.toContain("Esta puerta abre pronto.");
+  });
+
+  it("keeps the highlighted hero word intact at every viewport", () => {
+    expect(styles).toContain(".hero h1 em { color:var(--lime); font-style:normal; white-space:nowrap;");
+    expect(styles).toContain("overflow-wrap:normal; word-break:normal; hyphens:none;");
   });
 
   it("keeps Ver canal between Apariencia and the account controls without changing mobile orders", () => {

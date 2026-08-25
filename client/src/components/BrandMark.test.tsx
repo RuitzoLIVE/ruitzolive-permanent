@@ -9,6 +9,8 @@ describe("BrandMark", () => {
 
     expect(BRAND_MARK_URL).toBe("/manus-storage/ruitzolive-mark_01ae0e9b.png");
     expect(markup).toContain(`src="${BRAND_MARK_URL}"`);
+    expect(markup).toContain('loading="eager"');
+    expect(markup).toContain('fetchPriority="high"');
     expect(markup).toContain("brand__mark-fallback");
     expect(markup).toContain(">RZ<");
   });
