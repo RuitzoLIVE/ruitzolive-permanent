@@ -801,3 +801,8 @@
 - [x] Identificar la tarjeta de fapparamoar y aislar el control externo que solapa su contenido.
 - [x] Ajustar el marco del Reel sin interceptar ni ocultar controles necesarios del reproductor de Instagram.
 - [x] Añadir una regresión, verificar escritorio y móvil, y publicar la corrección.
+
+# Corrección persistente del overlay «Ver más en Instagram»
+- [x] Reproducir y medir el nuevo solapamiento visible sobre el metraje de DJXYrRUyP8B.
+- [x] Sustituir o reencuadrar de forma aislada la presentación del Reel para que el overlay externo no cubra el contenido clave.
+- [x] Añadir regresión, validar en escritorio y móvil, y publicar el ajuste definitivo.

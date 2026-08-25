@@ -124,6 +124,19 @@ export function MediaEmbed({ frameClassName, statusLabel, fallbackHref, fallback
   );
 }
 
+function InstagramDirectReel({ reel }: { reel: SocialPublication }) {
+  const reelHref = `https://www.instagram.com/reel/${reel.id}/`;
+
+  return (
+    <div className="media-post__instagram-direct" aria-label={`Acceso directo al Reel de Instagram: ${reel.title}`}>
+      <div className="media-post__instagram-direct__mark" aria-hidden="true"><Instagram size={24} /></div>
+      <p className="media-post__instagram-direct__eyebrow">Vista directa</p>
+      <p className="media-post__instagram-direct__message">Este Reel se abre en Instagram para evitar que un control externo cubra el video.</p>
+      <a className="media-post__instagram-direct__link" href={reelHref} target="_blank" rel="noreferrer">Ver Reel en Instagram <ExternalLink size={15} /></a>
+    </div>
+  );
+}
+
 export default function Media() {
   return (
     <div className="site-shell media-page">
@@ -166,15 +179,19 @@ export default function Media() {
               <article className="media-post media-post--instagram" key={reel.id}>
                 <div className="media-post__topline"><time dateTime={reel.publishedAt}>{reel.publishedLabel}</time><span>INSTAGRAM</span></div>
                 <a className="media-post__title" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>
-                <MediaEmbed
-                  frameClassName={`media-post__frame media-post__frame--instagram${reel.id === "DJXYrRUyP8B" ? " media-post__frame--instagram-profile-cropped" : ""}`}
-                  statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
-                  fallbackHref={`https://www.instagram.com/reel/${reel.id}/`}
-                  fallbackLabel={`Abrir Reel ${index + 1} de RuitzoLIVE`}
-                  src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
-                  title={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
-                  loading="lazy"
-                />
+                {reel.id === "DJXYrRUyP8B" ? (
+                  <InstagramDirectReel reel={reel} />
+                ) : (
+                  <MediaEmbed
+                    frameClassName="media-post__frame media-post__frame--instagram"
+                    statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
+                    fallbackHref={`https://www.instagram.com/reel/${reel.id}/`}
+                    fallbackLabel={`Abrir Reel ${index + 1} de RuitzoLIVE`}
+                    src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
+                    title={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
+                    loading="lazy"
+                  />
+                )}
                 <a className="media-post__action" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">Abrir reel <ExternalLink size={15} /></a>
               </article>
             ))}

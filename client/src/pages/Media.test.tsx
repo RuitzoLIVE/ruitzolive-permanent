@@ -44,7 +44,9 @@ describe("Archivo multimedia", () => {
     expect(youtubeShorts.every(video => Boolean(video.title))).toBe(true);
     expect(markup).toContain('src="https://www.instagram.com/reel/DYYvbrwh8A6/embed/captioned/"');
     expect(markup).toContain('href="https://www.instagram.com/reel/DJXYrRUyP8B/"');
-    expect(markup).toContain("media-post__frame--instagram-profile-cropped");
+    expect(markup).toContain("media-post__instagram-direct");
+    expect(markup).toContain("Este Reel se abre en Instagram para evitar que un control externo cubra el video.");
+    expect(markup).not.toContain('src="https://www.instagram.com/reel/DJXYrRUyP8B/embed/captioned/"');
     expect(markup).toContain('src="https://www.tiktok.com/embed/v2/7261438867302108421"');
     expect(markup).toContain('href="https://www.tiktok.com/@ruitzolive/video/7319322287772126469"');
     expect(markup).toContain('src="https://www.youtube-nocookie.com/embed/0cQVYRpCul0"');
@@ -60,7 +62,7 @@ describe("Archivo multimedia", () => {
     const { container } = render(<Media />);
     const frames = container.querySelectorAll<HTMLElement>("[data-embed-state]");
 
-    expect(frames).toHaveLength(42);
+    expect(frames).toHaveLength(41);
     expect(frames[0].getAttribute("data-embed-state")).toBe("loading");
     expect(frames[0].getAttribute("aria-busy")).toBe("true");
     expect(screen.getAllByRole("status")[0].textContent).toContain("Cargando Reel 1 de RuitzoLIVE en Instagram.");
