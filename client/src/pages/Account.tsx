@@ -30,6 +30,7 @@ export default function Account() {
   const uploadImage = trpc.auth.uploadProfileImage.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
   const resetImage = trpc.auth.resetProfileImage.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
   const gravatar = trpc.auth.checkGravatar.useQuery(undefined, { enabled: false, retry: false });
+  const refreshGravatar = trpc.auth.refreshGravatarAvatar.useMutation();
   const deleteAccount = trpc.auth.deleteAccount.useMutation();
   const avatarInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
@@ -76,7 +77,7 @@ export default function Account() {
   const previewAvatarUrl = previewAvatarSource === "custom"
     ? profile.data?.customAvatarUrl ?? null
     : previewAvatarSource === "gravatar"
-      ? gravatar.data?.avatarUrl ?? null
+      ? (profile.data?.avatarSource === "gravatar" ? profile.data.avatarUrl : gravatar.data?.avatarUrl ?? null)
       : avatarSources.find(source => source.provider === previewAvatarSource)?.avatarUrl ?? profileAvatar ?? null;
   const previewAvatarLabel = previewAvatarSource === "gravatar"
     ? "Gravatar"
@@ -85,10 +86,16 @@ export default function Account() {
       : previewAvatarSource && previewAvatarSource in labels
         ? labels[previewAvatarSource]
         : "tu foto actual";
-  const isSaving = saveProfile.isPending || uploadImage.isPending || resetImage.isPending;
+  const isSaving = saveProfile.isPending || uploadImage.isPending || resetImage.isPending || refreshGravatar.isPending;
   const hasPendingProfileChanges = displayName !== (profile.data?.displayName ?? profile.data?.name ?? "")
     || nickname !== (profile.data?.nickname ?? "")
     || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null);
+  const isUsingGravatar = selectedAvatarSource === "gravatar" || profile.data?.avatarSource === "gravatar";
+
+  const syncProfileAvatar = (avatarUrl?: string | null) => {
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: avatarUrl ?? null, signedIn: true }));
+    window.dispatchEvent(new Event("ruitzolive-profile-updated"));
+  };
 
   const handleUnlink = async (provider: Provider) => {
     if (!window.confirm(`¿Desvincular ${labels[provider]} de este perfil? Podrás volver a vincularlo después.`)) return;
@@ -121,7 +128,9 @@ export default function Account() {
 
   const handleSaveProfile = async () => {
     try {
-      await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
+      const savedProfile = await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
+      syncProfileAvatar(savedProfile.avatarUrl);
+      await profile.refetch();
       setNotice("Los cambios de tu perfil fueron guardados.");
       setSaveFeedback("success");
     } catch {
@@ -135,6 +144,19 @@ export default function Account() {
     setNotice(result.data?.available
       ? "Encontramos una foto Gravatar. Ya puedes seleccionarla como fuente de avatar."
       : "No encontramos una foto Gravatar apta para este perfil. No hicimos cambios.");
+  };
+
+  const handleGravatarRefresh = async () => {
+    try {
+      const refreshedProfile = await refreshGravatar.mutateAsync();
+      syncProfileAvatar(refreshedProfile.avatarUrl);
+      setSelectedAvatarSource("gravatar");
+      await profile.refetch();
+      await gravatar.refetch();
+      setNotice("Actualizamos tu foto desde Gravatar.");
+    } catch {
+      setNotice("No pudimos actualizar Gravatar. Verifica que exista una imagen pública asociada a tu correo.");
+    }
   };
 
   const handleDelete = async () => {
@@ -184,8 +206,9 @@ export default function Account() {
             <div className="account-avatar-sources__choices">
               {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><img src={source.avatarUrl} alt="" /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
               {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
-              {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
+              {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : isUsingGravatar ? <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarRefresh} disabled={isSaving}><span className="account-avatar-source__mono">G</span><span>{refreshGravatar.isPending ? "Actualizando…" : "Actualizar Gravatar"}</span></button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
             </div>
+            {gravatar.data?.available && isUsingGravatar && <button type="button" className="account-text-button" onClick={handleGravatarRefresh} disabled={isSaving}>{refreshGravatar.isPending ? "Actualizando Gravatar…" : "Actualizar foto Gravatar"}</button>}
             <div className="account-avatar-preview" aria-live="polite">
               <div className="account-avatar-preview__image" aria-hidden={!previewAvatarUrl}>
                 {previewAvatarUrl ? <img src={previewAvatarUrl} alt={`Vista previa ampliada de ${previewAvatarLabel}`} /> : <span>{previewAvatarSource === "gravatar" ? "G" : initials(profileName)}</span>}

@@ -811,3 +811,8 @@
 - [x] Obtener una miniatura pública verificable de DJXYrRUyP8B y alojarla como activo estático del proyecto.
 - [x] Mostrar la miniatura en la tarjeta de acceso directo sin reintroducir el iframe ni el overlay externo.
 - [x] Añadir regresión, validar escritorio y móvil, y publicar el ajuste.
+
+# Corrección de actualización de avatar Gravatar
+- [x] Auditar la selección, generación de URL, guardado y refresco visual de la foto Gravatar en `/cuenta`.
+- [x] Contrastar la implementación con la documentación oficial de Gravatar y aplicar los requisitos faltantes sin exponer datos personales.
+- [x] Añadir regresiones, validar la actualización del avatar y publicar la corrección.

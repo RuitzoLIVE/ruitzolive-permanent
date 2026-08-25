@@ -123,6 +123,26 @@ describe("auth.saveProfile", () => {
     await expect(appRouter.createCaller(ctx).auth.saveProfile({ displayName: "Nuevo", avatarSource: "discord" })).rejects.toThrow("AVATAR_SOURCE_UNAVAILABLE");
     expect(save).not.toHaveBeenCalled();
   });
+
+  it("persiste Gravatar tras confirmar que la imagen pública existe", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      identities: [],
+    } as never);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ "content-type": "image/jpeg" }) }));
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.saveProfile({ displayName: "Ruitzo", avatarSource: "gravatar" });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", {
+      displayName: "Ruitzo",
+      nickname: null,
+      avatarSource: "gravatar",
+    });
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("auth.selectAvatarSource", () => {
@@ -190,6 +210,19 @@ describe("auth.selectAvatarSource", () => {
       available: true,
       avatarUrl: db.getGravatarUrl("owner@example.com"),
     });
+    vi.unstubAllGlobals();
+  });
+
+  it("revalida Gravatar y devuelve una URL versionada para evitar una foto cacheada", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({ openId: "google:profile-owner", email: "owner@example.com" } as never);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ "content-type": "image/jpeg" }) }));
+    const refreshed = { openId: "google:profile-owner", avatarSource: "gravatar", avatarUrl: db.getGravatarUrl("owner@example.com", 256, 1724500000000) };
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue(refreshed as never);
+
+    const { ctx } = contextFor();
+    await expect(appRouter.createCaller(ctx).auth.refreshGravatarAvatar()).resolves.toEqual(refreshed);
+    expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "gravatar" });
+    expect(new URL(refreshed.avatarUrl).searchParams.get("v")).toBe("1724500000000");
     vi.unstubAllGlobals();
   });
 });

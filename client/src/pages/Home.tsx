@@ -179,12 +179,18 @@ export default function Home() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [activeTag, setActiveTag] = useState("Todos");
   const [query, setQuery] = useState("");
-  const [sessionProfile] = useState(() => {
+  const readSessionProfile = () => {
     if (typeof window === "undefined") return null;
     const stored = window.sessionStorage.getItem("ruitzolive-profile-toggle");
     if (!stored) return null;
     try { return JSON.parse(stored) as { avatarUrl?: string; signedIn?: boolean }; } catch { return null; }
-  });
+  };
+  const [sessionProfile, setSessionProfile] = useState(readSessionProfile);
+  useEffect(() => {
+    const syncProfileToggle = () => setSessionProfile(readSessionProfile());
+    window.addEventListener("ruitzolive-profile-updated", syncProfileToggle);
+    return () => window.removeEventListener("ruitzolive-profile-updated", syncProfileToggle);
+  }, []);
   const visiblePosts = useMemo(() => posts.filter((post) => {
     const matchesTag = activeTag === "Todos" || post.tags.includes(activeTag);
     const haystack = `${post.title} ${post.excerpt} ${post.tags.join(" ")}`.toLowerCase();

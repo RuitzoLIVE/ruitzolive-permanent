@@ -149,7 +149,9 @@ export async function getAccountProfile(userOpenId: string) {
   const selectedProviderAvatar = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch"
     ? identities.find(identity => identity.provider === user.avatarSource)?.providerAvatarUrl ?? null
     : null;
-  const gravatarUrl = user.avatarSource === "gravatar" && user.email ? getGravatarUrl(user.email) : null;
+  const gravatarUrl = user.avatarSource === "gravatar" && user.email
+    ? getGravatarUrl(user.email, 256, user.updatedAt.getTime())
+    : null;
   const avatarUrl = user.avatarSource === "custom"
     ? user.avatarUrl
     : selectedProviderAvatar ?? gravatarUrl ?? user.avatarUrl ?? providerAvatarUrl;
@@ -180,9 +182,11 @@ export async function getAccountProfile(userOpenId: string) {
   };
 }
 
-export function getGravatarUrl(email: string, size = 256): string {
+export function getGravatarUrl(email: string, size = 256, revision?: number): string {
   const hash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
-  return `https://gravatar.com/avatar/${hash}?s=${size}&r=g&d=404`;
+  const params = new URLSearchParams({ s: String(size), r: "g", d: "404" });
+  if (revision) params.set("v", String(revision));
+  return `https://gravatar.com/avatar/${hash}?${params.toString()}`;
 }
 
 export async function updateAccountProfile(userOpenId: string, input: {

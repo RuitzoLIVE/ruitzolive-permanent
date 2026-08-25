@@ -10,7 +10,10 @@ vi.mock("@/components/SiteFooter", () => ({
 }));
 
 describe("Home mobile navigation", () => {
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    window.sessionStorage.clear();
+  });
 
   it("opens the mobile menu and keeps the exclusive notification access next to it", () => {
     render(<ThemeProvider><Home /></ThemeProvider>);
@@ -39,5 +42,24 @@ describe("Home mobile navigation", () => {
     expect(screen.getByRole("dialog", { name: "Notificaciones" })).not.toBeNull();
     expect(screen.getByText("CONTENIDO NUEVO")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Ver" }).getAttribute("href")).toContain("NuevoFotodePerfildeIG");
+  });
+
+  it("updates the profile toggle immediately when the saved Gravatar URL changes", () => {
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({
+      avatarUrl: "https://gravatar.com/avatar/hash?v=1",
+      signedIn: true,
+    }));
+    render(<ThemeProvider><Home /></ThemeProvider>);
+
+    const profileLink = screen.getByRole("link", { name: "Abrir tu cuenta" });
+    expect(profileLink.querySelector("img")?.getAttribute("src")).toContain("v=1");
+
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({
+      avatarUrl: "https://gravatar.com/avatar/hash?v=2",
+      signedIn: true,
+    }));
+    fireEvent(window, new Event("ruitzolive-profile-updated"));
+
+    expect(profileLink.querySelector("img")?.getAttribute("src")).toContain("v=2");
   });
 });

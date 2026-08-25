@@ -317,6 +317,11 @@ export const appRouter = router({
       const available = await hasGravatar(profile.email);
       return { available, avatarUrl: available ? avatarUrl : null };
     }),
+    refreshGravatarAvatar: protectedProcedure.mutation(async ({ ctx }) => {
+      const profile = await getAccountProfile(ctx.user.openId);
+      if (!profile?.email || !(await hasGravatar(profile.email))) throw new Error("GRAVATAR_UNAVAILABLE");
+      return updateAccountProfile(ctx.user.openId, { avatarSource: "gravatar" });
+    }),
     selectAvatarSource: protectedProcedure.input(avatarSourceInput).mutation(async ({ ctx, input }) => {
       const profile = await getAccountProfile(ctx.user.openId);
       await assertAvatarSourceAvailable(profile, input.source);

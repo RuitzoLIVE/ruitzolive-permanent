@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const saveProfile = vi.hoisted(() => vi.fn().mockResolvedValue({ openId: "google:owner" }));
+const refreshGravatarAvatar = vi.hoisted(() => vi.fn().mockResolvedValue({ openId: "google:owner", avatarUrl: "https://gravatar.com/avatar/hash?v=2" }));
 const profileData = vi.hoisted(() => ({ name: "Ruitzo", displayName: "Ruitzo", nickname: "", avatarSource: null, avatarUrl: null, avatarKey: null, customAvatarUrl: null, bannerUrl: null, availableAvatarSources: [] }));
 
 vi.mock("@/_core/hooks/useAuth", () => ({
@@ -40,6 +41,7 @@ vi.mock("@/lib/trpc", () => ({
       uploadProfileImage: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       resetProfileImage: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       checkGravatar: { useQuery: () => ({ data: { available: false }, refetch: vi.fn(), isFetching: false }) },
+      refreshGravatarAvatar: { useMutation: () => ({ mutateAsync: refreshGravatarAvatar, isPending: false }) },
       deleteAccount: { useMutation: () => ({ mutateAsync: vi.fn() }) },
     },
   },
@@ -91,5 +93,21 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(screen.getByText("Vinculada")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desvincular cuenta de Google" })).toBeTruthy();
     expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(2);
+  });
+
+  it("ofrece actualizar Gravatar y sincroniza la foto de la sesión al confirmar la nueva imagen", async () => {
+    profileData.avatarSource = "gravatar" as never;
+    (profileData as { avatarUrl: string | null }).avatarUrl = "https://gravatar.com/avatar/hash?v=1";
+    const dispatch = vi.spyOn(window, "dispatchEvent");
+
+    render(<Account />);
+    fireEvent.click(screen.getByRole("button", { name: /Actualizar Gravatar/ }));
+
+    await waitFor(() => expect(refreshGravatarAvatar).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(window.sessionStorage.getItem("ruitzolive-profile-toggle") ?? "{}")).toEqual({
+      avatarUrl: "https://gravatar.com/avatar/hash?v=2",
+      signedIn: true,
+    });
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "ruitzolive-profile-updated" }));
   });
 });
