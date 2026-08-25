@@ -5,7 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 const saveProfile = vi.hoisted(() => vi.fn().mockResolvedValue({ openId: "google:owner" }));
 const refreshGravatarAvatar = vi.hoisted(() => vi.fn().mockResolvedValue({ openId: "google:owner", avatarUrl: "https://gravatar.com/avatar/hash?v=2" }));
-const profileData = vi.hoisted(() => ({ name: "Ruitzo", displayName: "Ruitzo", nickname: "", avatarSource: null, avatarUrl: null, avatarKey: null, customAvatarUrl: null, bannerUrl: null, availableAvatarSources: [] }));
+const identitiesData = vi.hoisted(() => [{ provider: "google" }]);
+const profileData = vi.hoisted(() => ({ name: "Ruitzo", displayName: "Ruitzo", nickname: "", avatarSource: null, avatarUrl: null, avatarDecorationUrl: null, avatarKey: null, customAvatarUrl: null, bannerUrl: null, availableAvatarSources: [] }));
 
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => ({ user: { name: "Ruitzo", email: "ruitzolive@example.com" }, loading: false, logout: vi.fn() }),
@@ -34,7 +35,7 @@ vi.mock("@/lib/trpc", () => ({
   trpc: {
     useUtils: () => ({ auth: { me: { invalidate: vi.fn() } } }),
     auth: {
-      identities: { useQuery: () => ({ data: [{ provider: "google" }], refetch: vi.fn() }) },
+      identities: { useQuery: () => ({ data: identitiesData, refetch: vi.fn() }) },
       profile: { useQuery: () => ({ data: profileData, isLoading: false, refetch: vi.fn() }) },
       unlinkIdentity: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       saveProfile: { useMutation: () => ({ mutateAsync: saveProfile, isPending: false }) },
@@ -53,6 +54,8 @@ describe("confirmación temporal de guardado de perfil", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    identitiesData.splice(0, identitiesData.length, { provider: "google" });
+    Object.assign(profileData, { name: "Ruitzo", displayName: "Ruitzo", nickname: "", avatarSource: null, avatarUrl: null, avatarDecorationUrl: null, avatarKey: null, customAvatarUrl: null, bannerUrl: null, availableAvatarSources: [] });
   });
 
   it("muestra un aviso temporal accesible después de guardar cambios", async () => {
@@ -106,8 +109,26 @@ describe("confirmación temporal de guardado de perfil", () => {
     await waitFor(() => expect(refreshGravatarAvatar).toHaveBeenCalledTimes(1));
     expect(JSON.parse(window.sessionStorage.getItem("ruitzolive-profile-toggle") ?? "{}")).toEqual({
       avatarUrl: "https://gravatar.com/avatar/hash?v=2",
+      avatarDecorationUrl: null,
       signedIn: true,
     });
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "ruitzolive-profile-updated" }));
+  });
+
+  it("muestra la decoración oficial de Discord en la vista previa y ofrece reautorizar para actualizarla", () => {
+    identitiesData.splice(0, identitiesData.length, { provider: "discord" });
+    Object.assign(profileData, {
+      avatarSource: "discord",
+      avatarUrl: "https://cdn.example/discord-avatar.png",
+      avatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/decoration_asset.png?size=256&passthrough=true",
+      availableAvatarSources: [{ provider: "discord", label: "Discord", avatarUrl: "https://cdn.example/discord-avatar.png", avatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/decoration_asset.png?size=256&passthrough=true" }],
+    });
+
+    render(<Account />);
+
+    expect(screen.getByRole("link", { name: /Actualizar desde Discord/ }).getAttribute("href")).toBe("/api/auth/discord/start?mode=link");
+    const decorations = document.querySelectorAll(".avatar-with-decoration__decoration");
+    expect(decorations.length).toBeGreaterThanOrEqual(2);
+    expect(decorations[0]?.getAttribute("src")).toContain("avatar-decoration-presets/decoration_asset.png");
   });
 });

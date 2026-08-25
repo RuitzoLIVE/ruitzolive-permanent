@@ -843,3 +843,10 @@
 - [x] Diagnosticar que la primera comprobación ocurrió antes de que la versión publicada terminara de actualizarse.
 - [x] Confirmar que el archivo oculto y la ruta explícita se incluyen en el artefacto publicado sin requerir cambios adicionales.
 - [x] Verificar públicamente que `/.well-known/discord` responde con el token exacto y `Content-Type: text/plain`.
+
+# Fuente automática de avatar Discord
+- [x] Auditar la identidad Discord vinculada, la URL de avatar disponible y la selección actual de fuentes en `/cuenta`.
+- [x] Permitir usar y actualizar de forma segura la foto Discord como avatar principal, con fallback cuando no exista imagen válida.
+- [x] Sincronizar el avatar seleccionado con la cabecera, añadir regresiones, validar en escritorio y móvil, y publicar la mejora.
+- [x] Consultar la documentación oficial de Discord sobre `avatar_decoration_data` y confirmar qué datos expone el flujo OAuth de usuario.
+- [x] Mostrar la decoración del avatar únicamente cuando Discord la entregue de forma verificable; conservar un avatar sin ornamento como fallback.

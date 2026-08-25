@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
 import AppearancePanel from "@/components/AppearancePanel";
+import AvatarWithDecoration from "@/components/AvatarWithDecoration";
 import {
   ArrowUpRight,
   BellDot,
@@ -183,7 +184,7 @@ export default function Home() {
     if (typeof window === "undefined") return null;
     const stored = window.sessionStorage.getItem("ruitzolive-profile-toggle");
     if (!stored) return null;
-    try { return JSON.parse(stored) as { avatarUrl?: string; signedIn?: boolean }; } catch { return null; }
+    try { return JSON.parse(stored) as { avatarUrl?: string; avatarDecorationUrl?: string; signedIn?: boolean }; } catch { return null; }
   };
   const [sessionProfile, setSessionProfile] = useState(readSessionProfile);
   useEffect(() => {
@@ -212,7 +213,7 @@ export default function Home() {
             <button className="notifications-toggle focus-ring" type="button" aria-label="Abrir notificaciones de contenido" aria-controls="content-notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog" onClick={() => { setNotificationsOpen(open => !open); setMenuOpen(false); }}><BellDot size={19} aria-hidden="true" /></button>
             {notificationsOpen && <NotificationsPanel onClose={() => setNotificationsOpen(false)} />}
           </div>
-          <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <img src={sessionProfile.avatarUrl} alt="" /> : <UserRound size={19} aria-hidden="true" />}</Link>
+          <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <AvatarWithDecoration className="profile-toggle__avatar" avatarUrl={sessionProfile.avatarUrl} decorationUrl={sessionProfile.avatarDecorationUrl} /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
             <div className="masthead__appearance-entry"><AppearancePanel /></div>

@@ -123,6 +123,7 @@ export async function linkAccountIdentity(input: {
   providerUsername?: string | null;
   providerEmail?: string | null;
   providerAvatarUrl?: string | null;
+  providerAvatarDecorationUrl?: string | null;
 }): Promise<AccountIdentity> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
@@ -134,6 +135,7 @@ export async function linkAccountIdentity(input: {
     providerUsername: input.providerUsername ?? null,
     providerEmail: input.providerEmail ?? null,
     providerAvatarUrl: input.providerAvatarUrl ?? null,
+    providerAvatarDecorationUrl: input.providerAvatarDecorationUrl ?? null,
     updatedAt: new Date(),
   }});
   const linked = await getIdentityByProviderAccount(input.provider, input.providerAccountId);
@@ -146,8 +148,12 @@ export async function getAccountProfile(userOpenId: string) {
   if (!user) return undefined;
   const identities = await getAccountIdentities(userOpenId);
   const providerAvatarUrl = identities.find(identity => Boolean(identity.providerAvatarUrl))?.providerAvatarUrl ?? null;
-  const selectedProviderAvatar = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch"
-    ? identities.find(identity => identity.provider === user.avatarSource)?.providerAvatarUrl ?? null
+  const selectedProviderIdentity = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch"
+    ? identities.find(identity => identity.provider === user.avatarSource) ?? null
+    : null;
+  const selectedProviderAvatar = selectedProviderIdentity?.providerAvatarUrl ?? null;
+  const avatarDecorationUrl = user.avatarSource === "discord" && selectedProviderAvatar
+    ? selectedProviderIdentity?.providerAvatarDecorationUrl ?? null
     : null;
   const gravatarUrl = user.avatarSource === "gravatar" && user.email
     ? getGravatarUrl(user.email, 256, user.updatedAt.getTime())
@@ -171,12 +177,14 @@ export async function getAccountProfile(userOpenId: string) {
     avatarUrl,
     customAvatarUrl: user.avatarUrl,
     avatarSource,
+    avatarDecorationUrl,
     availableAvatarSources: identities
       .filter(identity => (identity.provider === "google" || identity.provider === "discord" || identity.provider === "twitch") && Boolean(identity.providerAvatarUrl))
       .map(identity => ({
         provider: identity.provider,
         label: identity.provider === "google" ? "Google" : identity.provider === "discord" ? "Discord" : "Twitch",
         avatarUrl: identity.providerAvatarUrl!,
+        avatarDecorationUrl: identity.provider === "discord" ? identity.providerAvatarDecorationUrl : null,
       })),
     identities,
   };

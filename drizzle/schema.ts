@@ -33,6 +33,7 @@ export const accountIdentities = mysqlTable("account_identities", {
   providerUsername: varchar("providerUsername", { length: 191 }),
   providerEmail: varchar("providerEmail", { length: 320 }),
   providerAvatarUrl: varchar("providerAvatarUrl", { length: 500 }),
+  providerAvatarDecorationUrl: varchar("providerAvatarDecorationUrl", { length: 500 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({

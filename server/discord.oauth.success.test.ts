@@ -47,7 +47,7 @@ describe("Discord OAuth successful callback", () => {
       if (url.endsWith("/oauth2/token")) {
         return new Response(JSON.stringify({ access_token: "discord-access", token_type: "Bearer" }), { status: 200 });
       }
-      return new Response(JSON.stringify({ id: "123", username: "Ruitzo", global_name: "RuitzoLIVE", email: "user@example.com", verified: true }), { status: 200 });
+      return new Response(JSON.stringify({ id: "123", username: "Ruitzo", global_name: "RuitzoLIVE", email: "user@example.com", avatar: "avatar-hash", avatar_decoration_data: { sku_id: "123456789", asset: "decoration_asset" }, verified: true }), { status: 200 });
     });
 
     await routes.get("/api/auth/discord/callback")!({
@@ -63,8 +63,54 @@ describe("Discord OAuth successful callback", () => {
       email: "user@example.com",
       loginMethod: "discord",
     }));
+    expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({
+      provider: "discord",
+      providerAvatarUrl: "https://cdn.discordapp.com/avatars/123/avatar-hash.png?size=256",
+      providerAvatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/decoration_asset.png?size=256&passthrough=true",
+    }));
     expect(createSessionToken).toHaveBeenCalledWith("discord:123", expect.objectContaining({ expiresInMs: expect.any(Number) }));
     expect(res.sessionCookie).toBe("discord-session-token");
     expect(res.redirectLocation).toBe("/cuenta");
+  });
+
+  it("conserva el avatar estándar sin decoración cuando Discord no entrega ese dato opcional", async () => {
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerDiscordOAuthRoutes(app);
+    const res = responseDouble();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: URL | RequestInfo) => {
+      if (String(input).endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "discord-access", token_type: "Bearer" }), { status: 200 });
+      return new Response(JSON.stringify({ id: "124", username: "SinDecoracion", avatar: "base-avatar" }), { status: 200 });
+    });
+
+    await routes.get("/api/auth/discord/callback")!({
+      query: { code: "one-time-code", state: "expected-state" },
+      headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: "__Host-discord_oauth_state=expected-state" },
+      protocol: "https",
+    }, res);
+
+    expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({
+      providerAvatarUrl: "https://cdn.discordapp.com/avatars/124/base-avatar.png?size=256",
+      providerAvatarDecorationUrl: null,
+    }));
+  });
+
+  it("descarta un asset de decoración con caracteres no permitidos", async () => {
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerDiscordOAuthRoutes(app);
+    const res = responseDouble();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: URL | RequestInfo) => {
+      if (String(input).endsWith("/oauth2/token")) return new Response(JSON.stringify({ access_token: "discord-access", token_type: "Bearer" }), { status: 200 });
+      return new Response(JSON.stringify({ id: "125", username: "AssetNoSeguro", avatar: "base-avatar", avatar_decoration_data: { asset: "../outside" } }), { status: 200 });
+    });
+
+    await routes.get("/api/auth/discord/callback")!({
+      query: { code: "one-time-code", state: "expected-state" },
+      headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: "__Host-discord_oauth_state=expected-state" },
+      protocol: "https",
+    }, res);
+
+    expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({ providerAvatarDecorationUrl: null }));
   });
 });

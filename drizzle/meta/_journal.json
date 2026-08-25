@@ -50,6 +50,13 @@
       "when": 1787471381437,
       "tag": "0006_nosy_mister_fear",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1787686591243,
+      "tag": "0007_white_gravity",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
+import AvatarWithDecoration from "@/components/AvatarWithDecoration";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -44,7 +45,8 @@ export default function Account() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const linked = params.get("linked");
-    if (linked && linked in labels) setNotice(`Tu cuenta de ${labels[linked]} quedó vinculada a este perfil.`);
+    if (linked === "discord") setNotice("Tu identidad de Discord quedó vinculada y sus datos de perfil se actualizaron.");
+    else if (linked && linked in labels) setNotice(`Tu cuenta de ${labels[linked]} quedó vinculada a este perfil.`);
     const error = params.get("authError");
     if (error === "google_already_linked") setNotice("Esa cuenta de Google ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "discord_already_linked") setNotice("Esa cuenta de Discord ya está vinculada a otro perfil. No hicimos cambios.");
@@ -58,7 +60,7 @@ export default function Account() {
     setDisplayName(profile.data.displayName ?? profile.data.name ?? "");
     setNickname(profile.data.nickname ?? "");
     setSelectedAvatarSource((profile.data.avatarSource as AvatarSource | null) ?? null);
-    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: profile.data.avatarUrl ?? null, signedIn: true }));
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: profile.data.avatarUrl ?? null, avatarDecorationUrl: profile.data.avatarDecorationUrl ?? null, signedIn: true }));
   }, [profile.data]);
 
   useEffect(() => {
@@ -72,6 +74,7 @@ export default function Account() {
   const linkedProviders = new Set((identities.data ?? []).map(identity => identity.provider));
   const profileName = profile.data?.displayName || profile.data?.name || user.name || "Usuario de RuitzoLIVE";
   const profileAvatar = profile.data?.avatarUrl;
+  const profileAvatarDecoration = profile.data?.avatarDecorationUrl ?? null;
   const avatarSources = profile.data?.availableAvatarSources ?? [];
   const previewAvatarSource = selectedAvatarSource ?? (profile.data?.avatarSource as AvatarSource | null);
   const previewAvatarUrl = previewAvatarSource === "custom"
@@ -79,6 +82,9 @@ export default function Account() {
     : previewAvatarSource === "gravatar"
       ? (profile.data?.avatarSource === "gravatar" ? profile.data.avatarUrl : gravatar.data?.avatarUrl ?? null)
       : avatarSources.find(source => source.provider === previewAvatarSource)?.avatarUrl ?? profileAvatar ?? null;
+  const previewAvatarDecoration = previewAvatarSource === "discord"
+    ? avatarSources.find(source => source.provider === "discord")?.avatarDecorationUrl ?? null
+    : null;
   const previewAvatarLabel = previewAvatarSource === "gravatar"
     ? "Gravatar"
     : previewAvatarSource === "custom"
@@ -92,8 +98,8 @@ export default function Account() {
     || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null);
   const isUsingGravatar = selectedAvatarSource === "gravatar" || profile.data?.avatarSource === "gravatar";
 
-  const syncProfileAvatar = (avatarUrl?: string | null) => {
-    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: avatarUrl ?? null, signedIn: true }));
+  const syncProfileAvatar = (avatarUrl?: string | null, avatarDecorationUrl?: string | null) => {
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: avatarUrl ?? null, avatarDecorationUrl: avatarDecorationUrl ?? null, signedIn: true }));
     window.dispatchEvent(new Event("ruitzolive-profile-updated"));
   };
 
@@ -129,7 +135,7 @@ export default function Account() {
   const handleSaveProfile = async () => {
     try {
       const savedProfile = await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource });
-      syncProfileAvatar(savedProfile.avatarUrl);
+      syncProfileAvatar(savedProfile.avatarUrl, savedProfile.avatarDecorationUrl);
       await profile.refetch();
       setNotice("Los cambios de tu perfil fueron guardados.");
       setSaveFeedback("success");
@@ -149,7 +155,7 @@ export default function Account() {
   const handleGravatarRefresh = async () => {
     try {
       const refreshedProfile = await refreshGravatar.mutateAsync();
-      syncProfileAvatar(refreshedProfile.avatarUrl);
+      syncProfileAvatar(refreshedProfile.avatarUrl, refreshedProfile.avatarDecorationUrl);
       setSelectedAvatarSource("gravatar");
       await profile.refetch();
       await gravatar.refetch();
@@ -191,7 +197,7 @@ export default function Account() {
           <input ref={bannerInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => handleImage(event, "banner")} />
           <div className="account-profile__identity">
             <button type="button" className="account-avatar account-avatar--editable" onClick={() => avatarInput.current?.click()} aria-label="Cambiar foto de perfil" disabled={isSaving}>
-              {profileAvatar ? <img src={profileAvatar} alt="" /> : <span>{initials(profileName)}</span>}<span className="account-avatar__edit"><ImagePlus size={14} /></span>
+              <AvatarWithDecoration className="account-avatar__media" avatarUrl={profileAvatar} decorationUrl={profileAvatarDecoration} fallback={initials(profileName)} /><span className="account-avatar__edit"><ImagePlus size={14} /></span>
             </button>
             <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => handleImage(event, "avatar")} />
             <div><p className="account-profile__label" id="profile-customization-title">IDENTIDAD VISIBLE</p><h2>{profileName}</h2><p>{profile.data?.nickname ? `@${profile.data.nickname}` : "Sin apodo visible"}</p></div>
@@ -204,14 +210,14 @@ export default function Account() {
           <section className="account-avatar-sources" aria-labelledby="avatar-source-title">
             <div><p className="account-profile__label">ORIGEN DE LA FOTO</p><h3 id="avatar-source-title">Elige una imagen disponible</h3></div>
             <div className="account-avatar-sources__choices">
-              {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><img src={source.avatarUrl} alt="" /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
+              {avatarSources.map(source => <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><AvatarWithDecoration className="account-avatar-source__image" avatarUrl={source.avatarUrl} decorationUrl={source.provider === "discord" ? source.avatarDecorationUrl : null} /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
               {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
               {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : isUsingGravatar ? <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarRefresh} disabled={isSaving}><span className="account-avatar-source__mono">G</span><span>{refreshGravatar.isPending ? "Actualizando…" : "Actualizar Gravatar"}</span></button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
             </div>
             {gravatar.data?.available && isUsingGravatar && <button type="button" className="account-text-button" onClick={handleGravatarRefresh} disabled={isSaving}>{refreshGravatar.isPending ? "Actualizando Gravatar…" : "Actualizar foto Gravatar"}</button>}
             <div className="account-avatar-preview" aria-live="polite">
               <div className="account-avatar-preview__image" aria-hidden={!previewAvatarUrl}>
-                {previewAvatarUrl ? <img src={previewAvatarUrl} alt={`Vista previa ampliada de ${previewAvatarLabel}`} /> : <span>{previewAvatarSource === "gravatar" ? "G" : initials(profileName)}</span>}
+                <AvatarWithDecoration avatarUrl={previewAvatarUrl} decorationUrl={previewAvatarDecoration} alt={`Vista previa ampliada de ${previewAvatarLabel}`} fallback={previewAvatarSource === "gravatar" ? "G" : initials(profileName)} />
               </div>
               <div>
                 <p className="account-profile__label">VISTA PREVIA AMPLIADA</p>
@@ -219,7 +225,7 @@ export default function Account() {
                 <p>{hasPendingProfileChanges ? "Esta foto se aplicará cuando guardes los cambios." : "Esta es la foto actualmente visible en tu perfil."}</p>
               </div>
             </div>
-            <p className="account-avatar-sources__privacy">Solo se muestran fotos que existan en tus identidades vinculadas. Gravatar se consulta únicamente si lo solicitas y no guardamos su hash.</p>
+            <p className="account-avatar-sources__privacy">Solo se muestran fotos que existan en tus identidades vinculadas. La decoración aparece únicamente cuando Discord la entrega durante la autorización; Gravatar se consulta solo si lo solicitas y no guardamos su hash.</p>
           </section>
           <div className="account-form-actions account-form-actions--final">
             <button type="button" className="account-action" onClick={handleSaveProfile} disabled={isSaving || !hasPendingProfileChanges}>{saveProfile.isPending ? "Guardando..." : "Guardar cambios del perfil"}</button>
@@ -235,7 +241,7 @@ export default function Account() {
         <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2></div><BadgeCheck size={22} aria-hidden="true" /></div>
           <div className="account-identity-list" aria-label="Identidades vinculadas">
             <div className="account-identity"><div><strong>Perfil actual</strong><small>{profileName}{user.email ? ` · ${user.email}` : ""}</small></div><span className="account-status"><Check size={14} /> Activo</span></div>
-            {providers.map(provider => linkedProviders.has(provider) ? <div className="account-identity account-identity--linked" key={provider}><div><strong>{labels[provider]}</strong><small>Cuenta de {labels[provider]} vinculada</small></div><div className="account-identity__actions"><span className="account-status" role="status"><BadgeCheck size={15} aria-hidden="true" /> Vinculada</span><button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : "Desvincular"}</button></div></div> : <div className="account-identity" key={provider}><div><strong>{labels[provider]}</strong><small>No vinculada a este perfil</small></div><a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={16} /> Vincular {labels[provider]} <ArrowUpRight size={14} /></a></div>)}
+            {providers.map(provider => linkedProviders.has(provider) ? <div className="account-identity account-identity--linked" key={provider}><div><strong>{labels[provider]}</strong><small>Cuenta de {labels[provider]} vinculada</small></div><div className="account-identity__actions"><span className="account-status" role="status"><BadgeCheck size={15} aria-hidden="true" /> Vinculada</span>{provider === "discord" && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}<button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : "Desvincular"}</button></div></div> : <div className="account-identity" key={provider}><div><strong>{labels[provider]}</strong><small>No vinculada a este perfil</small></div><a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={16} /> Vincular {labels[provider]} <ArrowUpRight size={14} /></a></div>)}
           </div>
           <div className="login-legal"><ShieldCheck size={16} aria-hidden="true" /><p>Tu sesión se mantiene hasta que elijas cerrarla. Vincular un proveedor no reemplaza tu sesión actual; si ya pertenece a otro perfil, se conserva sin cambios.</p></div>
         </section>

@@ -1,0 +1,1 @@
+ALTER TABLE `account_identities` ADD `providerAvatarDecorationUrl` varchar(500);

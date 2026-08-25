@@ -180,6 +180,21 @@ describe("auth.selectAvatarSource", () => {
     expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "twitch" });
   });
 
+  it("permite seleccionar Discord cuando hay avatar base, aunque no haya decoración", async () => {
+    vi.spyOn(db, "getAccountProfile").mockResolvedValue({
+      openId: "google:profile-owner",
+      email: "owner@example.com",
+      avatarKey: null,
+      identities: [{ provider: "discord", providerAvatarUrl: "https://cdn.example/discord-avatar.png", providerAvatarDecorationUrl: null }],
+    } as never);
+    const save = vi.spyOn(db, "updateAccountProfile").mockResolvedValue({ openId: "google:profile-owner" } as never);
+
+    const { ctx } = contextFor();
+    await appRouter.createCaller(ctx).auth.selectAvatarSource({ source: "discord" });
+
+    expect(save).toHaveBeenCalledWith("google:profile-owner", { avatarSource: "discord" });
+  });
+
   it("rechaza una fuente de proveedor sin foto en la cuenta autenticada", async () => {
     vi.spyOn(db, "getAccountProfile").mockResolvedValue({
       openId: "google:profile-owner",

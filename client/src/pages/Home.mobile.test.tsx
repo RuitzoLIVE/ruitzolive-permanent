@@ -44,22 +44,26 @@ describe("Home mobile navigation", () => {
     expect(screen.getByRole("link", { name: "Ver" }).getAttribute("href")).toContain("NuevoFotodePerfildeIG");
   });
 
-  it("updates the profile toggle immediately when the saved Gravatar URL changes", () => {
+  it("updates the profile toggle immediately when the saved avatar and decoration change", () => {
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({
       avatarUrl: "https://gravatar.com/avatar/hash?v=1",
+      avatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/first.png",
       signedIn: true,
     }));
     render(<ThemeProvider><Home /></ThemeProvider>);
 
     const profileLink = screen.getByRole("link", { name: "Abrir tu cuenta" });
     expect(profileLink.querySelector("img")?.getAttribute("src")).toContain("v=1");
+    expect(profileLink.querySelector(".avatar-with-decoration__decoration")?.getAttribute("src")).toContain("first.png");
 
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({
       avatarUrl: "https://gravatar.com/avatar/hash?v=2",
+      avatarDecorationUrl: "https://cdn.discordapp.com/avatar-decoration-presets/second.png",
       signedIn: true,
     }));
     fireEvent(window, new Event("ruitzolive-profile-updated"));
 
     expect(profileLink.querySelector("img")?.getAttribute("src")).toContain("v=2");
+    expect(profileLink.querySelector(".avatar-with-decoration__decoration")?.getAttribute("src")).toContain("second.png");
   });
 });
