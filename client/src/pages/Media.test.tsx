@@ -34,6 +34,10 @@ describe("Archivo multimedia", () => {
     expect(tiktokVideos).toHaveLength(6);
     expect(instagramReels.every(reel => Boolean(reel.title))).toBe(true);
     expect(tiktokVideos.every(video => Boolean(video.title))).toBe(true);
+    expect(instagramReels.every(reel => Boolean(reel.publishedAt && reel.publishedLabel))).toBe(true);
+    expect(tiktokVideos.every(video => Boolean(video.publishedAt && video.publishedLabel))).toBe(true);
+    expect(instagramReels[0]?.id).toBe("DYYvbrwh8A6");
+    expect(tiktokVideos[0]?.id).toBe("7444388130368539960");
     expect(youtubeLongForm).toHaveLength(16);
     expect(youtubeShorts).toHaveLength(13);
     expect(youtubeLongForm.every(video => Boolean(video.title))).toBe(true);
@@ -46,6 +50,9 @@ describe("Archivo multimedia", () => {
     expect(markup).toContain('href="https://www.youtube.com/shorts/Dd0UYQLSz0k"');
     expect(markup).toContain("En serio Paren Con esto....😞 | Lobotomy Dash Random [LVL GD]");
     expect(markup).toContain("QueCojonesTioWTFlolenplanholychit XD");
+    expect(markup).toContain("Brayan asi bn edgy 👀 · clip de @brayanthecrack_");
+    expect(markup).toContain('dateTime="2024-12-04"');
+    expect(markup).toContain("más recientes primero");
   });
 
   it("muestra skeletons accesibles mientras carga y los retira cuando el reproductor responde", () => {
@@ -70,7 +77,7 @@ describe("Archivo multimedia", () => {
 
     act(() => vi.advanceTimersByTime(12_000));
 
-    expect(screen.getByText("Abrir TikTok 1 de RuitzoLIVE").closest("a")?.getAttribute("href")).toBe("https://www.tiktok.com/@ruitzolive/video/7261438867302108421");
+    expect(screen.getByText("Abrir TikTok 1 de RuitzoLIVE").closest("a")?.getAttribute("href")).toBe("https://www.tiktok.com/@ruitzolive/video/7444388130368539960");
     expect(screen.getAllByText("Embed no disponible")).not.toHaveLength(0);
   });
 });

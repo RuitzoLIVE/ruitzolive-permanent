@@ -11,25 +11,27 @@ type YouTubePublication = {
 type SocialPublication = {
   id: string;
   title: string;
+  publishedAt: string;
+  publishedLabel: string;
 };
 
 export const instagramReels: readonly SocialPublication[] = [
-  { id: "DYYvbrwh8A6", title: "Reel de Instagram · 01" },
-  { id: "DUUdb1zDDsj", title: "Reel de Instagram · 02" },
-  { id: "DUCy2jWjYiK", title: "Reel de Instagram · 03" },
-  { id: "DTjuBScDOjl", title: "Reel de Instagram · 04" },
-  { id: "DSeNJPXjCa8", title: "Reel de Instagram · 05" },
-  { id: "DRtQG2ojCiN", title: "Reel de Instagram · 06" },
-  { id: "DJXYrRUyP8B", title: "Reel de Instagram · 07" },
+  { id: "DYYvbrwh8A6", title: "Brayan asi bn edgy 👀 · clip de @brayanthecrack_", publishedAt: "2026-05-16", publishedLabel: "16 MAY" },
+  { id: "DUUdb1zDDsj", title: "Clip de Twitch · @brayanthecrack_", publishedAt: "2026-02-04", publishedLabel: "04 FEB" },
+  { id: "DUCy2jWjYiK", title: "Clip aleatorio de Twitch · @brayanthecrack_", publishedAt: "2026-01-27", publishedLabel: "27 ENE" },
+  { id: "DTjuBScDOjl", title: "Clip de Twitch y Roblox · @brayanthecrack_", publishedAt: "2026-01-16", publishedLabel: "16 ENE" },
+  { id: "DSeNJPXjCa8", title: "Clip aleatorio de Twitch · streamer", publishedAt: "2025-12-19", publishedLabel: "19 DIC 2025" },
+  { id: "DRtQG2ojCiN", title: "Clip aleatorio de Twitch · @brayanthecrack_", publishedAt: "2025-11-30", publishedLabel: "30 NOV 2025" },
+  { id: "DJXYrRUyP8B", title: "CRINGE 100% REAL · clip de @fapparamoar", publishedAt: "2025-05-07", publishedLabel: "07 MAY 2025" },
 ];
 
 export const tiktokVideos: readonly SocialPublication[] = [
-  { id: "7261438867302108421", title: "Fernanflolf pierde la compostura #ytph #fyp #fernanfloo" },
-  { id: "7361543173832969480", title: "#CapCut #ytph_tiktok · Lo más Random que hice xd" },
-  { id: "7444388130368539960", title: "@fapparaclips · #fapparamoar en Twitch | LoCritica" },
-  { id: "7392134105590238469", title: "nose que acabo de hacer · #CapCut #fernanfloo #edit" },
-  { id: "7333768692838239493", title: "De verdad Paren con esto 😭 xdd #geometrydash #lobotomy" },
-  { id: "7319322287772126469", title: "GD LV de los momos #geometrydashlevelmeme" },
+  { id: "7444388130368539960", title: "@fapparaclips · #fapparamoar en Twitch | LoCritica", publishedAt: "2024-12-04", publishedLabel: "04 DIC 2024" },
+  { id: "7392134105590238469", title: "nose que acabo de hacer · #CapCut #fernanfloo #edit", publishedAt: "2024-07-16", publishedLabel: "16 JUL 2024" },
+  { id: "7361543173832969480", title: "#CapCut #ytph_tiktok · Lo más Random que hice xd", publishedAt: "2024-04-24", publishedLabel: "24 ABR 2024" },
+  { id: "7333768692838239493", title: "De verdad Paren con esto 😭 xdd #geometrydash #lobotomy", publishedAt: "2024-02-10", publishedLabel: "10 FEB 2024" },
+  { id: "7319322287772126469", title: "GD LV de los momos #geometrydashlevelmeme", publishedAt: "2024-01-02", publishedLabel: "02 ENE 2024" },
+  { id: "7261438867302108421", title: "Fernanflolf pierde la compostura #ytph #fyp #fernanfloo", publishedAt: "2023-07-30", publishedLabel: "30 JUL 2023" },
 ];
 
 export const youtubeLongForm: readonly YouTubePublication[] = [
@@ -69,6 +71,9 @@ export const youtubeShorts: readonly YouTubePublication[] = [
 
 const videoHref = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 const shortHref = (videoId: string) => `https://www.youtube.com/shorts/${videoId}`;
+const newestFirst = <T extends SocialPublication>(publications: readonly T[]) => [...publications].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+const orderedInstagramReels = newestFirst(instagramReels);
+const orderedTikTokVideos = newestFirst(tiktokVideos);
 
 type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
   frameClassName: string;
@@ -142,7 +147,7 @@ export default function Media() {
           <div>
             <p className="section-kicker"><span className="register-dot" /> Selección pública</p>
             <h1 id="media-title">Archivo <em>multimedia</em></h1>
-            <p>Reels, TikToks y videos publicados por RuitzoLIVE, organizados por plataforma para consultar cada canal sin mezclar formatos.</p>
+            <p>Reels, TikToks y videos publicados por RuitzoLIVE, organizados por plataforma y de más reciente a más antiguo para consultar cada canal sin mezclar formatos.</p>
           </div>
           <a className="media-archive-hero__back" href="/"><ArrowLeft size={16} /> Volver al archivo</a>
         </section>
@@ -155,11 +160,11 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.instagram.com/ruitzolive/" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
           </div>
-          <p className="media-platform__intro">Siete Reels proporcionados por RuitzoLIVE. Cada tarjeta conserva un acceso directo a la publicación original si Instagram limita el reproductor.</p>
+          <p className="media-platform__intro">Siete Reels proporcionados por RuitzoLIVE, ordenados de más reciente a más antiguo. Cada tarjeta conserva un acceso directo a la publicación original si Instagram limita el reproductor.</p>
           <div className="media-instagram-grid">
-            {instagramReels.map((reel, index) => (
+            {orderedInstagramReels.map((reel, index) => (
               <article className="media-post media-post--instagram" key={reel.id}>
-                <div className="media-post__topline"><span>REEL {String(index + 1).padStart(2, "0")}</span><span>INSTAGRAM</span></div>
+                <div className="media-post__topline"><time dateTime={reel.publishedAt}>{reel.publishedLabel}</time><span>INSTAGRAM</span></div>
                 <a className="media-post__title" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>
                 <MediaEmbed
                   frameClassName="media-post__frame media-post__frame--instagram"
@@ -184,11 +189,11 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.tiktok.com/@ruitzolive" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
           </div>
-          <p className="media-platform__intro">Seis videos de TikTok aportados por RuitzoLIVE y resueltos a sus URLs canónicas. Cada publicación mantiene su reproductor, título público y enlace directo de recuperación.</p>
+          <p className="media-platform__intro">Seis videos de TikTok aportados por RuitzoLIVE, resueltos a sus URLs canónicas y ordenados de más reciente a más antiguo. Cada publicación mantiene su reproductor, título público y enlace directo de recuperación.</p>
           <div className="media-tiktok-grid">
-            {tiktokVideos.map((video, index) => (
+            {orderedTikTokVideos.map((video, index) => (
               <article className="media-post media-post--tiktok" key={video.id}>
-                <div className="media-post__topline"><span>TIKTOK {String(index + 1).padStart(2, "0")}</span><span>TIKTOK</span></div>
+                <div className="media-post__topline"><time dateTime={video.publishedAt}>{video.publishedLabel}</time><span>TIKTOK</span></div>
                 <a className="media-post__title" href={`https://www.tiktok.com/@ruitzolive/video/${video.id}`} target="_blank" rel="noreferrer">{video.title}</a>
                 <MediaEmbed
                   frameClassName="media-post__frame media-post__frame--tiktok"
@@ -214,10 +219,10 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.youtube.com/@ruitzolive" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
           </div>
-          <p className="media-platform__intro">29 publicaciones reproducibles verificadas desde las pestañas públicas de videos y Shorts del canal. Cada tarjeta muestra el título original y conserva un enlace directo como alternativa si YouTube limita su reproducción incrustada.</p>
+          <p className="media-platform__intro">29 publicaciones reproducibles verificadas desde las pestañas públicas de videos y Shorts del canal. Cada bloque conserva el orden «Latest» de YouTube, de más reciente a más antiguo; cada tarjeta muestra el título original y un enlace directo si YouTube limita la reproducción incrustada.</p>
 
           <div className="media-subsection">
-            <div className="media-subsection__heading"><h3>Videos</h3><span>{youtubeLongForm.length} publicados</span></div>
+            <div className="media-subsection__heading"><h3>Videos</h3><span>{youtubeLongForm.length} · más recientes primero</span></div>
             <div className="media-youtube-grid">
               {youtubeLongForm.map((video, index) => (
                 <article className="media-post media-post--youtube" key={video.id}>
@@ -242,7 +247,7 @@ export default function Media() {
           </div>
 
           <div className="media-subsection">
-            <div className="media-subsection__heading"><h3>Shorts</h3><span>{youtubeShorts.length} publicados</span></div>
+            <div className="media-subsection__heading"><h3>Shorts</h3><span>{youtubeShorts.length} · más recientes primero</span></div>
             <div className="media-shorts-grid">
               {youtubeShorts.map((short, index) => (
                 <article className="media-post media-post--short" key={short.id}>

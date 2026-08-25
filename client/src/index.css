@@ -378,6 +378,7 @@ button { cursor: pointer; }
 .media-post--tiktok { border-color:color-mix(in srgb,var(--media-platform) 60%,var(--line)); }
 .media-post__topline { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-bottom:1px solid var(--line); color:var(--muted); font:800 .62rem/1 Arial,sans-serif; letter-spacing:.12em; }
 .media-post__topline span:last-child { color:var(--media-platform); }
+.media-post__topline time { white-space:nowrap; }
 .media-post__title { display:block; min-height:4.4em; padding:12px 13px; border-bottom:1px solid color-mix(in srgb,var(--media-platform) 28%,var(--line)); color:var(--paper); font-size:.83rem; font-weight:700; line-height:1.34; text-wrap:balance; transition:background 180ms var(--ease-out, cubic-bezier(.23,1,.32,1)),color 180ms var(--ease-out, cubic-bezier(.23,1,.32,1)); }
 .media-post__title:hover, .media-post__title:focus-visible { color:var(--ink); background:var(--media-platform); }
 .media-post__frame { position:relative; width:100%; overflow:hidden; background:#090909; }

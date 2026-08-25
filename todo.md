@@ -790,3 +790,9 @@
 - [x] Incorporar únicamente URLs de publicaciones que el propietario proporcione o que puedan verificarse públicamente.
 - [x] Verificar y catalogar los 7 Reels de Instagram y los 6 enlaces de TikTok aportados por el propietario.
 - [x] Añadir regresiones, validar la experiencia responsive y publicar la alternativa sin APIs.
+
+# Metadatos y orden cronológico del archivo multimedia
+- [x] Verificar títulos descriptivos y fechas públicas de los Reels de Instagram incorporados.
+- [x] Verificar o conservar de forma transparente las fechas disponibles de TikTok y YouTube.
+- [x] Ordenar cada plataforma por fecha de publicación verificable, sin mezclar catálogos.
+- [x] Añadir regresiones, validar escritorio y móvil, y publicar el catálogo cronológico.
