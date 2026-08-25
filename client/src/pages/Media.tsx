@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowLeft, ArrowUpRight, ExternalLink, Instagram, Play, Youtube } from "lucide-react";
 
@@ -8,7 +8,29 @@ type YouTubePublication = {
   title: string;
 };
 
-export const instagramReels = [{ id: "C4-f6tbL1pF" }] as const;
+type SocialPublication = {
+  id: string;
+  title: string;
+};
+
+export const instagramReels: readonly SocialPublication[] = [
+  { id: "DYYvbrwh8A6", title: "Reel de Instagram · 01" },
+  { id: "DUUdb1zDDsj", title: "Reel de Instagram · 02" },
+  { id: "DUCy2jWjYiK", title: "Reel de Instagram · 03" },
+  { id: "DTjuBScDOjl", title: "Reel de Instagram · 04" },
+  { id: "DSeNJPXjCa8", title: "Reel de Instagram · 05" },
+  { id: "DRtQG2ojCiN", title: "Reel de Instagram · 06" },
+  { id: "DJXYrRUyP8B", title: "Reel de Instagram · 07" },
+];
+
+export const tiktokVideos: readonly SocialPublication[] = [
+  { id: "7261438867302108421", title: "Fernanflolf pierde la compostura #ytph #fyp #fernanfloo" },
+  { id: "7361543173832969480", title: "#CapCut #ytph_tiktok · Lo más Random que hice xd" },
+  { id: "7444388130368539960", title: "@fapparaclips · #fapparamoar en Twitch | LoCritica" },
+  { id: "7392134105590238469", title: "nose que acabo de hacer · #CapCut #fernanfloo #edit" },
+  { id: "7333768692838239493", title: "De verdad Paren con esto 😭 xdd #geometrydash #lobotomy" },
+  { id: "7319322287772126469", title: "GD LV de los momos #geometrydashlevelmeme" },
+];
 
 export const youtubeLongForm: readonly YouTubePublication[] = [
   { id: "0cQVYRpCul0", format: "Video", title: "#fapparamoar en #Twitch | ahora sí diré que..... s3l3f1ltr0L@n0p0r4lf4p xd" },
@@ -51,10 +73,19 @@ const shortHref = (videoId: string) => `https://www.youtube.com/shorts/${videoId
 type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
   frameClassName: string;
   statusLabel: string;
+  fallbackHref?: string;
+  fallbackLabel?: string;
 };
 
-export function MediaEmbed({ frameClassName, statusLabel, onError, onLoad, ...iframeProps }: MediaEmbedProps) {
+export function MediaEmbed({ frameClassName, statusLabel, fallbackHref, fallbackLabel = "Abrir publicación original", onError, onLoad, ...iframeProps }: MediaEmbedProps) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    if (state !== "loading") return;
+
+    const timeoutId = window.setTimeout(() => setState("error"), 12_000);
+    return () => window.clearTimeout(timeoutId);
+  }, [state]);
 
   const handleLoad: React.ReactEventHandler<HTMLIFrameElement> = event => {
     setState("ready");
@@ -74,12 +105,13 @@ export function MediaEmbed({ frameClassName, statusLabel, onError, onLoad, ...if
 
   return (
     <div className={`${frameClassName} media-post__frame--embed is-${state}`} data-embed-state={state} aria-busy={state === "loading"}>
-      <div className="media-embed-placeholder" aria-hidden="true">
+      <div className="media-embed-placeholder" aria-hidden={state !== "error"}>
         <span className="media-embed-placeholder__shimmer" />
         <span className="media-embed-placeholder__eyebrow">Archivo multimedia</span>
         <span className="media-embed-placeholder__line" />
         <span className="media-embed-placeholder__line media-embed-placeholder__line--short" />
         <span className="media-embed-placeholder__label">{state === "error" ? "Embed no disponible" : "Cargando reproductor"}</span>
+        {state === "error" && fallbackHref ? <a className="media-embed-placeholder__recovery" href={fallbackHref} target="_blank" rel="noreferrer">{fallbackLabel} <ExternalLink size={14} /></a> : null}
       </div>
       <iframe {...iframeProps} onLoad={handleLoad} onError={handleError} />
       <span className="sr-only" role="status" aria-live="polite">{statusMessage}</span>
@@ -123,17 +155,20 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.instagram.com/ruitzolive/" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
           </div>
-          <p className="media-platform__intro">Reels públicos verificados desde el perfil de Instagram. Cada tarjeta conserva un acceso directo a su publicación original.</p>
+          <p className="media-platform__intro">Siete Reels proporcionados por RuitzoLIVE. Cada tarjeta conserva un acceso directo a la publicación original si Instagram limita el reproductor.</p>
           <div className="media-instagram-grid">
             {instagramReels.map((reel, index) => (
               <article className="media-post media-post--instagram" key={reel.id}>
                 <div className="media-post__topline"><span>REEL {String(index + 1).padStart(2, "0")}</span><span>INSTAGRAM</span></div>
+                <a className="media-post__title" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>
                 <MediaEmbed
                   frameClassName="media-post__frame media-post__frame--instagram"
                   statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
-                    src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
-                    title={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
-                    loading="lazy"
+                  fallbackHref={`https://www.instagram.com/reel/${reel.id}/`}
+                  fallbackLabel={`Abrir Reel ${index + 1} de RuitzoLIVE`}
+                  src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
+                  title={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
+                  loading="lazy"
                 />
                 <a className="media-post__action" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">Abrir reel <ExternalLink size={15} /></a>
               </article>
@@ -149,14 +184,26 @@ export default function Media() {
             </div>
             <a className="media-platform__profile" href="https://www.tiktok.com/@ruitzolive" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
           </div>
-          <article className="media-profile-card media-profile-card--tiktok">
-            <div>
-              <p className="media-profile-card__eyebrow">Archivo del perfil</p>
-              <h3>Todos los TikToks, desde su fuente.</h3>
-              <p>El perfil público es la fuente vigente del catálogo. TikTok no expuso enlaces individuales verificables en la revisión actual, por lo que no se incorporan reproductores que puedan llevar a una publicación incorrecta.</p>
-            </div>
-            <a className="media-post__action" href="https://www.tiktok.com/@ruitzolive" target="_blank" rel="noreferrer">Abrir @ruitzolive <ExternalLink size={15} /></a>
-          </article>
+          <p className="media-platform__intro">Seis videos de TikTok aportados por RuitzoLIVE y resueltos a sus URLs canónicas. Cada publicación mantiene su reproductor, título público y enlace directo de recuperación.</p>
+          <div className="media-tiktok-grid">
+            {tiktokVideos.map((video, index) => (
+              <article className="media-post media-post--tiktok" key={video.id}>
+                <div className="media-post__topline"><span>TIKTOK {String(index + 1).padStart(2, "0")}</span><span>TIKTOK</span></div>
+                <a className="media-post__title" href={`https://www.tiktok.com/@ruitzolive/video/${video.id}`} target="_blank" rel="noreferrer">{video.title}</a>
+                <MediaEmbed
+                  frameClassName="media-post__frame media-post__frame--tiktok"
+                  statusLabel={`TikTok ${index + 1} de RuitzoLIVE`}
+                  fallbackHref={`https://www.tiktok.com/@ruitzolive/video/${video.id}`}
+                  fallbackLabel={`Abrir TikTok ${index + 1} de RuitzoLIVE`}
+                  src={`https://www.tiktok.com/embed/v2/${video.id}`}
+                  title={`Reproductor de TikTok: TikTok ${index + 1} de RuitzoLIVE`}
+                  loading="lazy"
+                  allowFullScreen
+                />
+                <a className="media-post__action" href={`https://www.tiktok.com/@ruitzolive/video/${video.id}`} target="_blank" rel="noreferrer">Ver TikTok <ExternalLink size={15} /></a>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="media-platform media-platform--youtube" aria-labelledby="youtube-title">
@@ -179,12 +226,14 @@ export default function Media() {
                   <MediaEmbed
                     frameClassName="media-post__frame media-post__frame--video"
                     statusLabel={`video ${index + 1} de RuitzoLIVE en YouTube`}
-                      src={`https://www.youtube-nocookie.com/embed/${video.id}`}
-                      title={`Reproductor de YouTube: video ${index + 1} de RuitzoLIVE`}
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
+                    fallbackHref={videoHref(video.id)}
+                    fallbackLabel={`Abrir video ${index + 1} de RuitzoLIVE`}
+                    src={`https://www.youtube-nocookie.com/embed/${video.id}`}
+                    title={`Reproductor de YouTube: video ${index + 1} de RuitzoLIVE`}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
                   />
                   <a className="media-post__action" href={videoHref(video.id)} target="_blank" rel="noreferrer">Ver video <ExternalLink size={15} /></a>
                 </article>
@@ -202,12 +251,14 @@ export default function Media() {
                   <MediaEmbed
                     frameClassName="media-post__frame media-post__frame--short"
                     statusLabel={`Short ${index + 1} de RuitzoLIVE en YouTube`}
-                      src={`https://www.youtube-nocookie.com/embed/${short.id}`}
-                      title={`Reproductor de YouTube: Short ${index + 1} de RuitzoLIVE`}
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
+                    fallbackHref={shortHref(short.id)}
+                    fallbackLabel={`Abrir Short ${index + 1} de RuitzoLIVE`}
+                    src={`https://www.youtube-nocookie.com/embed/${short.id}`}
+                    title={`Reproductor de YouTube: Short ${index + 1} de RuitzoLIVE`}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
                   />
                   <a className="media-post__action" href={shortHref(short.id)} target="_blank" rel="noreferrer"><Play size={14} /> Ver Short</a>
                 </article>

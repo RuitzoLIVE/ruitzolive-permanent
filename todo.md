@@ -779,3 +779,14 @@
 - [x] Mostrar el título de cada publicación de YouTube junto a su reproductor y enlace directo.
 - [x] Mantener el título y el enlace como alternativa clara si un video está restringido por edad o no se puede incrustar.
 - [x] Añadir regresiones, validar escritorio y móvil, y publicar la mejora.
+
+# Integración oficial de Instagram y TikTok
+- [x] Revisar la documentación oficial vigente de Instagram y TikTok para listar publicaciones de una cuenta propia.
+- [x] Determinar el método compatible de inserción, los permisos y las credenciales estrictamente necesarios.
+- [x] Documentar que la sincronización masiva oficial requiere autorización y no implementar APIs por petición del propietario.
+
+# Embeds manuales de Instagram y TikTok
+- [x] Preparar tarjetas manuales para enlaces oficiales de Instagram y TikTok con título, botón directo y recuperación ante fallos de embed.
+- [x] Incorporar únicamente URLs de publicaciones que el propietario proporcione o que puedan verificarse públicamente.
+- [x] Verificar y catalogar los 7 Reels de Instagram y los 6 enlaces de TikTok aportados por el propietario.
+- [x] Añadir regresiones, validar la experiencia responsive y publicar la alternativa sin APIs.

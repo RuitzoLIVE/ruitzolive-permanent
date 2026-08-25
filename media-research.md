@@ -21,3 +21,33 @@ El 24 de agosto de 2026, el catálogo público `https://www.youtube.com/@ruitzol
 La pestaña pública `https://www.youtube.com/@ruitzolive/shorts` confirmó los títulos de los 13 Shorts incorporados: `phQiSGZB-sI` — «QueCojonesTioWTFlolenplanholychit XD | #clips #twitchstreamer #random #xd»; `BBydzFyZB0E` — «Que te gusta el que? 🤨📷 #twitch #xd #roblox #clips #random #humor #twitchclips»; `I08WcGddib4` — «*Hace Un Rito Satanico e invoca a Mutumbú* 😨 #twitchclips #twitchstreamer #clips #random #reels»; `SOfa2N4spec` — «Brayan asi bn edgy 👀 | #fyp #twitch #clips #random #twitchclips #memes #humor #stream»; `PFtEay7o5EM` — «uy qué milagro 🗣️💥🗣️💥🗣️ | el del clip: @Brayanfthecrack #reels #roblox #streamer #funny #twitch»; `wYVwx3CoAEo` — «Creé que ganó el pibe | el del clip @Brayanfthecrack #roblox #reels #streamer #twitch #twitchclips»; `CT9v4J7K4vQ` — «#fapparamoar en #Twitch | Aqui el Rata Criticas Al Habla (Dices puras verdades cabron :v)»; `ljHrXtLNUjs` — «Esto era lost media ahora ya no lo es 👀 #bobesponja #retro #lostmedia»; `c3jBqRG9Mrc` — «Un Manguito XDDD 🍋#memes»; `JXDSFNK1IRU` — «Una Ameñaza 😱»; `aZpE-3yTJi0` — «XDD»; `9j4dsyLdud8` — «MAMAWEBO XD!»; y `Dd0UYQLSz0k` — «Bobid XD».
 
 Validación de interfaz el 24 de agosto de 2026: las 30 incrustaciones (un reel de Instagram y 29 publicaciones de YouTube) reservan su espacio con un skeleton mientras el proveedor externo carga. Tras responder, el reproductor sustituye el placeholder; si no puede cargar, el estado anuncia una alternativa de enlace directo. Los 29 videos y Shorts de YouTube muestran su título público como enlace directo encima del reproductor, de modo que el acceso se conserva incluso ante restricciones de edad o límites de inserción. Se revisó el archivo completo a 1440 px y 375 px.
+
+## Consulta documental oficial — 24 de agosto de 2026
+
+Meta documenta el catálogo propio de Instagram con `GET /<IG_USER_ID>/media`. Exige un token de usuario y los permisos `instagram_basic` junto con `pages_read_engagement` o `pages_show_list`; devuelve hasta 10 000 elementos recientes y permite paginación temporal. La respuesta puede omitir `media_url` en videos con audio protegido o infracciones de copyright, por lo que la interfaz debe conservar permalink y título como alternativa. Fuente: [IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media).
+
+TikTok documenta `POST https://open.tiktokapis.com/v2/video/list/` para enumerar los videos públicos de la persona que autoriza la aplicación. Requiere un token Bearer obtenido por OAuth, el scope `video.list`, usa cursor para paginación y devuelve un máximo de 20 videos por solicitud. Fuente: [TikTok List Videos](https://developers.tiktok.com/docs/en/tiktok-api-v2-video-list).
+
+Conclusión provisional: no existe una vía oficial de lectura masiva anónima para los catálogos pedidos. Para automatizar Instagram y TikTok en este sitio es indispensable que el propietario autorice las aplicaciones correspondientes y aporte los identificadores/credenciales requeridos mediante la configuración segura del proyecto. Hasta completar esa autorización, /media debe conservar solo los enlaces y las publicaciones individuales cuya URL pública se haya verificado.
+
+Meta indica que la modalidad **Instagram API with Instagram Login** está destinada a cuentas profesionales (negocio o creador), permite obtener y publicar media y no exige vincular una página de Facebook. Para la lectura básica, la aplicación debe solicitar el scope `instagram_business_basic`; Meta sustituyó los scopes heredados por los valores con prefijo `instagram_business_`. Fuente: [Instagram API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login).
+
+TikTok exige una cuenta en el Developer Portal, aprobación de los productos **Login Kit** y **TikTok API**, y los scopes `user.info.basic` y `video.list`. Tras OAuth, la API usa el token del creador para consultar el catálogo; la guía oficial menciona `embed_link` para mostrar videos y recomienda renovar tokens y actualizar el catálogo aproximadamente cada 12 horas. Fuente: [TikTok Display API – Get Started](https://developers.tiktok.com/docs/en/display-api-get-started).
+
+## Enlaces manuales proporcionados — 24 de agosto de 2026
+
+El primer enlace corto de TikTok proporcionado, `https://vt.tiktok.com/ZSVQxmA8d/`, redirige a `https://www.tiktok.com/@ruitzolive/video/7261438867302108421`. El catálogo manual debe conservar la URL canónica sin parámetros de seguimiento y mostrar el título extraído cuando esté disponible, además del enlace directo de recuperación.
+
+El segundo enlace corto, `https://vt.tiktok.com/ZSVQxVhW7/`, redirige a `https://www.tiktok.com/@ruitzolive/video/7361543173832969480`. TikTok publicó el texto visible: “#CapCut #ytph_tiktok #fyp #fyppppppppppppppppppppppp Lo más Random que hice xd”.
+
+El tercer enlace corto, `https://vt.tiktok.com/ZSVQQNEBg/`, redirige a `https://www.tiktok.com/@ruitzolive/video/7444388130368539960`, con el texto público “@fapparaclips - #fapparamoar en #Twitch | LoCritica (Jaja le tiró al chat de Rubius xdd ) yaratasueltameAAAAAA”.
+
+El cuarto enlace corto, `https://vt.tiktok.com/ZSVQQLVUN/`, redirige a `https://www.tiktok.com/@ruitzolive/video/7392134105590238469`, con el texto público “nose que acabo de hacer como lo vi aquí en TikTok ps lo más obvio es hacer lo mismo así que espero les guste y ya :v #CapCut #fernanfloo #edit #memes #random”.
+
+El quinto enlace corto, `https://vt.tiktok.com/ZSVQxnKq4/`, redirige a `https://www.tiktok.com/@ruitzolive/video/7333768692838239493`, con el texto público “De verdad Paren con esto 😭 xdd #geometrydash #lobotomy #CapCut”.
+
+## Archivo manual validado — 25 de agosto de 2026
+
+Sin usar APIs, `/media` incorpora los siete Reels proporcionados por el propietario: `DYYvbrwh8A6`, `DUUdb1zDDsj`, `DUCy2jWjYiK`, `DTjuBScDOjl`, `DSeNJPXjCa8`, `DRtQG2ojCiN` y `DJXYrRUyP8B`. También incorpora los seis TikToks canónicos `7261438867302108421`, `7361543173832969480`, `7444388130368539960`, `7392134105590238469`, `7333768692838239493` y `7319322287772126469`. Cada tarjeta usa el formato de embed público del proveedor, un título visible y una URL directa original.
+
+Cada reproductor conserva un skeleton durante la carga y, si comunica un error o no responde tras 12 segundos, muestra una alternativa visible y accesible que abre la publicación original. La composición se verificó en una revisión completa de escritorio a 1440 px y móvil a 375 px; las plataformas permanecen separadas y los enlaces directos se conservan para los casos en que un proveedor externo limite la incrustación.
