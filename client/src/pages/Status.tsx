@@ -27,6 +27,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
   { title: "Acceso con Twitch", description: "Twitch se integra junto con Google y Discord como método público de inicio de sesión y vinculación de cuenta." },
   { title: "Avatar y perfil ampliados", description: "Las personas con sesión pueden elegir una imagen disponible de Google, Discord, Twitch, Gravatar o una imagen personalizada, y verla antes de guardar." },
@@ -89,6 +90,7 @@ export const statusReportItems: readonly StatusReportItem[] = [
   { id: "google-discord-auth", title: "Acceso social público", description: "Google, Discord y Twitch cuentan con inicio de sesión y vinculación protegidos mediante callbacks, estados de carga, errores y validaciones de identidad.", category: "accounts", state: "available" },
   { id: "account-linking", title: "Vinculación y gestión de cuenta", description: "La primera identidad pública puede ser principal; las identidades ya vinculadas se rechazan, y la cuenta permite cerrar sesión, editar el perfil y eliminarse de forma explícita.", category: "accounts", state: "available" },
   { id: "profile-avatars", title: "Avatares y perfil", description: "El perfil admite fuentes disponibles de Google, Discord, Twitch, Gravatar o imagen personalizada, con vista previa y guardado explícito.", category: "accounts", state: "available" },
+  { id: "discord-avatar-decoration", title: "Avatar Discord actualizable", description: "Discord puede seleccionarse como avatar principal y actualizarse mediante reautorización. La decoración se utiliza solo cuando el proveedor la entrega con un asset válido; de lo contrario se mantiene la foto base sin ornamento.", category: "accounts", state: "available" },
   { id: "gravatar-refresh", title: "Actualización de Gravatar", description: "Gravatar revalida la disponibilidad de la imagen, versiona su URL para evitar caché obsoleta y sincroniza el avatar de la cabecera tras guardar.", category: "accounts", state: "resolved" },
   { id: "x-auth-limited", title: "Acceso con X retirado de forma controlada", description: "El acceso con X quedó fuera de los métodos públicos tras una incidencia persistente de identidad; Google, Discord y Twitch continúan disponibles.", category: "accounts", state: "limited" },
   { id: "appearance", title: "Apariencia persistente", description: "El sitio ofrece modo claro u oscuro y paleta HEX personalizada, aplicados de forma consistente en las superficies compartidas.", category: "identity", state: "available" },

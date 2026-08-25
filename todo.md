@@ -850,3 +850,6 @@
 - [x] Sincronizar el avatar seleccionado con la cabecera, añadir regresiones, validar en escritorio y móvil, y publicar la mejora.
 - [x] Consultar la documentación oficial de Discord sobre `avatar_decoration_data` y confirmar qué datos expone el flujo OAuth de usuario.
 - [x] Mostrar la decoración del avatar únicamente cuando Discord la entregue de forma verificable; conservar un avatar sin ornamento como fallback.
+
+# Novedad de avatar Discord en /estado
+- [x] Añadir una novedad verificable sobre avatar Discord y decoración oficial en `/estado`, con regresión, validación y publicación.

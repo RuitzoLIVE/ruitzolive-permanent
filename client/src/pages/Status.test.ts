@@ -36,6 +36,7 @@ describe("Status public page inventory", () => {
     expect(titles).toContain("Mensajes de autenticación claros");
     expect(new Set(titles).size).toBe(titles.length);
     expect(siteNews.map(item => item.title)).toContain("Cuentas vinculadas más claras");
+    expect(siteNews.map(item => item.title)).toContain("Avatar Discord con decoración oficial");
   });
 
   it("formats incident durations for the detailed history", () => {
@@ -59,6 +60,7 @@ describe("Status public page inventory", () => {
     expect(statusReportItems.length).toBeGreaterThanOrEqual(18);
     expect(new Set(statusReportItems.map(item => item.id)).size).toBe(statusReportItems.length);
     expect(statusReportItems.some(item => item.id === "gravatar-refresh" && item.state === "resolved")).toBe(true);
+    expect(statusReportItems.some(item => item.id === "discord-avatar-decoration" && item.category === "accounts" && item.state === "available")).toBe(true);
     expect(statusReportItems.some(item => item.id === "media-archive" && item.category === "media")).toBe(true);
     expect(statusReportItems.every(item => item.title && item.description)).toBe(true);
   });
