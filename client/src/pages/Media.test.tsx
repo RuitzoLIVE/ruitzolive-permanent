@@ -45,6 +45,8 @@ describe("Archivo multimedia", () => {
     expect(markup).toContain('src="https://www.instagram.com/reel/DYYvbrwh8A6/embed/captioned/"');
     expect(markup).toContain('href="https://www.instagram.com/reel/DJXYrRUyP8B/"');
     expect(markup).toContain("media-post__instagram-direct");
+    expect(markup).toContain('src="/manus-storage/ruitzolive-reel-DJXYrRUyP8B-cover_d31f71b9.jpg"');
+    expect(markup).toContain("Miniatura del Reel: CRINGE 100% REAL · clip de @fapparamoar");
     expect(markup).toContain("Este Reel se abre en Instagram para evitar que un control externo cubra el video.");
     expect(markup).not.toContain('src="https://www.instagram.com/reel/DJXYrRUyP8B/embed/captioned/"');
     expect(markup).toContain('src="https://www.tiktok.com/embed/v2/7261438867302108421"');

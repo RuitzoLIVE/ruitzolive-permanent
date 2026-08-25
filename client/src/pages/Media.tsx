@@ -74,6 +74,7 @@ const shortHref = (videoId: string) => `https://www.youtube.com/shorts/${videoId
 const newestFirst = <T extends SocialPublication>(publications: readonly T[]) => [...publications].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 const orderedInstagramReels = newestFirst(instagramReels);
 const orderedTikTokVideos = newestFirst(tiktokVideos);
+const directInstagramReelThumbnail = "/manus-storage/ruitzolive-reel-DJXYrRUyP8B-cover_d31f71b9.jpg";
 
 type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
   frameClassName: string;
@@ -129,6 +130,9 @@ function InstagramDirectReel({ reel }: { reel: SocialPublication }) {
 
   return (
     <div className="media-post__instagram-direct" aria-label={`Acceso directo al Reel de Instagram: ${reel.title}`}>
+      <a className="media-post__instagram-direct__thumbnail" href={reelHref} target="_blank" rel="noreferrer" aria-label={`Abrir Reel en Instagram: ${reel.title}`}>
+        <img src={directInstagramReelThumbnail} alt={`Miniatura del Reel: ${reel.title}`} loading="lazy" />
+      </a>
       <div className="media-post__instagram-direct__mark" aria-hidden="true"><Instagram size={24} /></div>
       <p className="media-post__instagram-direct__eyebrow">Vista directa</p>
       <p className="media-post__instagram-direct__message">Este Reel se abre en Instagram para evitar que un control externo cubra el video.</p>

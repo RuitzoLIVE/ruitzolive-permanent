@@ -806,3 +806,8 @@
 - [x] Reproducir y medir el nuevo solapamiento visible sobre el metraje de DJXYrRUyP8B.
 - [x] Sustituir o reencuadrar de forma aislada la presentación del Reel para que el overlay externo no cubra el contenido clave.
 - [x] Añadir regresión, validar en escritorio y móvil, y publicar el ajuste definitivo.
+
+# Miniatura para Reel con acceso directo
+- [x] Obtener una miniatura pública verificable de DJXYrRUyP8B y alojarla como activo estático del proyecto.
+- [x] Mostrar la miniatura en la tarjeta de acceso directo sin reintroducir el iframe ni el overlay externo.
+- [x] Añadir regresión, validar escritorio y móvil, y publicar el ajuste.
