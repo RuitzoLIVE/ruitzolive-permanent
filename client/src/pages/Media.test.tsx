@@ -44,6 +44,7 @@ describe("Archivo multimedia", () => {
     expect(youtubeShorts.every(video => Boolean(video.title))).toBe(true);
     expect(markup).toContain('src="https://www.instagram.com/reel/DYYvbrwh8A6/embed/captioned/"');
     expect(markup).toContain('href="https://www.instagram.com/reel/DJXYrRUyP8B/"');
+    expect(markup).toContain("media-post__frame--instagram-profile-cropped");
     expect(markup).toContain('src="https://www.tiktok.com/embed/v2/7261438867302108421"');
     expect(markup).toContain('href="https://www.tiktok.com/@ruitzolive/video/7319322287772126469"');
     expect(markup).toContain('src="https://www.youtube-nocookie.com/embed/0cQVYRpCul0"');

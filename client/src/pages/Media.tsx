@@ -167,7 +167,7 @@ export default function Media() {
                 <div className="media-post__topline"><time dateTime={reel.publishedAt}>{reel.publishedLabel}</time><span>INSTAGRAM</span></div>
                 <a className="media-post__title" href={`https://www.instagram.com/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>
                 <MediaEmbed
-                  frameClassName="media-post__frame media-post__frame--instagram"
+                  frameClassName={`media-post__frame media-post__frame--instagram${reel.id === "DJXYrRUyP8B" ? " media-post__frame--instagram-profile-cropped" : ""}`}
                   statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
                   fallbackHref={`https://www.instagram.com/reel/${reel.id}/`}
                   fallbackLabel={`Abrir Reel ${index + 1} de RuitzoLIVE`}

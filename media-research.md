@@ -75,3 +75,9 @@ Una comprobación adicional del marcado público de YouTube recuperó fecha exac
 ## Revisión visual del orden cronológico — 25 de agosto de 2026
 
 La revisión completa de `/media` a 1440 px confirmó que Instagram y TikTok presentan las fechas visibles de publicación junto al nombre de plataforma y muestran las tarjetas en orden descendente. Los Reels conservan títulos descriptivos basados exclusivamente en sus captions, etiquetas y atribuciones públicas verificadas. YouTube mantiene la secuencia «Latest» de sus catálogos públicos, comunicada como «más recientes primero» sin adjudicar fechas granulares inexistentes. La comprobación móvil a 375 px confirmó que las fechas, títulos, enlaces directos y estados de recuperación siguen disponibles en la composición de una columna.
+
+## Diagnóstico visual del Reel de fapparamoar — 25 de agosto de 2026
+
+La revisión directa de `https://www.instagram.com/reel/DJXYrRUyP8B/embed/captioned/` y de su variante `https://www.instagram.com/reel/DJXYrRUyP8B/embed/` confirmó que el control «View profile» y la franja de interacción se generan dentro del documento de Instagram, no en `/media`. Ambas rutas mostraron el mismo control flotante en la cabecera del reproductor; al ser un `iframe` de otro origen, el sitio no puede estilizar ni eliminar esos elementos internos. Se aplicará un recorte superior aislado y reversible solo a esta tarjeta para retirar visualmente la franja del marco, mientras el título y el botón «Abrir Reel» del sitio preservan el acceso directo al perfil y a la publicación.
+
+La corrección aplica un desplazamiento superior de 42 px únicamente al marco del Reel `DJXYrRUyP8B` y compensa la altura del iframe para no ocultar el metraje. Las revisiones de escritorio y móvil confirmaron una proporción estable del marco; si Instagram no entrega el contenido en un entorno de previsualización, el enlace «Abrir Reel» sigue funcionando como alternativa directa.

@@ -796,3 +796,8 @@
 - [x] Verificar o conservar de forma transparente las fechas disponibles de TikTok y YouTube.
 - [x] Ordenar cada plataforma por fecha de publicación verificable, sin mezclar catálogos.
 - [x] Añadir regresiones, validar escritorio y móvil, y publicar el catálogo cronológico.
+
+# Corrección de control flotante en Reel de Instagram
+- [x] Identificar la tarjeta de fapparamoar y aislar el control externo que solapa su contenido.
+- [x] Ajustar el marco del Reel sin interceptar ni ocultar controles necesarios del reproductor de Instagram.
+- [x] Añadir una regresión, verificar escritorio y móvil, y publicar la corrección.
