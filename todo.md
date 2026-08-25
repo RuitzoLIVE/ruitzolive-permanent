@@ -853,3 +853,12 @@
 
 # Novedad de avatar Discord en /estado
 - [x] Añadir una novedad verificable sobre avatar Discord y decoración oficial en `/estado`, con regresión, validación y publicación.
+
+# Verificación de integridad previa a publicación
+- [x] Auditar integridad de archivos, dependencias, tipos, pruebas y build antes de futuras publicaciones; documentar el resultado actual.
+
+# Análisis de avisos no bloqueantes
+- [x] Inspeccionar el aviso de configuración de pnpm, el recurso estático diferido y el tamaño del bundle; explicar causa, impacto y corrección segura.
+
+# Corrección de origen de foto Discord
+- [x] Diagnosticar por qué Discord no aparece como origen disponible en `/cuenta` y completar su disponibilidad, actualización y validación sin inventar una imagen.

@@ -131,4 +131,22 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(decorations.length).toBeGreaterThanOrEqual(2);
     expect(decorations[0]?.getAttribute("src")).toContain("avatar-decoration-presets/decoration_asset.png");
   });
+
+  it("muestra Discord en el origen de la foto y solicita actualizarlo si la identidad vinculada aún no entregó avatar", () => {
+    identitiesData.splice(0, identitiesData.length, { provider: "discord" });
+    Object.assign(profileData, {
+      avatarSource: "twitch",
+      avatarUrl: "https://cdn.example/twitch-avatar.png",
+      availableAvatarSources: [
+        { provider: "twitch", label: "Twitch", avatarUrl: "https://cdn.example/twitch-avatar.png", avatarDecorationUrl: null, needsAvatarRefresh: false },
+        { provider: "discord", label: "Discord", avatarUrl: null, avatarDecorationUrl: null, needsAvatarRefresh: true },
+      ],
+    });
+
+    render(<Account />);
+
+    expect(screen.getByRole("link", { name: "Actualizar avatar Discord" }).getAttribute("href")).toBe("/api/auth/discord/start?mode=link");
+    expect(screen.getByText("Actualizar Discord")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Discord/ })).toBeNull();
+  });
 });

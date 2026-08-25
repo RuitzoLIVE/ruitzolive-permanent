@@ -179,12 +179,14 @@ export async function getAccountProfile(userOpenId: string) {
     avatarSource,
     avatarDecorationUrl,
     availableAvatarSources: identities
-      .filter(identity => (identity.provider === "google" || identity.provider === "discord" || identity.provider === "twitch") && Boolean(identity.providerAvatarUrl))
+      .filter(identity => (identity.provider === "google" || identity.provider === "discord" || identity.provider === "twitch")
+        && (Boolean(identity.providerAvatarUrl) || identity.provider === "discord"))
       .map(identity => ({
         provider: identity.provider,
         label: identity.provider === "google" ? "Google" : identity.provider === "discord" ? "Discord" : "Twitch",
-        avatarUrl: identity.providerAvatarUrl!,
+        avatarUrl: identity.providerAvatarUrl ?? null,
         avatarDecorationUrl: identity.provider === "discord" ? identity.providerAvatarDecorationUrl : null,
+        needsAvatarRefresh: identity.provider === "discord" && !identity.providerAvatarUrl,
       })),
     identities,
   };
