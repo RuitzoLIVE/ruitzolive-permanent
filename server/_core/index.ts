@@ -8,6 +8,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { registerDomainVerificationRoutes } from "../domainVerification";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -36,6 +37,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  registerDomainVerificationRoutes(app);
   // X OAuth is retired after the unresolved identity failure. Keep old links
   // deterministic so stale clients receive a terminal response instead of the SPA.
   app.get("/api/auth/x/start", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));

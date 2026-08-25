@@ -828,3 +828,13 @@
 - [x] Añadir a `/estado` un reporte histórico legible con categorías, estado y alcance vigente, sin afirmar información no comprobada.
 - [x] Incorporar filtros accesibles para consultar el reporte por categoría y estado.
 - [x] Añadir regresiones, validar en escritorio y móvil, y publicar la ampliación.
+
+# Vinculación DNS de Discord
+- [x] Confirmar que no hay una zona DNS controlable para el subdominio administrado por Manus y conservar el registro TXT aportado por el usuario.
+- [x] Determinar que no es posible crear el TXT en `ruitzolive-3udqnblu.manus.space` sin modificar registros administrados por Manus.
+- [x] Identificar la verificación HTTPS como alternativa compatible con el control del contenido del sitio.
+
+# Evaluación de verificación HTTPS para Discord
+- [x] Investigar la disponibilidad de HTTPS como alternativa al TXT y documentar la evidencia técnica consultada sin atribuirla a una fuente oficial no localizada.
+- [x] Verificar que el subdominio administrado por Manus puede servir una prueba de dominio compatible desde una ruta controlada por el proyecto.
+- [x] Publicar la ruta HTTPS preparada y comunicar el paso de verificación pendiente en Discord.
