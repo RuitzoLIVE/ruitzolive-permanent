@@ -838,3 +838,8 @@
 - [x] Investigar la disponibilidad de HTTPS como alternativa al TXT y documentar la evidencia técnica consultada sin atribuirla a una fuente oficial no localizada.
 - [x] Verificar que el subdominio administrado por Manus puede servir una prueba de dominio compatible desde una ruta controlada por el proyecto.
 - [x] Publicar la ruta HTTPS preparada y comunicar el paso de verificación pendiente en Discord.
+
+# Corrección de publicación de verificación HTTPS
+- [x] Diagnosticar que la primera comprobación ocurrió antes de que la versión publicada terminara de actualizarse.
+- [x] Confirmar que el archivo oculto y la ruta explícita se incluyen en el artefacto publicado sin requerir cambios adicionales.
+- [x] Verificar públicamente que `/.well-known/discord` responde con el token exacto y `Content-Type: text/plain`.
