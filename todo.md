@@ -865,3 +865,9 @@
 
 # Decoración Discord opcional
 - [x] Permitir activar o desactivar bajo el origen Discord una decoración oficial disponible, persistir la preferencia y sincronizarla con la cabecera.
+
+# Bot Discord activo 24/7
+- [x] Analizar las capacidades oficiales de Discord.js, definir la arquitectura de operación continua y acordar las funciones y permisos del bot antes de implementarlo.
+
+# Bot Discord listo para despliegue diferido
+- [x] Implementar sin conexión un módulo de comandos Discord de bajo privilegio, sus pruebas y una guía para registrar comandos y desplegarlo posteriormente en un proceso persistente.
