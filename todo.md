@@ -822,3 +822,9 @@
 - [x] Corregir únicamente contenidos y referencias gráficas verificables, preservando la identidad visual y los enlaces existentes.
 - [x] Añadir regresiones, validar en escritorio y móvil, y publicar las correcciones.
 - [x] Evitar que el titular «sobreviven» se divida dentro de la palabra en la portada.
+
+# Reporte histórico filtrable en /estado
+- [x] Inventariar las mejoras, correcciones e incidencias verificables de tareas anteriores para su presentación consolidada.
+- [x] Añadir a `/estado` un reporte histórico legible con categorías, estado y alcance vigente, sin afirmar información no comprobada.
+- [x] Incorporar filtros accesibles para consultar el reporte por categoría y estado.
+- [x] Añadir regresiones, validar en escritorio y móvil, y publicar la ampliación.

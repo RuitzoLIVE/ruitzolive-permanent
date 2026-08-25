@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterIncidents, formatDuration, getPageHref, getPageStatus, publicPages, siteNews, siteResolved } from "./Status";
+import { filterIncidents, filterStatusReport, formatDuration, getPageHref, getPageStatus, publicPages, reportCategoryLabels, reportStateLabels, siteNews, siteResolved, statusReportItems } from "./Status";
 
 describe("Status public page inventory", () => {
   it("lists each public route exactly once", () => {
@@ -53,5 +53,23 @@ describe("Status public page inventory", () => {
     expect(filterIncidents(incidents, "all")).toHaveLength(3);
     expect(filterIncidents(incidents, "resolved").map(incident => incident.id)).toEqual([1, 3]);
     expect(filterIncidents(incidents, "monitoring")).toEqual([]);
+  });
+
+  it("consolidates verified work without duplicating report records", () => {
+    expect(statusReportItems.length).toBeGreaterThanOrEqual(18);
+    expect(new Set(statusReportItems.map(item => item.id)).size).toBe(statusReportItems.length);
+    expect(statusReportItems.some(item => item.id === "gravatar-refresh" && item.state === "resolved")).toBe(true);
+    expect(statusReportItems.some(item => item.id === "media-archive" && item.category === "media")).toBe(true);
+    expect(statusReportItems.every(item => item.title && item.description)).toBe(true);
+  });
+
+  it("filters the consolidated report by area and availability without hiding recorded limits", () => {
+    const accounts = filterStatusReport(statusReportItems, "accounts", "all");
+    expect(accounts.map(item => item.id)).toContain("google-discord-auth");
+    expect(accounts.map(item => item.id)).toContain("x-auth-limited");
+    expect(filterStatusReport(statusReportItems, "all", "limited").map(item => item.id)).toEqual(["x-auth-limited", "advanced-twitch-scope"]);
+    expect(filterStatusReport(statusReportItems, "media", "resolved").map(item => item.id)).toEqual(["reel-overlay"]);
+    expect(Object.keys(reportCategoryLabels)).toContain("media");
+    expect(Object.keys(reportStateLabels)).toContain("limited");
   });
 });

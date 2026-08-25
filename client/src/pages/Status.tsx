@@ -1,5 +1,5 @@
 import SiteFooter from "@/components/SiteFooter";
-import { ArrowUpRight, CheckCircle2, Clock3, History, SlidersHorizontal, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, History, ListFilter, SlidersHorizontal, Sparkles, TriangleAlert } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -49,6 +49,59 @@ export const siteResolved = [
   { title: "Estado transparente", description: "Esta página reúne el pulso del sistema, las rutas públicas y el historial verificable de incidencias." },
   { title: "Mensajes de autenticación claros", description: "Los errores o cancelaciones de acceso se resuelven por proveedor y los resultados no identificados usan una descripción neutral." },
 ] as const;
+
+export const reportCategoryLabels = {
+  structure: "Sitio y navegación",
+  community: "Comunidad y conexiones",
+  accounts: "Cuentas y acceso",
+  media: "Media y contenido",
+  reliability: "Fiabilidad y estado",
+  identity: "Identidad y apariencia",
+} as const;
+
+export const reportStateLabels = {
+  available: "Disponible",
+  resolved: "Resuelto",
+  limited: "Alcance limitado",
+} as const;
+
+export type ReportCategory = keyof typeof reportCategoryLabels;
+export type ReportState = keyof typeof reportStateLabels;
+export type ReportFilter<T extends string> = T | "all";
+
+export type StatusReportItem = {
+  id: string;
+  title: string;
+  description: string;
+  category: ReportCategory;
+  state: ReportState;
+};
+
+export const statusReportItems: readonly StatusReportItem[] = [
+  { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },
+  { id: "routes-and-footer", title: "Rutas y footer consolidados", description: "Las rutas públicas, los textos legales, el footer global, los enlaces sociales y el contador retro quedaron integrados con salidas claras desde cada sección.", category: "structure", state: "available" },
+  { id: "status-observability", title: "Estado y mapa de rutas", description: "La página Estado comprueba componentes y rutas públicas, conserva un historial de incidencias y muestra el resultado sin exponer datos de cuentas.", category: "reliability", state: "available" },
+  { id: "organic-visitor-counter", title: "Contador de visitas orgánicas", description: "El registro de visitas se reinició y se protegió contra recargas, renders repetidos, polling y navegación interna para evitar inflación artificial.", category: "reliability", state: "resolved" },
+  { id: "notifications", title: "Avisos de contenido nuevo", description: "Las notificaciones públicas tienen estados de lectura, carga y error, y están disponibles para visitantes y personas con sesión.", category: "community", state: "available" },
+  { id: "social-hub", title: "Hub de redes y alternativas", description: "Redes reúne las alternativas de presencia social y destaca guns.lol como acceso principal, manteniendo enlaces equivalentes de respaldo.", category: "community", state: "available" },
+  { id: "social-counters", title: "Contadores sociales públicos", description: "Las métricas visibles usan integraciones públicas con estados de disponibilidad y fallos controlados; no se presentan cifras inventadas.", category: "community", state: "available" },
+  { id: "listening", title: "Listening y archivo musical", description: "La sección de escucha conserva el widget de Last.fm, sus estadísticas y los filtros disponibles para consultar actividad musical.", category: "media", state: "available" },
+  { id: "google-discord-auth", title: "Acceso social público", description: "Google, Discord y Twitch cuentan con inicio de sesión y vinculación protegidos mediante callbacks, estados de carga, errores y validaciones de identidad.", category: "accounts", state: "available" },
+  { id: "account-linking", title: "Vinculación y gestión de cuenta", description: "La primera identidad pública puede ser principal; las identidades ya vinculadas se rechazan, y la cuenta permite cerrar sesión, editar el perfil y eliminarse de forma explícita.", category: "accounts", state: "available" },
+  { id: "profile-avatars", title: "Avatares y perfil", description: "El perfil admite fuentes disponibles de Google, Discord, Twitch, Gravatar o imagen personalizada, con vista previa y guardado explícito.", category: "accounts", state: "available" },
+  { id: "gravatar-refresh", title: "Actualización de Gravatar", description: "Gravatar revalida la disponibilidad de la imagen, versiona su URL para evitar caché obsoleta y sincroniza el avatar de la cabecera tras guardar.", category: "accounts", state: "resolved" },
+  { id: "x-auth-limited", title: "Acceso con X retirado de forma controlada", description: "El acceso con X quedó fuera de los métodos públicos tras una incidencia persistente de identidad; Google, Discord y Twitch continúan disponibles.", category: "accounts", state: "limited" },
+  { id: "appearance", title: "Apariencia persistente", description: "El sitio ofrece modo claro u oscuro y paleta HEX personalizada, aplicados de forma consistente en las superficies compartidas.", category: "identity", state: "available" },
+  { id: "brand-and-home", title: "Marca y portada revisadas", description: "La marca prioriza su carga y mantiene un fallback visible; la portada actualiza el acceso a Media y evita cortes internos del titular principal.", category: "identity", state: "resolved" },
+  { id: "media-archive", title: "Archivo multimedia por plataforma", description: "Media separa Instagram, TikTok y YouTube, conserva títulos, fechas disponibles, orden cronológico, skeletons y enlaces directos de recuperación.", category: "media", state: "available" },
+  { id: "reel-overlay", title: "Reel de Instagram sin control superpuesto", description: "El Reel afectado usa una miniatura pública verificada y acceso directo para evitar que un control interno de Instagram cubra el metraje.", category: "media", state: "resolved" },
+  { id: "external-embeds", title: "Embeds externos con recuperación", description: "Los reproductores y contadores externos disponen de carga visible y rutas directas o estados alternativos cuando el proveedor no responde.", category: "reliability", state: "available" },
+  { id: "advanced-twitch-scope", title: "Módulo avanzado de Twitch", description: "El reproductor, el catálogo de emotes y métricas avanzadas de Twitch siguen fuera del alcance actual; el sitio conserva los accesos e integraciones ya verificadas.", category: "community", state: "limited" },
+] as const;
+
+export function filterStatusReport<T extends Pick<StatusReportItem, "category" | "state">>(items: readonly T[], category: ReportFilter<ReportCategory>, state: ReportFilter<ReportState>) {
+  return items.filter(item => (category === "all" || item.category === category) && (state === "all" || item.state === state));
+}
 
 export function getPageHref(page: SitePage, isAuthenticated: boolean) {
   return page.requiresSession && !isAuthenticated ? "/login" : page.path;
@@ -102,6 +155,8 @@ export default function Status() {
   const auth = trpc.auth.me.useQuery();
   const [pageStatuses, setPageStatuses] = useState<Record<string, PageStatus>>({});
   const [incidentFilter, setIncidentFilter] = useState<IncidentFilter>("all");
+  const [reportCategoryFilter, setReportCategoryFilter] = useState<ReportFilter<ReportCategory>>("all");
+  const [reportStateFilter, setReportStateFilter] = useState<ReportFilter<ReportState>>("all");
 
   useEffect(() => {
     document.title = "Estado del sitio — RuitzoLIVE";
@@ -129,6 +184,7 @@ export default function Status() {
   const components = status.data?.components ?? [];
   const incidents = status.data?.incidents ?? [];
   const filteredIncidents = filterIncidents(incidents, incidentFilter);
+  const filteredStatusReport = filterStatusReport(statusReportItems, reportCategoryFilter, reportStateFilter);
   const isAuthenticated = Boolean(auth.data);
   const hasIncident = components.some(component => component.status === "degraded");
   const overallLabel = status.isLoading ? "Comprobando" : hasIncident ? "Incidencia detectada" : "Todos los sistemas operativos";
@@ -203,6 +259,13 @@ export default function Status() {
           <div className="status-report__grid">
             {siteResolved.map((correction, index) => <article className="status-report__item" key={correction.title}><span className="status-report__index">{String(index + 1).padStart(2, "0")}</span><CheckCircle2 size={18} /><div><h3>{correction.title}</h3><p>{correction.description}</p></div></article>)}
           </div>
+        </section>
+
+        <section className="status-worklog" aria-labelledby="worklog-title">
+          <div className="section-kicker"><span className="register-dot" /> 06 / REPORTE CONSOLIDADO</div>
+          <div className="status-section__heading status-worklog__heading"><div><h2 id="worklog-title"><ListFilter size={25} /> Historial de trabajo</h2><span>Mejoras, correcciones y alcance vigente</span></div><div className="status-worklog__filters"><label className="status-history__filter"><span><SlidersHorizontal size={14} /> Filtrar por área</span><select value={reportCategoryFilter} onChange={event => setReportCategoryFilter(event.target.value as ReportFilter<ReportCategory>)} aria-describedby="worklog-filter-summary"><option value="all">Todas las áreas</option>{Object.entries(reportCategoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="status-history__filter"><span><SlidersHorizontal size={14} /> Filtrar por estado</span><select value={reportStateFilter} onChange={event => setReportStateFilter(event.target.value as ReportFilter<ReportState>)} aria-describedby="worklog-filter-summary"><option value="all">Todos los estados</option>{Object.entries(reportStateLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div></div>
+          <p id="worklog-filter-summary" className="status-worklog__summary" aria-live="polite">{filteredStatusReport.length} de {statusReportItems.length} registros mostrados. El reporte agrupa tareas relacionadas y conserva los límites vigentes cuando una función no está disponible.</p>
+          {filteredStatusReport.length ? <div className="status-worklog__grid">{filteredStatusReport.map((item, index) => <article className={`status-worklog__item status-worklog__item--${item.state}`} key={item.id}><span className="status-worklog__index">{String(index + 1).padStart(2, "0")}</span><div className="status-worklog__topline"><span>{reportCategoryLabels[item.category]}</span><strong>{reportStateLabels[item.state]}</strong></div><h3>{item.title}</h3><p>{item.description}</p></article>)}</div> : <div className="status-empty status-empty--quiet status-empty--filtered"><ListFilter size={20} /><p>No hay registros para esta combinación de filtros.</p><small>Elige «Todas las áreas» y «Todos los estados» para recuperar el reporte completo.</small></div>}
         </section>
 
       </main>
