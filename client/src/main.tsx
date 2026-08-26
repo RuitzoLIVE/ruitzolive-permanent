@@ -25,6 +25,7 @@ queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.query.state.error;
     redirectToLoginIfUnauthorized(error);
+    queueMicrotask(() => reportClientIssue("client_trpc_error"));
     console.error("[API Query Error]", error);
   }
 });
@@ -33,6 +34,7 @@ queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
     redirectToLoginIfUnauthorized(error);
+    queueMicrotask(() => reportClientIssue("client_trpc_error"));
     console.error("[API Mutation Error]", error);
   }
 });
@@ -71,6 +73,16 @@ const trpcClient = trpc.createClient({
     }),
   ],
 });
+
+const reportClientIssue = (kind: "client_render_error" | "client_runtime_error" | "client_resource_error" | "client_trpc_error") => {
+  void trpcClient.monitoring.reportClientIssue.mutate({ kind, pathname: window.location.pathname });
+};
+
+window.addEventListener("ruitzolive-client-issue", () => reportClientIssue("client_render_error"));
+window.addEventListener("error", event => {
+  reportClientIssue(event.target instanceof HTMLElement ? "client_resource_error" : "client_runtime_error");
+}, true);
+window.addEventListener("unhandledrejection", () => reportClientIssue("client_runtime_error"));
 
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>

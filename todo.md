@@ -871,3 +871,11 @@
 
 # Bot Discord listo para despliegue diferido
 - [x] Implementar sin conexión un módulo de comandos Discord de bajo privilegio, sus pruebas y una guía para registrar comandos y desplegarlo posteriormente en un proceso persistente.
+- [ ] Activar el bot Discord en una computadora propia o proceso persistente aprobado, configurar secretos, registrar comandos primero en un servidor de prueba y validar su conexión Gateway.
+
+# Evaluación de UptimeRobot
+- [x] Contrastar el monitoreo HTTP de UptimeRobot con la necesidad de una conexión Gateway persistente de Discord y documentar una alternativa viable.
+
+# Alertas seguras por webhook de Discord
+- [x] Implementar alertas sanitizadas de errores de servidor y cliente hacia Discord, con deduplicación, límites de frecuencia y sin correos, IDs, tokens, URL con parámetros ni trazas detalladas.
+- [x] Incorporar una señal visual agregada para errores de renderizado y una guía de monitoreo de disponibilidad externa; validar la entrega mediante un webhook secreto antes de publicar.

@@ -7,6 +7,7 @@ import { ENV } from "./_core/env";
 import { z } from "zod";
 import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
+import { notifyDiscordAlert } from "./discordAlerts";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -60,6 +61,10 @@ const profileSaveInput = z.object({
   nickname: z.string().trim().max(60).optional(),
   avatarSource: z.enum(["google", "discord", "twitch", "gravatar", "custom"]).nullable().optional(),
   discordAvatarDecorationEnabled: z.boolean().optional(),
+});
+const clientAlertInput = z.object({
+  kind: z.enum(["client_render_error", "client_runtime_error", "client_resource_error", "client_trpc_error"]),
+  pathname: z.string().max(240).optional(),
 });
 
 function decodeProfileImage(dataUrl: string) {
@@ -281,6 +286,12 @@ export const appRouter = router({
   system: systemRouter,
   lastfm: lastfmRouter,
   site: siteRouter,
+  monitoring: router({
+    reportClientIssue: publicProcedure.input(clientAlertInput).mutation(async ({ input }) => {
+      await notifyDiscordAlert({ source: "client", kind: input.kind, pathname: input.pathname });
+      return { accepted: true as const };
+    }),
+  }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),

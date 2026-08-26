@@ -12,6 +12,7 @@ export const ENV = {
   googleOAuthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
   discordOAuthClientId: process.env.DISCORD_OAUTH_CLIENT_ID ?? "",
   discordOAuthClientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET ?? "",
+  discordAlertWebhookUrl: process.env.DISCORD_ALERT_WEBHOOK_URL ?? "",
   twitchOAuthClientId: process.env.TWITCH_OAUTH_CLIENT_ID ?? "",
   twitchOAuthClientSecret: process.env.TWITCH_OAUTH_CLIENT_SECRET ?? "",
   xOAuthClientId: process.env.X_OAUTH_CLIENT_ID ?? "",

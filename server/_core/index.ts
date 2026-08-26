@@ -9,6 +9,7 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { registerDomainVerificationRoutes } from "../domainVerification";
+import { notifyDiscordAlert } from "../discordAlerts";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -42,12 +43,18 @@ async function startServer() {
   // deterministic so stale clients receive a terminal response instead of the SPA.
   app.get("/api/auth/x/start", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   app.get("/api/auth/x/callback", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
+  app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
   // tRPC API
   app.use(
     "/api/trpc",
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      onError({ error, path }) {
+        if (error.code === "INTERNAL_SERVER_ERROR") {
+          void notifyDiscordAlert({ source: "server", kind: "server_trpc_error", pathname: path ? `/api/trpc/${path}` : "/api/trpc" });
+        }
+      },
     })
   );
   // development mode uses Vite, production mode uses static files
@@ -64,9 +71,16 @@ async function startServer() {
     console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
   }
 
+  app.use((_error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    void notifyDiscordAlert({ source: "server", kind: "server_runtime_error", pathname: "/api" });
+    if (!res.headersSent) res.status(500).json({ error: "internal_error" });
+  });
+
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
   });
 }
 
-startServer().catch(console.error);
+process.on("unhandledRejection", () => void notifyDiscordAlert({ source: "server", kind: "server_unhandled_rejection", pathname: "/" }));
+process.on("uncaughtException", () => void notifyDiscordAlert({ source: "server", kind: "server_runtime_error", pathname: "/" }));
+startServer().catch(() => void notifyDiscordAlert({ source: "server", kind: "server_startup_error", pathname: "/" }));
