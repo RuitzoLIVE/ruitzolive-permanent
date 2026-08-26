@@ -890,7 +890,7 @@
 - [x] Añadir la categoría Corrección para notificar arreglos aplicados a fallos o regresiones del sitio, con un resumen sanitizado.
 
 # Automatización continua de alertas
-- [ ] Automatizar sin intervención por chat las alertas Issue, Novedad y Corrección, así como la señal de salud del sitio, usando el mecanismo de ejecución continua compatible con el alojamiento seleccionado.
+- [x] Automatizar sin intervención por chat las alertas Issue, Novedad y Corrección, así como la señal de salud del sitio, usando el mecanismo de ejecución continua compatible con el alojamiento seleccionado.
 - [x] Crear un catálogo cerrado y sanitizado de actualizaciones publicables, junto con un registro persistente e idempotente de entregas de Discord.
 - [x] Publicar una ruta Heartbeat autenticada para comprobar la salud técnica de forma periódica sin temporizadores residentes.
-- [ ] Activar la comprobación Heartbeat de producción después de publicar el handler y registrar de forma durable su identificador de tarea.
+- [x] Activar la comprobación Heartbeat de producción después de publicar el handler y registrar de forma durable su identificador de tarea.
