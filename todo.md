@@ -879,3 +879,6 @@
 # Alertas seguras por webhook de Discord
 - [x] Implementar alertas sanitizadas de errores de servidor y cliente hacia Discord, con deduplicación, límites de frecuencia y sin correos, IDs, tokens, URL con parámetros ni trazas detalladas.
 - [x] Incorporar una señal visual agregada para errores de renderizado y una guía de monitoreo de disponibilidad externa; validar la entrega mediante un webhook secreto antes de publicar.
+
+# Umbrales de severidad para alertas Discord
+- [x] Clasificar alertas como crítica, alta, media o informativa, con reglas explícitas de repetición, prioridad visual y límites de frecuencia seguros.

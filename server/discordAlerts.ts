@@ -12,14 +12,84 @@ export const ALERT_KINDS = [
   "webhook_verification",
 ] as const;
 
+export const ALERT_SEVERITIES = ["critical", "high", "medium", "info"] as const;
+
 export type AlertKind = typeof ALERT_KINDS[number];
+export type AlertSeverity = typeof ALERT_SEVERITIES[number];
 export type AlertSource = "client" | "server";
 type AlertInput = { source: AlertSource; kind: AlertKind; pathname?: string };
 type AlertDispatcherOptions = { webhookUrl: () => string; fetchImpl?: typeof fetch; now?: () => Date };
 
-const DEDUP_WINDOW_MS = 10 * 60 * 1000;
-const MAX_ALERTS_PER_MINUTE = 6;
-const SAFE_PATHS = new Set(["/", "/cuenta", "/estado", "/login", "/redes", "/media", "/ruitzolistening", "/terminos-de-servicio", "/politica-de-Privacidad"]);
+type SeverityPolicy = {
+  label: "CRÍTICA" | "ALTA" | "MEDIA" | "INFORMATIVA";
+  emoji: "🚨" | "🔴" | "🟡" | "🔵";
+  priority: string;
+  dedupWindowMs: number;
+  maxPerMinute: number;
+};
+
+const SEVERITY_BY_KIND: Record<AlertKind, AlertSeverity> = {
+  server_startup_error: "critical",
+  server_unhandled_rejection: "critical",
+  server_runtime_error: "high",
+  server_trpc_error: "high",
+  client_render_error: "medium",
+  client_runtime_error: "medium",
+  client_trpc_error: "medium",
+  client_resource_error: "info",
+  webhook_verification: "info",
+};
+
+const SEVERITY_POLICIES: Record<AlertSeverity, SeverityPolicy> = {
+  critical: {
+    label: "CRÍTICA",
+    emoji: "🚨",
+    priority: "Atención inmediata",
+    dedupWindowMs: 2 * 60 * 1000,
+    maxPerMinute: 3,
+  },
+  high: {
+    label: "ALTA",
+    emoji: "🔴",
+    priority: "Revisión prioritaria",
+    dedupWindowMs: 5 * 60 * 1000,
+    maxPerMinute: 4,
+  },
+  medium: {
+    label: "MEDIA",
+    emoji: "🟡",
+    priority: "Investigar si persiste",
+    dedupWindowMs: 15 * 60 * 1000,
+    maxPerMinute: 2,
+  },
+  info: {
+    label: "INFORMATIVA",
+    emoji: "🔵",
+    priority: "Registro técnico",
+    dedupWindowMs: 60 * 60 * 1000,
+    maxPerMinute: 1,
+  },
+};
+
+const SAFE_PATHS = new Set([
+  "/",
+  "/cuenta",
+  "/estado",
+  "/login",
+  "/redes",
+  "/media",
+  "/ruitzolistening",
+  "/terminos-de-servicio",
+  "/politica-de-Privacidad",
+]);
+
+export function getAlertSeverity(kind: AlertKind): AlertSeverity {
+  return SEVERITY_BY_KIND[kind];
+}
+
+export function getAlertSeverityPolicy(kind: AlertKind): SeverityPolicy {
+  return SEVERITY_POLICIES[getAlertSeverity(kind)];
+}
 
 export function sanitizeAlertPath(value?: string): string {
   if (!value) return "/";
@@ -42,7 +112,9 @@ export function isDiscordWebhookUrl(value: string): boolean {
 
 export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
   const delivered = new Map<string, number>();
-  const recent = new Array<number>();
+  const recentBySeverity = new Map<AlertSeverity, number[]>(
+    ALERT_SEVERITIES.map(severity => [severity, []]),
+  );
   let disabled = false;
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? (() => new Date());
@@ -52,17 +124,21 @@ export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
     if (disabled || !isDiscordWebhookUrl(webhookUrl)) return false;
 
     const timestamp = now();
+    const severity = getAlertSeverity(input.kind);
+    const policy = SEVERITY_POLICIES[severity];
     const safePath = sanitizeAlertPath(input.pathname);
     const fingerprint = `${input.source}:${input.kind}:${safePath}`;
     const lastDeliveredAt = delivered.get(fingerprint);
-    if (lastDeliveredAt && timestamp.getTime() - lastDeliveredAt < DEDUP_WINDOW_MS) return false;
+    if (lastDeliveredAt && timestamp.getTime() - lastDeliveredAt < policy.dedupWindowMs) return false;
 
+    const recent = recentBySeverity.get(severity)!;
     const minuteAgo = timestamp.getTime() - 60_000;
     while (recent[0] && recent[0] < minuteAgo) recent.shift();
-    if (recent.length >= MAX_ALERTS_PER_MINUTE) return false;
+    if (recent.length >= policy.maxPerMinute) return false;
 
     const content = [
-      "⚠️ **RuitzoLIVE · alerta técnica**",
+      `${policy.emoji} **RuitzoLIVE · alerta ${policy.label}**`,
+      `Prioridad: ${policy.priority}`,
       `Origen: ${input.source === "client" ? "navegador" : "servidor"}`,
       `Evento: ${input.kind}`,
       `Ruta: ${safePath}`,

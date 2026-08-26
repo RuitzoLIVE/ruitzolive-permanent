@@ -26,6 +26,17 @@ Discord recomienda no codificar límites de solicitudes; la integración debe re
 | Express / proceso Node | Error no controlado o inicio fallido | `server_runtime_error` |
 | Monitor externo | Servicio no disponible | Configuración externa de alerta; no se envían datos de usuario |
 
+## Umbrales de severidad aplicados
+
+| Severidad | Eventos | Repetición del mismo evento | Máximo por minuto | Tratamiento en Discord |
+| --- | --- | ---: | ---: | --- |
+| Crítica | Error de arranque o rechazo no controlado del servidor | 2 minutos | 3 | Encabezado `🚨`, texto **CRÍTICA** y atención inmediata. |
+| Alta | Error de ejecución o tRPC del servidor | 5 minutos | 4 | Encabezado `🔴` y revisión prioritaria. |
+| Media | Error de renderizado, ejecución o tRPC del navegador | 15 minutos | 2 | Encabezado `🟡` e investigación si persiste. |
+| Informativa | Recurso de cliente fallido o verificación de webhook | 60 minutos | 1 | Encabezado `🔵` y registro técnico. |
+
+Los presupuestos se aplican **por severidad**. Por ello, una ráfaga de señales de navegador no puede impedir que un error crítico del servidor llegue al canal. La ruta y el contenido continúan sanitizados: no se incluyen excepciones, correos, identificadores, tokens, parámetros de URL ni menciones.
+
 ## Fuentes oficiales
 
 1. https://docs.discord.com/developers/platform/webhooks
