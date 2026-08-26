@@ -85,6 +85,28 @@ export const siteIncidents = mysqlTable("site_incidents", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+/** Delivery state for sanitised, versioned Discord update notices. */
+export const siteNotificationDeliveries = mysqlTable("site_notification_deliveries", {
+  id: int("id").autoincrement().primaryKey(),
+  deliveryKey: varchar("deliveryKey", { length: 191 }).notNull().unique(),
+  category: mysqlEnum("category", ["news", "fix"]).notNull(),
+  updateKey: varchar("updateKey", { length: 120 }).notNull(),
+  status: mysqlEnum("status", ["pending", "delivered"]).default("pending").notNull(),
+  attemptLeaseUntil: timestamp("attemptLeaseUntil"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  deliveredAt: timestamp("deliveredAt"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/** Registered project-level Heartbeat tasks accepted by scheduled handlers. */
+export const siteAutomationJobs = mysqlTable("site_automation_jobs", {
+  id: int("id").autoincrement().primaryKey(),
+  jobKey: varchar("jobKey", { length: 64 }).notNull().unique(),
+  scheduleCronTaskUid: varchar("scheduleCronTaskUid", { length: 65 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type AccountIdentity = typeof accountIdentities.$inferSelect;
@@ -93,3 +115,5 @@ export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;
 export type SiteIncident = typeof siteIncidents.$inferSelect;
 export type BloggerPost = typeof bloggerPosts.$inferSelect;
 export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;
+export type SiteNotificationDelivery = typeof siteNotificationDeliveries.$inferSelect;
+export type SiteAutomationJob = typeof siteAutomationJobs.$inferSelect;

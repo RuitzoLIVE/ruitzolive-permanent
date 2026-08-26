@@ -1,7 +1,7 @@
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, InsertUser, accountIdentities, siteIncidents, siteVisitCounter, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -262,4 +262,73 @@ export async function getSiteIncidents() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(siteIncidents).orderBy(desc(siteIncidents.startedAt)).limit(25);
+}
+
+function isDuplicateEntryError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; errno?: unknown };
+  return candidate.code === "ER_DUP_ENTRY" || candidate.errno === 1062;
+}
+
+export async function claimSiteNotificationDelivery(input: {
+  deliveryKey: string;
+  category: "news" | "fix";
+  updateKey: string;
+}): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  const now = new Date();
+  const leaseUntil = new Date(now.getTime() + 60_000);
+
+  const existing = await db.select({
+    status: siteNotificationDeliveries.status,
+    attemptLeaseUntil: siteNotificationDeliveries.attemptLeaseUntil,
+  })
+    .from(siteNotificationDeliveries)
+    .where(eq(siteNotificationDeliveries.deliveryKey, input.deliveryKey))
+    .limit(1);
+  if (existing[0]?.status === "delivered") return false;
+  if (existing[0]?.status === "pending") {
+    const result = await db.update(siteNotificationDeliveries)
+      .set({ attemptLeaseUntil: leaseUntil, updatedAt: now })
+      .where(and(
+        eq(siteNotificationDeliveries.deliveryKey, input.deliveryKey),
+        eq(siteNotificationDeliveries.status, "pending"),
+        or(isNull(siteNotificationDeliveries.attemptLeaseUntil), lt(siteNotificationDeliveries.attemptLeaseUntil, now)),
+      ));
+    return result[0].affectedRows > 0;
+  }
+
+  try {
+    await db.insert(siteNotificationDeliveries).values({
+      deliveryKey: input.deliveryKey,
+      category: input.category,
+      updateKey: input.updateKey,
+      status: "pending",
+      attemptLeaseUntil: leaseUntil,
+    });
+    return true;
+  } catch (error) {
+    if (isDuplicateEntryError(error)) return false;
+    throw error;
+  }
+}
+
+export async function markSiteNotificationDelivered(deliveryKey: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(siteNotificationDeliveries)
+    .set({ status: "delivered", deliveredAt: new Date(), attemptLeaseUntil: null, updatedAt: new Date() })
+    .where(eq(siteNotificationDeliveries.deliveryKey, deliveryKey));
+}
+
+export async function isSiteAutomationTask(jobKey: string, taskUid: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const rows = await db.select({ id: siteAutomationJobs.id })
+    .from(siteAutomationJobs)
+    .where(and(eq(siteAutomationJobs.jobKey, jobKey), eq(siteAutomationJobs.scheduleCronTaskUid, taskUid)))
+    .limit(1);
+  return Boolean(rows[0]);
 }

@@ -1,4 +1,5 @@
 import { ENV } from "./_core/env";
+import type { SiteUpdateCategory, SiteUpdateDefinition } from "./siteUpdateCatalog";
 
 export const ALERT_KINDS = [
   "client_render_error",
@@ -17,16 +18,23 @@ export const ALERT_SEVERITIES = ["critical", "high", "medium", "info"] as const;
 export type AlertKind = typeof ALERT_KINDS[number];
 export type AlertSeverity = typeof ALERT_SEVERITIES[number];
 export type AlertSource = "client" | "server";
-type AlertInput = { source: AlertSource; kind: AlertKind; pathname?: string };
+export type AlertInput = { source: AlertSource; kind: AlertKind; pathname?: string };
+export type SiteUpdateAlertInput = {
+  category: SiteUpdateCategory;
+  update: SiteUpdateDefinition;
+};
+
+type DiscordNotificationInput = AlertInput | SiteUpdateAlertInput;
 type AlertDispatcherOptions = { webhookUrl: () => string; fetchImpl?: typeof fetch; now?: () => Date };
 
 type SeverityPolicy = {
   label: "CRÍTICA" | "ALTA" | "MEDIA" | "INFORMATIVA";
-  emoji: "🚨" | "🔴" | "🟡" | "🔵";
   priority: string;
   dedupWindowMs: number;
   maxPerMinute: number;
 };
+
+type DeliveryPolicy = Pick<SeverityPolicy, "dedupWindowMs" | "maxPerMinute">;
 
 const SEVERITY_BY_KIND: Record<AlertKind, AlertSeverity> = {
   server_startup_error: "critical",
@@ -41,34 +49,33 @@ const SEVERITY_BY_KIND: Record<AlertKind, AlertSeverity> = {
 };
 
 const SEVERITY_POLICIES: Record<AlertSeverity, SeverityPolicy> = {
-  critical: {
-    label: "CRÍTICA",
-    emoji: "🚨",
-    priority: "Atención inmediata",
-    dedupWindowMs: 2 * 60 * 1000,
-    maxPerMinute: 3,
-  },
-  high: {
-    label: "ALTA",
-    emoji: "🔴",
-    priority: "Revisión prioritaria",
-    dedupWindowMs: 5 * 60 * 1000,
-    maxPerMinute: 4,
-  },
-  medium: {
-    label: "MEDIA",
-    emoji: "🟡",
-    priority: "Investigar si persiste",
-    dedupWindowMs: 15 * 60 * 1000,
-    maxPerMinute: 2,
-  },
-  info: {
-    label: "INFORMATIVA",
-    emoji: "🔵",
-    priority: "Registro técnico",
-    dedupWindowMs: 60 * 60 * 1000,
-    maxPerMinute: 1,
-  },
+  critical: { label: "CRÍTICA", priority: "Atención inmediata", dedupWindowMs: 2 * 60 * 1000, maxPerMinute: 3 },
+  high: { label: "ALTA", priority: "Revisión prioritaria", dedupWindowMs: 5 * 60 * 1000, maxPerMinute: 4 },
+  medium: { label: "MEDIA", priority: "Investigar si persiste", dedupWindowMs: 15 * 60 * 1000, maxPerMinute: 2 },
+  info: { label: "INFORMATIVA", priority: "Registro técnico", dedupWindowMs: 60 * 60 * 1000, maxPerMinute: 1 },
+};
+
+const UPDATE_POLICY: DeliveryPolicy = { dedupWindowMs: 24 * 60 * 60 * 1000, maxPerMinute: 3 };
+
+const EMBED_COLORS = {
+  critical: 0xed4245,
+  high: 0xe74c3c,
+  medium: 0xfee75c,
+  info: 0x5865f2,
+  news: 0x57f287,
+  fix: 0x3498db,
+} as const;
+
+const EVENT_LABELS: Record<AlertKind, string> = {
+  client_render_error: "Fallo de renderizado",
+  client_runtime_error: "Fallo de ejecución",
+  client_resource_error: "Recurso no disponible",
+  client_trpc_error: "Error de operación",
+  server_trpc_error: "Error de operación del servidor",
+  server_runtime_error: "Fallo de ejecución del servidor",
+  server_unhandled_rejection: "Rechazo no controlado",
+  server_startup_error: "Fallo de inicio",
+  webhook_verification: "Verificación de webhook",
 };
 
 const SAFE_PATHS = new Set([
@@ -82,6 +89,21 @@ const SAFE_PATHS = new Set([
   "/terminos-de-servicio",
   "/politica-de-Privacidad",
 ]);
+
+type DiscordEmbed = {
+  title: string;
+  color: number;
+  fields: Array<{ name: string; value: string; inline?: boolean }>;
+  footer: { text: string };
+  timestamp: string;
+};
+
+type DispatchMetadata = {
+  embed: DiscordEmbed;
+  fingerprint: string;
+  budgetKey: string;
+  policy: DeliveryPolicy;
+};
 
 export function getAlertSeverity(kind: AlertKind): AlertSeverity {
   return SEVERITY_BY_KIND[kind];
@@ -110,52 +132,96 @@ export function isDiscordWebhookUrl(value: string): boolean {
   }
 }
 
+function isSiteUpdate(input: DiscordNotificationInput): input is SiteUpdateAlertInput {
+  return "update" in input;
+}
+
+function buildIssueEmbed(input: AlertInput, timestamp: Date): DispatchMetadata {
+  const severity = getAlertSeverity(input.kind);
+  const policy = SEVERITY_POLICIES[severity];
+  const safePath = sanitizeAlertPath(input.pathname);
+  return {
+    embed: {
+      title: `Issue · ${policy.label}`,
+      color: EMBED_COLORS[severity],
+      fields: [
+        { name: "Origen", value: input.source === "client" ? "Navegador" : "Servidor", inline: true },
+        { name: "Evento", value: EVENT_LABELS[input.kind], inline: true },
+        { name: "Prioridad", value: policy.priority, inline: true },
+        { name: "Ruta", value: safePath, inline: true },
+      ],
+      footer: { text: "RuitzoLIVE · Datos sensibles y detalles de excepción omitidos" },
+      timestamp: timestamp.toISOString(),
+    },
+    fingerprint: `issue:${input.source}:${input.kind}:${safePath}`,
+    budgetKey: `issue:${severity}`,
+    policy,
+  };
+}
+
+function buildSiteUpdateEmbed(input: SiteUpdateAlertInput, timestamp: Date): DispatchMetadata {
+  const isNews = input.category === "news";
+  const categoryLabel = isNews ? "Novedad" : "Corrección";
+  return {
+    embed: {
+      title: `${categoryLabel} · ${input.update.title}`,
+      color: EMBED_COLORS[input.category],
+      fields: [
+        { name: "Área", value: input.update.area, inline: true },
+        { name: "Resumen de actualización", value: input.update.summary.map(item => `• ${item}`).join("\n") },
+        { name: "Entrega", value: "Automática y sanitizada", inline: true },
+      ],
+      footer: { text: "RuitzoLIVE · Sin datos de cuentas, secretos ni detalles internos" },
+      timestamp: timestamp.toISOString(),
+    },
+    fingerprint: `update:${input.category}:${input.update.releaseKey}`,
+    budgetKey: `update:${input.category}`,
+    policy: UPDATE_POLICY,
+  };
+}
+
+export function buildDiscordEmbed(input: DiscordNotificationInput, timestamp: Date): DiscordEmbed {
+  return isSiteUpdate(input) ? buildSiteUpdateEmbed(input, timestamp).embed : buildIssueEmbed(input, timestamp).embed;
+}
+
 export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
   const delivered = new Map<string, number>();
-  const recentBySeverity = new Map<AlertSeverity, number[]>(
-    ALERT_SEVERITIES.map(severity => [severity, []]),
-  );
+  const recentByBudget = new Map<string, number[]>();
   let disabled = false;
+  let retryNotBefore = 0;
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? (() => new Date());
 
-  return async (input: AlertInput): Promise<boolean> => {
+  return async (input: DiscordNotificationInput): Promise<boolean> => {
     const webhookUrl = options.webhookUrl();
     if (disabled || !isDiscordWebhookUrl(webhookUrl)) return false;
 
     const timestamp = now();
-    const severity = getAlertSeverity(input.kind);
-    const policy = SEVERITY_POLICIES[severity];
-    const safePath = sanitizeAlertPath(input.pathname);
-    const fingerprint = `${input.source}:${input.kind}:${safePath}`;
-    const lastDeliveredAt = delivered.get(fingerprint);
-    if (lastDeliveredAt && timestamp.getTime() - lastDeliveredAt < policy.dedupWindowMs) return false;
+    if (timestamp.getTime() < retryNotBefore) return false;
+    const metadata = isSiteUpdate(input) ? buildSiteUpdateEmbed(input, timestamp) : buildIssueEmbed(input, timestamp);
+    const lastDeliveredAt = delivered.get(metadata.fingerprint);
+    if (lastDeliveredAt && timestamp.getTime() - lastDeliveredAt < metadata.policy.dedupWindowMs) return false;
 
-    const recent = recentBySeverity.get(severity)!;
+    const recent = recentByBudget.get(metadata.budgetKey) ?? [];
+    recentByBudget.set(metadata.budgetKey, recent);
     const minuteAgo = timestamp.getTime() - 60_000;
     while (recent[0] && recent[0] < minuteAgo) recent.shift();
-    if (recent.length >= policy.maxPerMinute) return false;
-
-    const content = [
-      `${policy.emoji} **RuitzoLIVE · alerta ${policy.label}**`,
-      `Prioridad: ${policy.priority}`,
-      `Origen: ${input.source === "client" ? "navegador" : "servidor"}`,
-      `Evento: ${input.kind}`,
-      `Ruta: ${safePath}`,
-      `Hora UTC: ${timestamp.toISOString()}`,
-      "Datos sensibles y detalles de excepción: omitidos.",
-    ].join("\n");
+    if (recent.length >= metadata.policy.maxPerMinute) return false;
 
     try {
       const response = await fetchImpl(`${webhookUrl}?wait=true`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ embeds: [metadata.embed], allowed_mentions: { parse: [] } }),
         signal: AbortSignal.timeout(5_000),
       });
       if (response.status === 404 || response.status === 401 || response.status === 403) disabled = true;
+      if (response.status === 429) {
+        const retryAfterSeconds = Number(response.headers.get("retry-after"));
+        retryNotBefore = timestamp.getTime() + (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? retryAfterSeconds * 1_000 : 1_000);
+      }
       if (!response.ok) return false;
-      delivered.set(fingerprint, timestamp.getTime());
+      delivered.set(metadata.fingerprint, timestamp.getTime());
       recent.push(timestamp.getTime());
       return true;
     } catch {
@@ -164,11 +230,10 @@ export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
   };
 }
 
-const dispatchDiscordAlert = createDiscordAlertDispatcher({
-  webhookUrl: () => ENV.discordAlertWebhookUrl,
-});
+const dispatchDiscordAlert = createDiscordAlertDispatcher({ webhookUrl: () => ENV.discordAlertWebhookUrl });
 
 export const notifyDiscordAlert = (input: AlertInput) => dispatchDiscordAlert(input);
+export const notifyDiscordSiteUpdate = (input: SiteUpdateAlertInput) => dispatchDiscordAlert(input);
 
 export const verifyDiscordAlertWebhook = () => notifyDiscordAlert({
   source: "server",

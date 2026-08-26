@@ -1,0 +1,1 @@
+ALTER TABLE `site_notification_deliveries` ADD `attemptLeaseUntil` timestamp;

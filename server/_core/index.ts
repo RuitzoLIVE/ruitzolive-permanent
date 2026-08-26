@@ -10,6 +10,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { registerDomainVerificationRoutes } from "../domainVerification";
 import { notifyDiscordAlert } from "../discordAlerts";
+import { deliverConfiguredSiteUpdates, discordHealthHeartbeatHandler } from "../siteUpdateNotifications";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -44,6 +45,7 @@ async function startServer() {
   app.get("/api/auth/x/start", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   app.get("/api/auth/x/callback", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
+  app.post("/api/scheduled/discord-health", discordHealthHeartbeatHandler);
   // tRPC API
   app.use(
     "/api/trpc",
@@ -78,6 +80,9 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    if (process.env.NODE_ENV === "production") {
+      void deliverConfiguredSiteUpdates();
+    }
   });
 }
 

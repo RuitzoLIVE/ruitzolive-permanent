@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  buildDiscordEmbed,
   createDiscordAlertDispatcher,
   getAlertSeverity,
   getAlertSeverityPolicy,
   isDiscordWebhookUrl,
   sanitizeAlertPath,
 } from "./discordAlerts";
+import { SITE_UPDATE_CATALOG } from "./siteUpdateCatalog";
 
 describe("alertas Discord sanitizadas", () => {
   it("reduce rutas desconocidas y elimina parámetros", () => {
@@ -18,7 +20,7 @@ describe("alertas Discord sanitizadas", () => {
     expect(isDiscordWebhookUrl("https://example.com/api/webhooks/123456/token-value")).toBe(false);
   });
 
-  it("envía un payload fijo, sin datos de ruta sensibles ni menciones", async () => {
+  it("envía un embed Issue sin parámetros privados, contenido plano ni menciones", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     const send = createDiscordAlertDispatcher({
       webhookUrl: () => "https://discord.com/api/webhooks/123456/token-value",
@@ -28,9 +30,25 @@ describe("alertas Discord sanitizadas", () => {
 
     await expect(send({ source: "client", kind: "client_render_error", pathname: "/cuenta?email=private@example.com" })).resolves.toBe(true);
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
-    expect(body.content).toContain("Ruta: /cuenta");
-    expect(body.content).not.toContain("private@example.com");
+    expect(body.content).toBeUndefined();
+    expect(body.embeds).toHaveLength(1);
+    expect(body.embeds[0].title).toBe("Issue · MEDIA");
+    expect(JSON.stringify(body)).toContain("/cuenta");
+    expect(JSON.stringify(body)).not.toContain("private@example.com");
+    expect(JSON.stringify(body)).not.toContain("token-value");
     expect(body.allowed_mentions).toEqual({ parse: [] });
+  });
+
+  it("construye categorías Novedad y Corrección con resúmenes cerrados", () => {
+    const timestamp = new Date("2026-08-26T12:00:00.000Z");
+    const news = buildDiscordEmbed({ category: "news", update: SITE_UPDATE_CATALOG.discord_embeds_and_categories }, timestamp);
+    const fix = buildDiscordEmbed({ category: "fix", update: SITE_UPDATE_CATALOG.discord_delivery_automation }, timestamp);
+
+    expect(news.title).toContain("Novedad · Avisos Discord estructurados");
+    expect(fix.title).toContain("Corrección · Entrega de avisos operativos automatizada");
+    expect(news.color).not.toBe(fix.color);
+    expect(news.fields.find(field => field.name === "Resumen de actualización")?.value).toContain("categorías separadas");
+    expect(JSON.stringify(news)).not.toMatch(/token|correo|account|stack|exception/i);
   });
 
   it("deduplica alertas idénticas", async () => {
@@ -58,7 +76,7 @@ describe("alertas Discord sanitizadas", () => {
     });
   });
 
-  it("destaca una alerta crítica y no deja que alertas medias consuman su presupuesto", async () => {
+  it("mantiene aislado el presupuesto crítico frente a alertas medias y novedades", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     let timestamp = new Date("2026-08-26T12:00:00.000Z");
     const send = createDiscordAlertDispatcher({
@@ -69,13 +87,29 @@ describe("alertas Discord sanitizadas", () => {
 
     await send({ source: "client", kind: "client_render_error", pathname: "/" });
     timestamp = new Date("2026-08-26T12:00:01.000Z");
-    await send({ source: "client", kind: "client_render_error", pathname: "/cuenta" });
+    await send({ category: "news", update: SITE_UPDATE_CATALOG.discord_embeds_and_categories });
     timestamp = new Date("2026-08-26T12:00:02.000Z");
     await send({ source: "server", kind: "server_unhandled_rejection", pathname: "/" });
 
     const criticalBody = JSON.parse(fetchImpl.mock.calls[2][1].body);
-    expect(criticalBody.content).toContain("🚨 **RuitzoLIVE · alerta CRÍTICA**");
-    expect(criticalBody.content).toContain("Prioridad: Atención inmediata");
+    expect(criticalBody.embeds[0].title).toBe("Issue · CRÍTICA");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("respeta Retry-After sin reintentos agresivos", async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 429, headers: { "retry-after": "30" } }))
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    let timestamp = new Date("2026-08-26T12:00:00.000Z");
+    const send = createDiscordAlertDispatcher({
+      webhookUrl: () => "https://discord.com/api/webhooks/123456/token-value",
+      fetchImpl,
+      now: () => timestamp,
+    });
+
+    await expect(send({ source: "server", kind: "server_runtime_error", pathname: "/" })).resolves.toBe(false);
+    timestamp = new Date("2026-08-26T12:00:10.000Z");
+    await expect(send({ source: "server", kind: "server_runtime_error", pathname: "/cuenta" })).resolves.toBe(false);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });

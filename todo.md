@@ -882,3 +882,15 @@
 
 # Umbrales de severidad para alertas Discord
 - [x] Clasificar alertas como crítica, alta, media o informativa, con reglas explícitas de repetición, prioridad visual y límites de frecuencia seguros.
+
+# Embeds y registro de cambios operativos
+- [x] Formatear las alertas Discord como embeds por severidad y registrar cambios operativos verificables del sitio, sin contenido personal, IDs, secretos ni trazas.
+- [x] Incluir en cada aviso de actualización un resumen detallado y sanitizado de las mejoras funcionales realizadas, sin rutas internas ni información sensible.
+- [x] Separar los embeds de Discord en la categoría Issue para incidencias y Novedad para actualizaciones funcionales del sitio.
+- [x] Añadir la categoría Corrección para notificar arreglos aplicados a fallos o regresiones del sitio, con un resumen sanitizado.
+
+# Automatización continua de alertas
+- [ ] Automatizar sin intervención por chat las alertas Issue, Novedad y Corrección, así como la señal de salud del sitio, usando el mecanismo de ejecución continua compatible con el alojamiento seleccionado.
+- [x] Crear un catálogo cerrado y sanitizado de actualizaciones publicables, junto con un registro persistente e idempotente de entregas de Discord.
+- [x] Publicar una ruta Heartbeat autenticada para comprobar la salud técnica de forma periódica sin temporizadores residentes.
+- [ ] Activar la comprobación Heartbeat de producción después de publicar el handler y registrar de forma durable su identificador de tarea.

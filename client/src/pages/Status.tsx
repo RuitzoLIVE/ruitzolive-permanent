@@ -27,6 +27,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Avisos Discord estructurados", description: "Las alertas operativas de Discord ahora se presentan en embeds separados para incidencias, novedades y correcciones, con campos legibles y menciones desactivadas." },
   { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
   { title: "Acceso con Twitch", description: "Twitch se integra junto con Google y Discord como método público de inicio de sesión y vinculación de cuenta." },
@@ -35,6 +36,7 @@ export const siteNews = [
 ] as const;
 
 export const siteResolved = [
+  { title: "Entrega de avisos operativos", description: "Las actualizaciones publicadas se registran de forma idempotente y se revisan mediante una tarea programada, sin depender de un temporizador residente ni interrumpir el sitio si Discord falla." },
   { title: "Visitas sin inflación", description: "El contador fue reiniciado para comenzar un registro limpio; desde esta corrección, una recarga o repetición no se suma como una visita nueva." },
   { title: "Páginas y navegación consolidadas", description: "Archivo, Listening, Media, Redes, Estado, Cuenta y las páginas legales cuentan con rutas definidas, navegación de salida y adaptación para teléfonos." },
   { title: "Footer más conectado", description: "Se conservaron los accesos sociales, se destacó guns.lol y se mantuvo el contador retro en formato compacto." },
@@ -79,6 +81,7 @@ export type StatusReportItem = {
 };
 
 export const statusReportItems: readonly StatusReportItem[] = [
+  { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Issue, Novedad y Corrección se envían como embeds sanitizados. Las actualizaciones usan claves de versión persistentes y una comprobación programada autenticada para evitar duplicados sin utilizar procesos residentes.", category: "reliability", state: "available" },
   { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },
   { id: "routes-and-footer", title: "Rutas y footer consolidados", description: "Las rutas públicas, los textos legales, el footer global, los enlaces sociales y el contador retro quedaron integrados con salidas claras desde cada sección.", category: "structure", state: "available" },
   { id: "status-observability", title: "Estado y mapa de rutas", description: "La página Estado comprueba componentes y rutas públicas, conserva un historial de incidencias y muestra el resultado sin exponer datos de cuentas.", category: "reliability", state: "available" },
