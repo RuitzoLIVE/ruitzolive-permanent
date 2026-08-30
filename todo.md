@@ -894,3 +894,10 @@
 - [x] Crear un catálogo cerrado y sanitizado de actualizaciones publicables, junto con un registro persistente e idempotente de entregas de Discord.
 - [x] Publicar una ruta Heartbeat autenticada para comprobar la salud técnica de forma periódica sin temporizadores residentes.
 - [x] Activar la comprobación Heartbeat de producción después de publicar el handler y registrar de forma durable su identificador de tarea.
+
+# Integración del módulo Last.fm Now Playing en /ruitzolistening
+- [x] Auditar el ZIP y README recibidos y comparar el bloque marcado con la implementación actual.
+- [x] Adaptar el endpoint seguro de Last.fm y el componente visual al stack existente, sin exponer la API key ni cambiar el usuario Ruitzo.
+- [x] Reemplazar únicamente el bloque marcado, conservando el enlace de Last.fm y la navegación restante.
+- [x] Añadir pruebas de estados playing, idle y error, además de sanitización y cancelación de solicitudes.
+- [x] Validar TypeScript, pruebas, build, revisión responsive e integridad antes de publicar.

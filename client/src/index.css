@@ -883,3 +883,54 @@ button { cursor: pointer; }
 .manus-dialog__description { color:var(--muted); }
 .manus-dialog__login { border:1px solid var(--lime); background:var(--lime); color:var(--on-accent); }
 .manus-dialog__login:hover, .manus-dialog__login:focus-visible { background:color-mix(in srgb,var(--lime) 88%,var(--paper)); color:var(--on-accent); }
+
+/* Last.fm Now Playing module: isolated styles for /ruitzolistening. */
+.lastfm-now-playing { position:relative; isolation:isolate; width:100%; padding:10px 0; overflow:hidden; background:#07090d; }
+.lastfm-now-playing__ambient { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.2; background:radial-gradient(circle at 82% 8%,#00e5ff 0,transparent 34%),radial-gradient(circle at 12% 92%,#ff245e 0,transparent 38%); }
+.lastfm-now-playing__frame { width:min(100%,720px); margin:0 auto; overflow:hidden; border:1px solid rgba(227,255,244,.24); background:linear-gradient(139deg,rgba(16,20,29,.96),rgba(5,5,9,.98)); box-shadow:7px 0 0 -4px rgba(0,229,255,.85),-7px 0 0 -4px rgba(255,30,91,.8),0 26px 55px rgba(0,0,0,.42); }
+.lastfm-now-playing__header,.lastfm-now-playing__footer,.lastfm-now-playing__status,.lastfm-now-playing__terminal,.lastfm-now-playing__title p,.lastfm-now-playing__copy p,.lastfm-now-playing__state p,.lastfm-now-playing__track>p { font-family:"JetBrains Mono",monospace; }
+.lastfm-now-playing__header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 17px 11px; color:#b4ffcf; font-size:10px; font-weight:700; letter-spacing:.08em; }
+.lastfm-now-playing__terminal { text-shadow:2px 0 #00d9ff,-2px 0 #ff2c61; }
+.lastfm-now-playing__status { display:inline-flex; align-items:center; gap:6px; color:rgba(244,255,249,.72); font-size:8px; white-space:nowrap; }
+.lastfm-now-playing__status i { width:7px; height:7px; border-radius:999px; background:#6dff9a; box-shadow:0 0 11px #6dff9a; }
+.lastfm-now-playing__status i.is-refreshing { background:#00e5ff; box-shadow:0 0 12px #00e5ff; animation:lastfm-status-blink 680ms steps(2,start) infinite; }
+.lastfm-now-playing__status b { color:#ff3466; }
+.lastfm-now-playing__rule { height:2px; margin:0 17px; background:linear-gradient(90deg,#b4ffcf 0 20%,#00d9ff 20% 90%,#ff2c61 90%); }
+.lastfm-now-playing__title { padding:25px 22px 17px; }
+.lastfm-now-playing__title p,.lastfm-now-playing__copy p,.lastfm-now-playing__state p { display:flex; align-items:center; gap:6px; margin:0 0 7px; color:#b4ffcf; font-size:9px; font-weight:700; letter-spacing:.11em; }
+.lastfm-now-playing__title h3 { position:relative; display:inline-block; margin:0; color:#fff; font-size:clamp(2.1rem,9vw,4rem); font-weight:800; line-height:.9; letter-spacing:-.08em; text-shadow:4px 0 rgba(0,226,255,.8),-4px 0 rgba(255,30,91,.75); }
+.lastfm-now-playing__track,.lastfm-now-playing__state { margin:0 17px; border:1px solid rgba(210,255,234,.2); background:rgba(7,10,15,.78); }
+.lastfm-now-playing__track { position:relative; display:grid; grid-template-columns:minmax(100px,34%) minmax(0,1fr); gap:19px; padding:15px; }
+.lastfm-now-playing__cover-wrap { position:relative; aspect-ratio:1; align-self:start; }
+.lastfm-now-playing__cover-wrap img,.lastfm-now-playing__cover { display:grid; width:100%; height:100%; place-items:center; border:1px solid rgba(255,255,255,.27); background:linear-gradient(135deg,#111c2b,#08090d); color:#b4ffcf; object-fit:cover; }
+.lastfm-now-playing__cover-wrap::before,.lastfm-now-playing__cover-wrap::after { position:absolute; content:""; inset:8px -5px -7px 7px; opacity:.72; }
+.lastfm-now-playing__cover-wrap::before { z-index:-1; background:#00e5ff; transform:translate(-3px,2px); }
+.lastfm-now-playing__cover-wrap::after { z-index:-1; background:#ff245e; transform:translate(4px,-3px); }
+.lastfm-now-playing__cover-wrap span { position:absolute; right:-7px; bottom:-7px; display:inline-flex; align-items:center; gap:4px; padding:5px 7px; color:#050509; background:#b4ffcf; font-family:"JetBrains Mono",monospace; font-size:8px; font-weight:700; }
+.lastfm-now-playing__copy { display:flex; min-width:0; flex-direction:column; justify-content:center; align-items:flex-start; }
+.lastfm-now-playing__copy h4,.lastfm-now-playing__state h4 { margin:0; overflow-wrap:anywhere; color:#fff; font-size:clamp(1.1rem,4.5vw,1.7rem); line-height:1.03; letter-spacing:-.045em; text-shadow:1.5px 0 rgba(0,229,255,.55),-1.5px 0 rgba(255,30,91,.55); }
+.lastfm-now-playing__copy strong { margin-top:8px; color:#e9eef2; font-size:14px; }
+.lastfm-now-playing__copy small { margin-top:3px; color:rgba(233,238,242,.55); font-family:"JetBrains Mono",monospace; font-size:10px; }
+.lastfm-now-playing__links { display:flex; flex-wrap:wrap; gap:12px; margin-top:13px; }
+.lastfm-now-playing__links a { display:inline-flex; align-items:center; gap:5px; color:#00e5ff; font-family:"JetBrains Mono",monospace; font-size:9px; font-weight:700; letter-spacing:.08em; text-decoration:none; }
+.lastfm-now-playing__links a:hover { color:#b4ffcf; text-decoration:underline; }
+.lastfm-now-playing__state { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:13px; padding:20px 17px; color:#b4ffcf; }
+.lastfm-now-playing__state>svg { margin-top:2px; }
+.lastfm-now-playing__state p { color:#ff688e; }
+.lastfm-now-playing__state span { display:block; margin-top:8px; color:rgba(233,238,242,.66); font-size:12px; line-height:1.5; }
+.lastfm-now-playing__state button { grid-column:2; display:inline-flex; align-items:center; gap:6px; width:fit-content; margin-top:2px; padding:8px 10px; border:1px solid #ff688e; color:#fff; background:rgba(255,44,97,.1); font-family:"JetBrains Mono",monospace; font-size:9px; font-weight:700; }
+.lastfm-now-playing__loading { min-height:150px; align-items:center; }
+.lastfm-now-playing__loading .lastfm-now-playing__cover,.lastfm-now-playing__loading-copy span { overflow:hidden; border:0; background:linear-gradient(105deg,#17202a 30%,#344154 47%,#17202a 62%); background-size:220% 100%; animation:lastfm-loading-shift 1.2s linear infinite; }
+.lastfm-now-playing__loading-copy { display:grid; gap:10px; }
+.lastfm-now-playing__loading-copy span { display:block; width:100%; height:11px; }
+.lastfm-now-playing__loading-copy span:nth-child(2) { width:72%; }
+.lastfm-now-playing__loading-copy span:nth-child(3) { width:47%; }
+.lastfm-now-playing__track>p { grid-column:1/-1; margin:1px 0 0; color:#b4ffcf; font-size:9px; font-weight:700; }
+.lastfm-now-playing__footer { display:grid; gap:12px; padding:23px 17px 16px; }
+.lastfm-now-playing__footer>a { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:9px 11px; border:1px solid #b4ffcf; color:#b4ffcf; background:rgba(180,255,207,.05); font-size:10px; font-weight:700; text-decoration:none; }
+.lastfm-now-playing__footer>a:hover { color:#050509; background:#b4ffcf; }
+.lastfm-now-playing__footer p { display:flex; align-items:center; justify-content:center; gap:5px; margin:0; color:rgba(233,238,242,.48); font-size:8px; font-weight:600; letter-spacing:.06em; text-align:center; }
+@keyframes lastfm-loading-shift { to { background-position:-220% 0; } }
+@keyframes lastfm-status-blink { 50% { opacity:.25; } }
+@media (max-width:520px) { .lastfm-now-playing__header { align-items:flex-start; flex-direction:column; padding:12px 13px 10px; } .lastfm-now-playing__rule { margin:0 13px; } .lastfm-now-playing__title { padding:23px 15px 16px; } .lastfm-now-playing__track,.lastfm-now-playing__state { margin:0 13px; } .lastfm-now-playing__track { gap:14px; padding:12px; } .lastfm-now-playing__footer { padding:21px 13px 14px; } }
+@media (prefers-reduced-motion:reduce) { .lastfm-now-playing__loading .lastfm-now-playing__cover,.lastfm-now-playing__loading-copy span,.lastfm-now-playing__status i.is-refreshing { animation:none; } }

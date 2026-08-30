@@ -2,10 +2,10 @@
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowUpRight, ExternalLink, Headphones, Loader2, Radio } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
+import LastFmNowPlaying from "@/components/LastFmNowPlaying";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
-const widgetUrl = "https://lastfm-recently-played.vercel.app/api?user=Ruitzo";
 const profileUrl = "https://www.last.fm/user/Ruitzo";
 const tagUrl = "https://www.last.fm/es/tag/ruitzo-approved";
 const periods = [
@@ -60,16 +60,7 @@ export default function Listening() {
             <p>El widget conserva el usuario de Last.fm <strong>Ruitzo</strong> y se actualiza desde su servicio público de actividad reciente.</p>
           </div>
 
-          <div className="lastfm-card">
-            <div className="lastfm-card__topline"><span><Headphones size={15} /> LAST.FM / RUITZO</span><span className="lastfm-live"><i /> ACTIVO</span></div>
-            <a className="lastfm-widget" href={profileUrl} target="_blank" rel="noreferrer" aria-label="Abrir el perfil de Ruitzo en Last.fm">
-              <img src={widgetUrl} width="350" height="auto" alt="Canciones reproducidas recientemente por Ruitzo en Last.fm" />
-            </a>
-            <div className="lastfm-card__footer">
-              <a className="button button--lime" href={tagUrl} target="_blank" rel="noreferrer">Explorar Ruitzo-approved <ArrowUpRight size={17} /></a>
-              <a className="text-link" href={profileUrl} target="_blank" rel="noreferrer">Abrir perfil completo <ExternalLink size={15} /></a>
-            </div>
-          </div>
+          <LastFmNowPlaying endpoint="/api/now-playing" username="Ruitzo" tagUrl={tagUrl} refreshMs={30_000} />
         </section>
 
         <section className="listening-stats" aria-labelledby="stats-title">
