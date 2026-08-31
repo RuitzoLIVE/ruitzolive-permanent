@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
-import { AlertTriangle, Disc3, ExternalLink, Radio, RefreshCw, Signal, WifiOff } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { AlertTriangle, CalendarDays, Disc3, ExternalLink, Radio, RefreshCw, Signal, WifiOff } from "lucide-react";
 
 type Track = { title: string; artist: string; album?: string; artworkUrl?: string; trackUrl?: string; artistUrl?: string };
-type PanelState = { status: "playing"; track: Track; checkedAt: string } | { status: "idle"; checkedAt: string } | { status: "error"; message: string };
+type RecentTrack = Track & { playedAt?: string; isNowPlaying?: boolean };
+type PanelState =
+  | { status: "playing"; track: Track; recentTracks: RecentTrack[]; checkedAt: string }
+  | { status: "idle"; recentTracks: RecentTrack[]; checkedAt: string }
+  | { status: "error"; message: string };
 
 type Props = { endpoint?: string; username?: string; tagUrl?: string; refreshMs?: number };
 
@@ -11,6 +15,13 @@ async function loadNowPlaying(endpoint: string, signal: AbortSignal): Promise<Pa
   const payload = (await response.json()) as PanelState;
   if (!response.ok || payload.status === "error") throw new Error("La señal musical no está disponible.");
   return payload;
+}
+
+function formatPlayedAt(value?: string) {
+  if (!value) return "Fecha no disponible";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 export default function LastFmNowPlaying({ endpoint = "/api/now-playing", username = "Ruitzo", tagUrl = "https://www.last.fm/es/tag/ruitzo-approved", refreshMs = 30_000 }: Props) {
@@ -37,6 +48,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
   }, [endpoint, refreshMs, retryToken]);
 
   const track = state?.status === "playing" ? state.track : undefined;
+  const recentTracks = state && state.status !== "error" ? state.recentTracks : [];
   const error = state?.status === "error";
 
   return (
@@ -74,6 +86,25 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
         ) : (
           <section className="lastfm-now-playing__state" aria-label="No hay música en reproducción"><Disc3 size={28} /><div><p>[ CANAL EN SILENCIO ]</p><h4>No hay reproducción ahora</h4><span>Last.fm no ha confirmado una pista activa.</span></div></section>
         )}
+
+        <section className="lastfm-recent" aria-labelledby="lastfm-recent-title">
+          <div className="lastfm-recent__heading"><p><CalendarDays size={13} /> 02 / ARCHIVO RECIENTE</p><h4 id="lastfm-recent-title">Reproducciones recientes</h4><span>Las últimas pistas registradas públicamente por Last.fm.</span></div>
+          {loading ? (
+            <div className="lastfm-recent__loading" role="status" aria-label="Cargando reproducciones recientes"><span /><span /><span /></div>
+          ) : recentTracks.length > 0 ? (
+            <ol className="lastfm-recent__list">
+              {recentTracks.map((item, index) => (
+                <li key={`${item.trackUrl ?? item.title}-${item.playedAt ?? index}`} className={item.isNowPlaying ? "is-current" : ""}>
+                  {item.artworkUrl ? <img src={item.artworkUrl} alt="" loading="lazy" /> : <div className="lastfm-recent__art-placeholder" aria-hidden="true"><Disc3 size={18} /></div>}
+                  <div className="lastfm-recent__meta"><strong>{item.title}</strong><span>{item.artist}{item.album ? ` · ${item.album}` : ""}</span><small>{item.isNowPlaying ? "Ahora sonando" : formatPlayedAt(item.playedAt)}</small></div>
+                  {item.trackUrl && <a href={item.trackUrl} target="_blank" rel="noreferrer" aria-label={`Abrir ${item.title} en Last.fm`}><ExternalLink size={14} /></a>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="lastfm-recent__empty">Last.fm todavía no ha publicado reproducciones recientes para este perfil.</p>
+          )}
+        </section>
 
         <footer className="lastfm-now-playing__footer"><a href={tagUrl} target="_blank" rel="noreferrer">[ Explorar Ruitzo-approved <ExternalLink size={14} /> ]</a><p><AlertTriangle size={11} /> DATOS DE ESCUCHA: LAST.FM / {username.toUpperCase()}</p></footer>
       </section>

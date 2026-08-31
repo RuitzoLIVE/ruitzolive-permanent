@@ -9,9 +9,14 @@ export type NowPlayingTrack = {
   artistUrl?: string;
 };
 
+export type RecentTrack = NowPlayingTrack & {
+  playedAt?: string;
+  isNowPlaying?: boolean;
+};
+
 export type NowPlayingResult =
-  | { status: "playing"; track: NowPlayingTrack; checkedAt: string }
-  | { status: "idle"; checkedAt: string };
+  | { status: "playing"; track: NowPlayingTrack; recentTracks: RecentTrack[]; checkedAt: string }
+  | { status: "idle"; recentTracks: RecentTrack[]; checkedAt: string };
 
 type LastFmRecord = Record<string, unknown>;
 
@@ -23,6 +28,7 @@ export class LastFmNowPlayingError extends Error {
 }
 
 const MAX_TEXT = 180;
+const RECENT_LIMIT = 5;
 
 function asRecord(value: unknown): LastFmRecord | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -50,42 +56,65 @@ function safeHttpsUrl(value: unknown): string | undefined {
 
 function artworkUrl(images: unknown): string | undefined {
   if (!Array.isArray(images)) return undefined;
-  return images.map(image => asRecord(image)?.["#text"] ?? image).map(safeHttpsUrl).filter((url): url is string => Boolean(url)).at(-1);
+  return images
+    .map(image => asRecord(image)?.["#text"] ?? image)
+    .map(safeHttpsUrl)
+    .filter((url): url is string => Boolean(url))
+    .at(-1);
 }
 
-function recentTracks(payload: LastFmRecord): LastFmRecord[] {
+function recentTrackRecords(payload: LastFmRecord): LastFmRecord[] {
   const recent = asRecord(payload.recenttracks);
   const tracks = recent?.track;
   const list = Array.isArray(tracks) ? tracks : tracks ? [tracks] : [];
   return list.map(asRecord).filter((track): track is LastFmRecord => Boolean(track));
 }
 
-export function normaliseNowPlayingPayload(payload: LastFmRecord): NowPlayingResult {
-  const track = recentTracks(payload).find(item => asRecord(item["@attr"])?.nowplaying === "true");
-  if (!track) return { status: "idle", checkedAt: new Date().toISOString() };
+function playedAt(track: LastFmRecord): string | undefined {
+  const date = asRecord(track.date);
+  const uts = text(date?.uts);
+  if (!uts || !/^\d{1,12}$/.test(uts)) return undefined;
+  const timestamp = Number(uts) * 1000;
+  if (!Number.isSafeInteger(timestamp) || timestamp <= 0) return undefined;
+  return new Date(timestamp).toISOString();
+}
 
+function normaliseTrack(track: LastFmRecord): RecentTrack | undefined {
   const title = text(track.name);
   const artistRecord = asRecord(track.artist);
   const artist = text(track.artist);
-  if (!title || !artist) return { status: "idle", checkedAt: new Date().toISOString() };
+  if (!title || !artist) return undefined;
 
   const album = text(track.album);
+  const isNowPlaying = asRecord(track["@attr"])?.nowplaying === "true";
   const cover = artworkUrl(track.image);
   const trackUrl = safeHttpsUrl(track.url);
   const artistUrl = safeHttpsUrl(artistRecord?.url);
 
   return {
-    status: "playing",
-    track: {
-      title,
-      artist,
-      ...(album ? { album } : {}),
-      ...(cover ? { artworkUrl: cover } : {}),
-      ...(trackUrl ? { trackUrl } : {}),
-      ...(artistUrl ? { artistUrl } : {}),
-    },
-    checkedAt: new Date().toISOString(),
+    title,
+    artist,
+    ...(album ? { album } : {}),
+    ...(cover ? { artworkUrl: cover } : {}),
+    ...(trackUrl ? { trackUrl } : {}),
+    ...(artistUrl ? { artistUrl } : {}),
+    ...(playedAt(track) ? { playedAt: playedAt(track) } : {}),
+    ...(isNowPlaying ? { isNowPlaying: true } : {}),
   };
+}
+
+export function normaliseNowPlayingPayload(payload: LastFmRecord): NowPlayingResult {
+  const recentTracks = recentTrackRecords(payload)
+    .slice(0, RECENT_LIMIT)
+    .map(normaliseTrack)
+    .filter((track): track is RecentTrack => Boolean(track));
+  const current = recentTracks.find(track => track.isNowPlaying);
+  const checkedAt = new Date().toISOString();
+
+  if (!current) return { status: "idle", recentTracks, checkedAt };
+
+  const { isNowPlaying: _isNowPlaying, playedAt: _playedAt, ...track } = current;
+  return { status: "playing", track, recentTracks, checkedAt };
 }
 
 export async function getNowPlaying(options: { apiKey?: string; username?: string } = {}): Promise<NowPlayingResult> {
@@ -96,7 +125,7 @@ export async function getNowPlaying(options: { apiKey?: string; username?: strin
   const url = new URL("https://ws.audioscrobbler.com/2.0/");
   url.searchParams.set("method", "user.getrecenttracks");
   url.searchParams.set("user", username);
-  url.searchParams.set("limit", "1");
+  url.searchParams.set("limit", String(RECENT_LIMIT));
   url.searchParams.set("format", "json");
   url.searchParams.set("api_key", apiKey);
 

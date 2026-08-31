@@ -901,3 +901,15 @@
 - [x] Reemplazar únicamente el bloque marcado, conservando el enlace de Last.fm y la navegación restante.
 - [x] Añadir pruebas de estados playing, idle y error, además de sanitización y cancelación de solicitudes.
 - [x] Validar TypeScript, pruebas, build, revisión responsive e integridad antes de publicar.
+
+# Reproducciones recientes en /ruitzolistening
+- [ ] Sustituir el panel “No hay reproducción ahora” por una lista de reproducciones recientes de Last.fm.
+- [ ] Mantener sanitización, usuario Ruitzo, enlaces seguros, estados de carga/error y actualización automática.
+- [ ] Añadir pruebas de normalización y renderizado de la lista reciente, incluyendo fallback sin historial.
+- [ ] Validar responsive, TypeScript, pruebas, build e integridad antes de publicar.
+
+# Reproducciones recientes debajo del panel existente
+- [x] Mantener intacto el panel actual de reproducción o silencio y añadir debajo una sección separada de reproducciones recientes.
+- [x] Reutilizar el endpoint seguro de Last.fm y mostrar hasta cinco pistas recientes con portada, título, artista, álbum, fecha y enlace seguro.
+- [x] Añadir estados de carga, error y ausencia de historial sin alterar el bloque original.
+- [x] Validar pruebas, TypeScript, build, responsive e integridad antes de publicar.
