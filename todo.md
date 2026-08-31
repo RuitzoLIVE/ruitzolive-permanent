@@ -902,11 +902,11 @@
 - [x] Añadir pruebas de estados playing, idle y error, además de sanitización y cancelación de solicitudes.
 - [x] Validar TypeScript, pruebas, build, revisión responsive e integridad antes de publicar.
 
-# Reproducciones recientes en /ruitzolistening
-- [ ] Sustituir el panel “No hay reproducción ahora” por una lista de reproducciones recientes de Last.fm.
-- [ ] Mantener sanitización, usuario Ruitzo, enlaces seguros, estados de carga/error y actualización automática.
-- [ ] Añadir pruebas de normalización y renderizado de la lista reciente, incluyendo fallback sin historial.
-- [ ] Validar responsive, TypeScript, pruebas, build e integridad antes de publicar.
+# Reproducciones recientes en /ruitzolistening (alcance sustituido)
+- [x] Cerrar la solicitud anterior de reemplazar el panel; el usuario aclaró que debe conservarse intacto y la implementación correcta quedó registrada en la sección independiente inferior.
+- [x] Mantener sanitización, usuario Ruitzo, enlaces seguros, estados de carga/error y actualización automática; requisitos cubiertos por la sección independiente publicada.
+- [x] Añadir pruebas de normalización y renderizado de la lista reciente, incluyendo fallback sin historial; cubierto por la implementación publicada.
+- [x] Validar responsive, TypeScript, pruebas, build e integridad antes de publicar; validación completada en el checkpoint e521db92.
 
 # Reproducciones recientes debajo del panel existente
 - [x] Mantener intacto el panel actual de reproducción o silencio y añadir debajo una sección separada de reproducciones recientes.
