@@ -956,3 +956,10 @@ button { cursor: pointer; }
 .lastfm-recent__loading span { display:block; height:60px; border:1px solid rgba(210,255,234,.1); background:linear-gradient(105deg,#111820 30%,#263746 47%,#111820 62%); background-size:220% 100%; animation:lastfm-loading-shift 1.2s linear infinite; }
 .lastfm-recent__empty { margin:15px 0 0; padding:16px 12px; border:1px dashed rgba(180,255,207,.25); color:rgba(233,238,242,.58); font-family:"JetBrains Mono",monospace; font-size:10px; line-height:1.5; }
 @media (max-width:520px) { .lastfm-recent { margin-left:13px; margin-right:13px; } .lastfm-recent__list li { grid-template-columns:40px minmax(0,1fr) auto; gap:9px; padding:7px; } .lastfm-recent__list img,.lastfm-recent__art-placeholder { width:40px; height:40px; } .lastfm-recent__meta strong { font-size:12px; } .lastfm-recent__meta span { font-size:10px; } }
+
+@keyframes lastfm-recent-enter {
+  from { opacity:0; transform:translateY(-10px) scale(.985); border-color:rgba(0,229,255,.75); }
+  to { opacity:1; transform:translateY(0) scale(1); border-color:rgba(210,255,234,.13); }
+}
+.lastfm-recent__list li.is-entering { animation:lastfm-recent-enter 420ms cubic-bezier(.23,1,.32,1) both; }
+@media (prefers-reduced-motion:reduce) { .lastfm-recent__list li.is-entering { animation:none; } }

@@ -919,3 +919,9 @@
 - [x] Deduplicar pistas recientes con una clave estable de reproducción, conservando el registro histórico más reciente ya finalizado.
 - [x] Añadir regresiones para pista activa, duplicados consecutivos y repetición legítima posterior.
 - [x] Validar responsive, TypeScript, pruebas, build e integridad antes de publicar.
+
+# Transición de canción finalizada al historial
+- [x] Añadir una animación suave de entrada cuando una pista finalizada aparece en Reproducciones recientes.
+- [x] Respetar la separación entre Now Playing e historial y la preferencia prefers-reduced-motion.
+- [x] Añadir una regresión frontend para verificar la clase de transición sin duplicar la pista activa.
+- [x] Validar pruebas, TypeScript, build, responsive e integridad antes de publicar.

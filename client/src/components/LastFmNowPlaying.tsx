@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CalendarDays, Disc3, ExternalLink, Radio, RefreshCw, Signal, WifiOff } from "lucide-react";
 
 type Track = { title: string; artist: string; album?: string; artworkUrl?: string; trackUrl?: string; artistUrl?: string };
@@ -9,6 +9,17 @@ type PanelState =
   | { status: "error"; message: string };
 
 type Props = { endpoint?: string; username?: string; tagUrl?: string; refreshMs?: number };
+
+function recentTrackKey(track: RecentTrack): string {
+  return [track.title, track.artist, track.album ?? ""]
+    .map(value => value.trim().toLocaleLowerCase())
+    .join("\u001f");
+}
+
+export function getNewRecentTrackKeys(previousKeys: ReadonlySet<string> | undefined, tracks: RecentTrack[]): Set<string> {
+  if (!previousKeys) return new Set();
+  return new Set(tracks.map(recentTrackKey).filter(key => !previousKeys.has(key)));
+}
 
 async function loadNowPlaying(endpoint: string, signal: AbortSignal): Promise<PanelState> {
   const response = await fetch(endpoint, { signal, cache: "no-store" });
@@ -29,6 +40,8 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+  const previousRecentKeys = useRef<Set<string> | undefined>(undefined);
+  const [enteringRecentKeys, setEnteringRecentKeys] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,6 +63,13 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
   const track = state?.status === "playing" ? state.track : undefined;
   const recentTracks = state && state.status !== "error" ? state.recentTracks.filter(item => !item.isNowPlaying) : [];
   const error = state?.status === "error";
+
+  useEffect(() => {
+    const keys = recentTracks.map(recentTrackKey);
+    const entering = getNewRecentTrackKeys(previousRecentKeys.current, recentTracks);
+    previousRecentKeys.current = new Set(keys);
+    if (entering.size > 0) setEnteringRecentKeys(entering);
+  }, [recentTracks]);
 
   return (
     <div className="lastfm-now-playing" aria-live="polite">
@@ -94,7 +114,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
           ) : recentTracks.length > 0 ? (
             <ol className="lastfm-recent__list">
               {recentTracks.map((item, index) => (
-                <li key={`${item.trackUrl ?? item.title}-${item.playedAt ?? index}`} className={item.isNowPlaying ? "is-current" : ""}>
+                <li key={`${item.trackUrl ?? item.title}-${item.playedAt ?? index}`} className={[item.isNowPlaying ? "is-current" : "", enteringRecentKeys.has(recentTrackKey(item)) ? "is-entering" : ""].filter(Boolean).join(" ")}>
                   {item.artworkUrl ? <img src={item.artworkUrl} alt="" loading="lazy" /> : <div className="lastfm-recent__art-placeholder" aria-hidden="true"><Disc3 size={18} /></div>}
                   <div className="lastfm-recent__meta"><strong>{item.title}</strong><span>{item.artist}{item.album ? ` · ${item.album}` : ""}</span><small>{item.isNowPlaying ? "Ahora sonando" : formatPlayedAt(item.playedAt)}</small></div>
                   {item.trackUrl && <a href={item.trackUrl} target="_blank" rel="noreferrer" aria-label={`Abrir ${item.title} en Last.fm`}><ExternalLink size={14} /></a>}

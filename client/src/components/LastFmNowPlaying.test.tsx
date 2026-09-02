@@ -2,7 +2,7 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import LastFmNowPlaying from "./LastFmNowPlaying";
+import LastFmNowPlaying, { getNewRecentTrackKeys } from "./LastFmNowPlaying";
 
 const payload = {
   status: "idle",
@@ -14,6 +14,16 @@ const payload = {
 };
 
 describe("LastFmNowPlaying recent tracks", () => {
+  it("identifica solo la pista nueva para la transición de entrada", () => {
+    const previous = new Set(["pista anterior\u001fartista anterior\u001f"]);
+    const tracks = [
+      { title: "Pista anterior", artist: "Artista anterior" },
+      { title: "Pista finalizada", artist: "Artista nueva" },
+    ];
+
+    expect(getNewRecentTrackKeys(previous, tracks)).toEqual(new Set(["pista finalizada\u001fartista nueva\u001f"]));
+  });
+
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
