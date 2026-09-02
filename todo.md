@@ -913,3 +913,9 @@
 - [x] Reutilizar el endpoint seguro de Last.fm y mostrar hasta cinco pistas recientes con portada, título, artista, álbum, fecha y enlace seguro.
 - [x] Añadir estados de carga, error y ausencia de historial sin alterar el bloque original.
 - [x] Validar pruebas, TypeScript, build, responsive e integridad antes de publicar.
+
+# Corrección de duplicidad entre Now Playing e historial reciente
+- [x] Excluir del listado reciente la pista marcada como actualmente en reproducción.
+- [x] Deduplicar pistas recientes con una clave estable de reproducción, conservando el registro histórico más reciente ya finalizado.
+- [x] Añadir regresiones para pista activa, duplicados consecutivos y repetición legítima posterior.
+- [x] Validar responsive, TypeScript, pruebas, build e integridad antes de publicar.

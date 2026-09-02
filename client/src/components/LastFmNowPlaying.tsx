@@ -48,7 +48,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
   }, [endpoint, refreshMs, retryToken]);
 
   const track = state?.status === "playing" ? state.track : undefined;
-  const recentTracks = state && state.status !== "error" ? state.recentTracks : [];
+  const recentTracks = state && state.status !== "error" ? state.recentTracks.filter(item => !item.isNowPlaying) : [];
   const error = state?.status === "error";
 
   return (

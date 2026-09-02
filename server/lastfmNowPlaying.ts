@@ -103,12 +103,34 @@ function normaliseTrack(track: LastFmRecord): RecentTrack | undefined {
   };
 }
 
+function trackIdentity(track: RecentTrack): string {
+  return [track.title, track.artist, track.album ?? ""]
+    .map(value => value.trim().toLocaleLowerCase())
+    .join("\u001f");
+}
+
+function withoutPlaybackFlags(track: RecentTrack): RecentTrack {
+  const { isNowPlaying: _isNowPlaying, ...safeTrack } = track;
+  return safeTrack;
+}
+
 export function normaliseNowPlayingPayload(payload: LastFmRecord): NowPlayingResult {
-  const recentTracks = recentTrackRecords(payload)
-    .slice(0, RECENT_LIMIT)
+  const normalisedTracks = recentTrackRecords(payload)
     .map(normaliseTrack)
     .filter((track): track is RecentTrack => Boolean(track));
-  const current = recentTracks.find(track => track.isNowPlaying);
+  const current = normalisedTracks.find(track => track.isNowPlaying);
+  const currentKey = current ? trackIdentity(current) : undefined;
+  const seen = new Set<string>();
+  const recentTracks = normalisedTracks
+    .filter(track => !track.isNowPlaying && (!currentKey || trackIdentity(track) !== currentKey))
+    .filter(track => {
+      const key = trackIdentity(track);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, RECENT_LIMIT)
+    .map(withoutPlaybackFlags);
   const checkedAt = new Date().toISOString();
 
   if (!current) return { status: "idle", recentTracks, checkedAt };
@@ -125,7 +147,8 @@ export async function getNowPlaying(options: { apiKey?: string; username?: strin
   const url = new URL("https://ws.audioscrobbler.com/2.0/");
   url.searchParams.set("method", "user.getrecenttracks");
   url.searchParams.set("user", username);
-  url.searchParams.set("limit", String(RECENT_LIMIT));
+  // Solicitamos margen adicional: la pista activa y posibles repeticiones se eliminan antes de limitar el historial.
+  url.searchParams.set("limit", String(RECENT_LIMIT + 5));
   url.searchParams.set("format", "json");
   url.searchParams.set("api_key", apiKey);
 

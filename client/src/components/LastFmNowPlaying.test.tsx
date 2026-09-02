@@ -30,4 +30,24 @@ describe("LastFmNowPlaying recent tracks", () => {
     expect(screen.getByText("Artista Uno · Álbum Uno")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Abrir Canción reciente en Last.fm" }).getAttribute("href")).toBe("https://www.last.fm/music/Artista+Uno/_/Cancion");
   });
+
+  it("muestra la pista activa solo en Now Playing", async () => {
+    const playingPayload = {
+      status: "playing",
+      checkedAt: "2026-08-30T20:00:00.000Z",
+      track: { title: "Pista activa", artist: "Artista en vivo" },
+      recentTracks: [
+        { title: "Pista activa", artist: "Artista en vivo", isNowPlaying: true },
+        { title: "Pista finalizada", artist: "Artista anterior", playedAt: "2026-08-30T19:55:00.000Z" },
+      ],
+    };
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(playingPayload), { status: 200 }));
+
+    render(<LastFmNowPlaying refreshMs={60_000} />);
+
+    await waitFor(() => expect(screen.getByText("Pista activa")).toBeTruthy());
+    expect(screen.getByText("Pista finalizada")).toBeTruthy();
+    expect(screen.getAllByText("Pista activa")).toHaveLength(1);
+    expect(screen.getByLabelText("Reproduciendo Pista activa de Artista en vivo")).toBeTruthy();
+  });
 });

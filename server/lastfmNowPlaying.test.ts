@@ -28,6 +28,24 @@ describe("Last.fm Now Playing", () => {
     expect(normaliseNowPlayingPayload({ recenttracks: { track: [{ name: "Old song", artist: "Artist" }] } }).status).toBe("idle");
   });
 
+  it("excluye la pista activa y deduplica reproducciones terminadas", () => {
+    const result = normaliseNowPlayingPayload({
+      recenttracks: {
+        track: [
+          { name: "Now", artist: "Artist", album: "Album", "@attr": { nowplaying: "true" } },
+          { name: "Now", artist: "Artist", album: "Album", date: { uts: "1720000000" } },
+          { name: "Repeat", artist: "Artist", album: "Album", date: { uts: "1720000100" } },
+          { name: "repeat", artist: "artist", album: "Album", date: { uts: "1720000200" } },
+          { name: "Older", artist: "Other", date: { uts: "1720000300" } },
+        ],
+      },
+    });
+
+    expect(result.status).toBe("playing");
+    expect(result.recentTracks.map(track => track.title)).toEqual(["Repeat", "Older"]);
+    expect(result.recentTracks.every(track => !track.isNowPlaying)).toBe(true);
+  });
+
   it("consulta Last.fm sin exponer la respuesta arbitraria del upstream", async () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ recenttracks: { track: [{ name: "Live", artist: "Artist", "@attr": { nowplaying: "true" } }] }, secret: "must-not-leak" }), { status: 200 })) as typeof fetch;
