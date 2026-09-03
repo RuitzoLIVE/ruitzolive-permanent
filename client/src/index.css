@@ -963,3 +963,16 @@ button { cursor: pointer; }
 }
 .lastfm-recent__list li.is-entering { animation:lastfm-recent-enter 420ms cubic-bezier(.23,1,.32,1) both; }
 @media (prefers-reduced-motion:reduce) { .lastfm-recent__list li.is-entering { animation:none; } }
+
+/* Desktop listening layout: keep the editorial copy inside its grid track so long headings cannot overlap the Now Playing widget. */
+@media (min-width:851px) {
+  .listening-stage { grid-template-columns:minmax(260px,.48fr) minmax(0,1fr); gap:clamp(44px,6vw,96px); }
+  .listening-stage__intro { min-width:0; }
+  .listening-stage__intro h2 { max-width:100%; overflow-wrap:anywhere; font-size:clamp(2.6rem,4.4vw,4.8rem); }
+  .listening-stage > .lastfm-now-playing { min-width:0; }
+  .lastfm-now-playing__frame { width:100%; }
+}
+@media (min-width:1440px) {
+  .listening-stage { gap:clamp(72px,7vw,128px); }
+  .listening-stage__intro h2 { font-size:clamp(3.2rem,4vw,5rem); }
+}

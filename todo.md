@@ -925,3 +925,14 @@
 - [x] Respetar la separación entre Now Playing e historial y la preferencia prefers-reduced-motion.
 - [x] Añadir una regresión frontend para verificar la clase de transición sin duplicar la pista activa.
 - [x] Validar pruebas, TypeScript, build, responsive e integridad antes de publicar.
+
+# Corrección de espaciado entre texto y widget en /ruitzolistening (alcance sustituido)
+- [x] Cerrar el alcance general anterior; la corrección aplicada quedó limitada al problema real de escritorio.
+- [x] Ajustar anchuras, márgenes y comportamiento responsive sin modificar el contenido del widget; cubierto por el ajuste desktop específico.
+- [x] Verificar la composición en móvil y escritorio, incluyendo anchos intermedios; validado con capturas responsive.
+- [x] Validar pruebas, TypeScript, build e integridad antes de publicar.
+
+# Ajuste desktop confirmado para texto y widget
+- [x] Corregir la superposición en la versión de escritorio mediante separación y distribución de columnas.
+- [x] Mantener intactos los estilos y el flujo de la versión móvil.
+- [x] Verificar monitores amplios y anchos desktop intermedios antes de publicar.
