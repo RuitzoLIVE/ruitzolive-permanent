@@ -107,6 +107,14 @@ export default function Listening() {
                     ))}
                   </ol>
                 </div>
+                <div className="stats-panel">
+                  <div className="stats-panel__heading"><span>03</span><h3>Canciones más escuchadas</h3></div>
+                  <ol className="ranked-list">
+                    {stats.data.tracks.map((track: { name: string; artist: string; playcount: number; url: string }) => (
+                      <li key={`${track.artist}-${track.name}`}><span className="rank">{String(stats.data.tracks.indexOf(track) + 1).padStart(2, "0")}</span><div><a href={track.url} target="_blank" rel="noreferrer">{track.name}</a><small>{track.artist} · {formatNumber(track.playcount)} scrobbles</small></div></li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </>
           )}

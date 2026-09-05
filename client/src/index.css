@@ -183,7 +183,7 @@ button { cursor: pointer; }
 .stat-tile span, .stats-panel__heading span { color:var(--lime); font-size:.72rem; font-weight:800; letter-spacing:.12em; }
 .stat-tile strong { font-size:clamp(2rem,4vw,3.3rem); line-height:1; }
 .stat-tile small, .ranked-list small { color:color-mix(in srgb, var(--paper) 58%, transparent); }
-.stats-grid { max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:color-mix(in srgb, var(--paper) 35%, transparent); }
+.stats-grid { max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:color-mix(in srgb, var(--paper) 35%, transparent); }
 .stats-panel { background:var(--ink-soft); padding:1.25rem; }
 .stats-panel__heading { display:flex; gap:.8rem; align-items:baseline; border-bottom:1px solid color-mix(in srgb, var(--paper) 22%, transparent); padding-bottom:.8rem; }
 .stats-panel__heading h3 { margin:0; font-size:1.35rem; text-transform:uppercase; }
@@ -200,6 +200,10 @@ button { cursor: pointer; }
 .stats-status--warning p { margin:.45rem 0 0; max-width:720px; color:color-mix(in srgb, var(--paper) 72%, transparent); }
 .stats-diagnostic { display:block; margin-top:.75rem; padding:.65rem .75rem; border-left:2px solid var(--lime); font-family:'IBM Plex Mono', monospace; font-size:.72rem; line-height:1.55; overflow-wrap:anywhere; }
 @keyframes stats-spin { to { transform:rotate(360deg); } }
+@media (min-width: 761px) and (max-width: 1080px) {
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
 @media (max-width: 760px) {
   .listening-stats { padding:2.8rem 1rem 2rem; }
   .listening-stats__header { display:block; }

@@ -936,3 +936,9 @@
 - [x] Corregir la superposición en la versión de escritorio mediante separación y distribución de columnas.
 - [x] Mantener intactos los estilos y el flujo de la versión móvil.
 - [x] Verificar monitores amplios y anchos desktop intermedios antes de publicar.
+
+# Tercera columna de canciones más escuchadas
+- [x] Añadir canciones más escuchadas como tercera columna junto a artistas y álbumes.
+- [x] Conectar la columna con los filtros existentes de semana, mes y año usando datos reales disponibles de Last.fm.
+- [x] Mantener una cuadrícula legible en escritorio y un apilado usable en móvil, con estados de carga y ausencia de datos.
+- [x] Añadir regresiones para el nuevo listado y validar TypeScript, pruebas, build e integridad antes de publicar.

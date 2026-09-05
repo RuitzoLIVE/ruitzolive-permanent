@@ -93,7 +93,7 @@ describe("Last.fm retry policy", () => {
       const result = await caller.lastfm.stats({ period: "7day" });
       expect(result.available).toBe(false);
       expect(result.diagnostic.lastfmCode).toBe(10);
-      expect([...attempts.values()]).toEqual([1, 1, 1]);
+      expect([...attempts.values()]).toEqual([1, 1, 1, 1]);
     } finally {
       globalThis.fetch = originalFetch;
     }

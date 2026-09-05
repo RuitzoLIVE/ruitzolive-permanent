@@ -176,9 +176,10 @@ const lastfmRouter = router({
     .input(z.object({ period: periodSchema }))
     .query(async ({ input }) => {
       try {
-        const [artists, albums, info] = await Promise.all([
+        const [artists, albums, tracks, info] = await Promise.all([
           lastfm("user.getTopArtists", input.period),
           lastfm("user.getTopAlbums", input.period),
+          lastfm("user.getTopTracks", input.period),
           lastfm("user.getInfo"),
         ]);
         return {
@@ -197,6 +198,13 @@ const lastfmRouter = router({
             playcount: Number(album.playcount ?? 0),
             url: album.url,
             image: album.image?.find((item: LastfmResponse) => item.size === "medium")?.["#text"] ?? "",
+          })),
+          tracks: (tracks.toptracks?.track ?? []).map((track: LastfmResponse) => ({
+            name: track.name,
+            artist: track.artist?.name ?? "",
+            playcount: Number(track.playcount ?? 0),
+            url: track.url,
+            image: track.image?.find((item: LastfmResponse) => item.size === "medium")?.["#text"] ?? "",
           })),
         };
       } catch (error) {
