@@ -980,3 +980,46 @@ button { cursor: pointer; }
   .listening-stage { gap:clamp(72px,7vw,128px); }
   .listening-stage__intro h2 { font-size:clamp(3.2rem,4vw,5rem); }
 }
+/* /playlistbyruitzomusic — Spotify editorial archive */
+.spotify-playlist-page main { background:var(--ink); }
+.spotify-playlist-hero { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:clamp(30px,8vw,130px); min-height:430px; padding:clamp(70px,10vw,130px) clamp(18px,7vw,110px) 78px; border-bottom:1px solid var(--line); background:radial-gradient(circle at 85% 12%,rgba(29,185,84,.18),transparent 32%),var(--ink); overflow:hidden; }
+.spotify-playlist-hero::after { content:""; position:absolute; right:-5%; bottom:-45%; width:46vw; height:46vw; border:1px solid rgba(29,185,84,.25); border-radius:50%; box-shadow:0 0 0 34px rgba(29,185,84,.05),0 0 0 68px rgba(29,185,84,.035); pointer-events:none; }
+.spotify-playlist-hero__copy { position:relative; z-index:1; max-width:800px; }
+.spotify-playlist-hero h1 { margin:18px 0 24px; font-family:var(--display); font-size:clamp(3.8rem,9vw,8.8rem); line-height:.82; letter-spacing:-.09em; text-transform:uppercase; }
+.spotify-playlist-hero h1 em { color:#1ed760; font-style:normal; -webkit-text-stroke:1px #1ed760; }
+.spotify-playlist-hero p:not(.section-kicker) { max-width:490px; margin:0; color:var(--paper-deep); font-size:clamp(1rem,1.7vw,1.24rem); line-height:1.4; }
+.spotify-playlist-hero__signal { position:relative; z-index:1; display:grid; place-items:center; gap:12px; width:145px; height:145px; padding:15px; border:1px solid #1ed760; color:#1ed760; font-family:var(--display); font-size:13px; line-height:.95; text-align:center; transform:rotate(7deg); box-shadow:10px 10px 0 rgba(29,185,84,.1); }
+.spotify-profile-strip { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:16px; padding:22px clamp(18px,7vw,110px); background:#1ed760; color:#071b0d; }
+.spotify-profile-strip__icon { display:grid; place-items:center; width:48px; height:48px; border:1px solid rgba(7,27,13,.38); }
+.spotify-profile-strip .section-kicker { color:#071b0d; font-size:10px; }
+.spotify-profile-strip strong,.spotify-profile-strip small { display:block; }
+.spotify-profile-strip strong { margin-top:3px; font-size:20px; }
+.spotify-profile-strip small { margin-top:2px; opacity:.68; font-family:monospace; font-size:11px; }
+.spotify-profile-strip a { display:inline-flex; align-items:center; gap:8px; padding:11px 14px; border:1px solid #071b0d; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; transition:transform 180ms var(--ease-out),background 180ms ease; }
+.spotify-profile-strip a:hover,.spotify-profile-strip a:focus-visible { background:rgba(255,255,255,.2); transform:translateY(-2px); }
+.spotify-playlist-directory { padding:clamp(62px,9vw,120px) clamp(18px,7vw,110px); background:var(--paper); color:var(--ink); }
+.spotify-playlist-directory__heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:32px; }
+.spotify-playlist-directory__heading h2 { margin:14px 0 0; font-family:var(--display); font-size:clamp(3rem,7vw,7rem); line-height:.82; letter-spacing:-.09em; text-transform:uppercase; }
+.spotify-playlist-directory__count { color:#5f5d58; font-size:11px; letter-spacing:.15em; }
+.spotify-playlist-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.spotify-playlist-card { min-width:0; border:1px solid #bbb7ad; background:#ebe8df; transition:transform 220ms var(--ease-out),border-color 220ms ease; }
+.spotify-playlist-card:hover { transform:translateY(-5px); border-color:#1ed760; }
+.spotify-playlist-card--collaborative { background:#071b0d; color:#f3f0e8; border-color:#164e28; }
+.spotify-playlist-card__topline { display:flex; justify-content:space-between; gap:15px; padding:12px 16px; border-bottom:1px solid currentColor; font-size:10px; letter-spacing:.13em; opacity:.72; }
+.spotify-playlist-card__body { min-height:270px; padding:26px 24px 24px; }
+.spotify-playlist-card__mark { display:grid; place-items:center; width:46px; height:46px; margin-bottom:28px; border:1px solid #1ed760; color:#1ed760; }
+.spotify-playlist-card h3 { margin:0 0 14px; font-family:var(--display); font-size:clamp(2.2rem,4.5vw,4.5rem); line-height:.84; letter-spacing:-.08em; text-transform:uppercase; }
+.spotify-playlist-card p { max-width:410px; margin:0; color:color-mix(in srgb,currentColor 70%,transparent); font-size:17px; line-height:1.35; }
+.spotify-playlist-card__status { display:flex; align-items:center; gap:8px; margin-top:28px; color:#16863a; font-size:11px; letter-spacing:.04em; }
+.spotify-playlist-card--collaborative .spotify-playlist-card__status { color:#8ff5ad; }
+.spotify-playlist-card__status span { width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 0 4px color-mix(in srgb,currentColor 15%,transparent); }
+.spotify-playlist-card footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-top:1px solid currentColor; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.spotify-playlist-card footer a { display:inline-flex; align-items:center; gap:6px; color:#16863a; font-weight:700; }
+.spotify-playlist-card--collaborative footer a { color:#1ed760; }
+.spotify-playlist-note { display:grid; grid-template-columns:minmax(220px,.7fr) minmax(0,1fr); gap:clamp(28px,8vw,120px); padding:clamp(48px,8vw,100px) clamp(18px,7vw,110px); background:#071b0d; color:#f3f0e8; }
+.spotify-playlist-note .section-kicker { color:#1ed760; }
+.spotify-playlist-note h2 { margin:16px 0 0; font-family:var(--display); font-size:clamp(2.5rem,5vw,5rem); line-height:.85; letter-spacing:-.08em; text-transform:uppercase; }
+.spotify-playlist-note p { max-width:650px; margin:0; color:#b7d1bd; font-size:clamp(1rem,1.7vw,1.2rem); line-height:1.5; }
+@media (max-width:850px) { .spotify-playlist-hero { grid-template-columns:1fr; min-height:auto; } .spotify-playlist-hero__signal { width:115px; height:115px; } .spotify-playlist-grid,.spotify-playlist-note { grid-template-columns:1fr; } }
+@media (max-width:560px) { .spotify-playlist-hero { padding-top:64px; } .spotify-playlist-hero h1 { font-size:clamp(3.4rem,17vw,5rem); } .spotify-playlist-hero__signal { justify-self:end; } .spotify-profile-strip { grid-template-columns:auto 1fr; } .spotify-profile-strip a { grid-column:1/-1; justify-content:center; } .spotify-playlist-directory__heading { align-items:flex-start; flex-direction:column; } .spotify-playlist-card__body { min-height:0; padding:22px 18px; } .spotify-playlist-card footer { align-items:flex-start; flex-direction:column; } }
+@media (prefers-reduced-motion:reduce) { .spotify-playlist-card,.spotify-profile-strip a { transition:none; } }

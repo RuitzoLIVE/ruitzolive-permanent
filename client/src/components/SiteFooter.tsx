@@ -19,6 +19,7 @@ export const socialLinks = [
   { label: "Twitch", href: "https://twitch.tv/ruitzolive", icon: Twitch, featured: false },
   { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", icon: MessageCircle, featured: false },
   { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", icon: Music2, featured: false },
+  { label: "Playlists", href: "/playlistbyruitzomusic", icon: Music2, featured: false },
 ];
 
 const formatCounter = (value: number | null) => {

@@ -6,6 +6,7 @@ describe("Status public page inventory", () => {
     expect(publicPages.map(page => page.path)).toEqual([
       "/",
       "/ruitzolistening",
+      "/playlistbyruitzomusic",
       "/media",
       "/redes",
       "/cuenta",
@@ -63,13 +64,14 @@ describe("Status public page inventory", () => {
     expect(statusReportItems.some(item => item.id === "discord-avatar-decoration" && item.category === "accounts" && item.state === "available")).toBe(true);
     expect(statusReportItems.some(item => item.id === "media-archive" && item.category === "media")).toBe(true);
     expect(statusReportItems.every(item => item.title && item.description)).toBe(true);
+    expect(statusReportItems.some(item => item.id === "spotify-playlists" && item.state === "limited")).toBe(true);
   });
 
   it("filters the consolidated report by area and availability without hiding recorded limits", () => {
     const accounts = filterStatusReport(statusReportItems, "accounts", "all");
     expect(accounts.map(item => item.id)).toContain("google-discord-auth");
     expect(accounts.map(item => item.id)).toContain("x-auth-limited");
-    expect(filterStatusReport(statusReportItems, "all", "limited").map(item => item.id)).toEqual(["x-auth-limited", "advanced-twitch-scope"]);
+    expect(filterStatusReport(statusReportItems, "all", "limited").map(item => item.id)).toEqual(["spotify-playlists", "x-auth-limited", "advanced-twitch-scope"]);
     expect(filterStatusReport(statusReportItems, "media", "resolved").map(item => item.id)).toEqual(["reel-overlay"]);
     expect(Object.keys(reportCategoryLabels)).toContain("media");
     expect(Object.keys(reportStateLabels)).toContain("limited");

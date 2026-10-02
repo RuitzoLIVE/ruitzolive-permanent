@@ -942,3 +942,13 @@
 - [x] Conectar la columna con los filtros existentes de semana, mes y año usando datos reales disponibles de Last.fm.
 - [x] Mantener una cuadrícula legible en escritorio y un apilado usable en móvil, con estados de carga y ausencia de datos.
 - [x] Añadir regresiones para el nuevo listado y validar TypeScript, pruebas, build e integridad antes de publicar.
+
+
+# Página Spotify /playlistbyruitzomusic
+- [x] Añadir la ruta pública `/playlistbyruitzomusic` con diseño editorial oscuro y responsive.
+- [x] Usar exclusivamente el perfil Spotify `dlf3vrcxkqrlue59wqhw3hp4e` como fuente y conservar un enlace directo verificable.
+- [x] Mostrar un estado honesto cuando Spotify no entregue el catálogo público sin un token autorizado; no inventar playlists.
+- [x] Reservar una sección visual independiente para Playlists colaborativas y explicar su disponibilidad verificable.
+- [x] Añadir la página al inventario, navegación y reportes públicos donde corresponda.
+- [x] Cubrir la ruta y los estados Spotify con pruebas automatizadas.
+- [x] Validar TypeScript, pruebas, build, capturas responsive e integridad Git antes de publicar.

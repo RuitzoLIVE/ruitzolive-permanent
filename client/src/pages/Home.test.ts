@@ -15,6 +15,7 @@ describe("Home mobile navigation", () => {
       "Sobre Ruitzo",
       "Media",
       "Listening",
+      "Playlists",
       "Redes",
       "Estado",
     ]);

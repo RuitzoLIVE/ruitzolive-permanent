@@ -13,12 +13,14 @@ import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Login from "./pages/Login";
 import Account from "./pages/Account";
+import PlaylistByRuitzoMusic from "./pages/PlaylistByRuitzoMusic";
 export function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/ruitzolistening" component={Listening} />
+      <Route path="/playlistbyruitzomusic" component={PlaylistByRuitzoMusic} />
       <Route path="/media" component={Media} />
       <Route path="/estado" component={Status} />
       <Route path="/redes" component={Redes} />

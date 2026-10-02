@@ -24,4 +24,16 @@ describe("public legal route integration", () => {
     expect(markup).toContain(heading);
     expect(markup).toContain('id="contenido-legal"');
   });
+
+  it("renders the Spotify playlist page", () => {
+    const hook = () => ["/playlistbyruitzomusic", () => null] as [string, (nextPath: string) => void];
+    const markup = renderToStaticMarkup(
+      <WouterRouter hook={hook}>
+        <AppRouter />
+      </WouterRouter>,
+    );
+
+    expect(markup).toContain("Playlist by");
+    expect(markup).toContain("dlf3vrcxkqrlue59wqhw3hp4e");
+  });
 });
