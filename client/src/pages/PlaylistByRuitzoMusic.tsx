@@ -6,7 +6,7 @@ import { trpc } from "@/lib/trpc";
 
 export const spotifyProfile = {
   id: "dlf3vrcxkqrlue59wqhw3hp4e",
-  name: "Ruitzo Music",
+  name: "Ruitzo",
   url: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e",
 } as const;
 
@@ -50,7 +50,7 @@ function SpotifyPlaylistCard({ playlist }: SpotifyPlaylistCardProps) {
       <div className="spotify-playlist-card__body">
         <div className="spotify-playlist-card__topline"><span>{playlist.collaborative ? "COLABORATIVA" : "PÚBLICA"}</span><span>{playlist.trackCount} pistas</span></div>
         <h3>{playlist.name}</h3>
-        <p>{playlist.description || "Playlist pública de Ruitzo Music en Spotify."}</p>
+        <p>{playlist.description || "Playlist pública de Ruitzo en Spotify."}</p>
       </div>
       <footer><span>Fuente: Spotify</span><a href={playlist.url} target="_blank" rel="noreferrer">Abrir playlist <ArrowUpRight size={14} /></a></footer>
     </article>
@@ -65,7 +65,7 @@ export default function PlaylistByRuitzoMusic() {
   const collaborativePlaylists = playlistsQuery.data?.available ? playlistsQuery.data.playlists.filter(playlist => playlist.collaborative) : [];
   const totalPages = playlistsQuery.data?.available ? Math.max(1, Math.ceil(playlistsQuery.data.total / SPOTIFY_PAGE_SIZE)) : 0;
   useEffect(() => {
-    document.title = "Playlist by Ruitzo Music — RuitzoLIVE";
+    document.title = "Playlist by Ruitzo — RuitzoLIVE";
   }, []);
 
   return (
@@ -86,7 +86,7 @@ export default function PlaylistByRuitzoMusic() {
         <section className="spotify-playlist-hero" aria-labelledby="spotify-title">
           <div className="spotify-playlist-hero__copy">
             <p className="section-kicker"><span className="register-dot" /> RUITZO / CURADURÍA MUSICAL</p>
-            <h1 id="spotify-title">Playlist by<br /><em>Ruitzo Music.</em></h1>
+            <h1 id="spotify-title">Playlist by<br /><em>Ruitzo.</em></h1>
             <p>Una puerta editorial al perfil de Spotify que acompaña el archivo. Música seleccionada, sin mezclar perfiles ni inventar catálogos.</p>
           </div>
           <div className="spotify-playlist-hero__signal" aria-hidden="true"><Music2 size={34} /><span>SPOTIFY<br />SIGNAL</span></div>

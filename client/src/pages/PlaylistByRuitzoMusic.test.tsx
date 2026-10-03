@@ -9,7 +9,7 @@ vi.mock("@/lib/trpc", () => ({
   trpc: { spotify: { playlists: { useQuery: () => ({ isLoading: false, data: { available: false, playlists: [], profileId: "dlf3vrcxkqrlue59wqhw3hp4e", reason: "test" } }) } } },
 }));
 
-describe("Playlist by Ruitzo Music", () => {
+describe("Playlist by Ruitzo", () => {
   it("uses only the requested Spotify profile", () => {
     expect(spotifyProfile.id).toBe("dlf3vrcxkqrlue59wqhw3hp4e");
     expect(spotifyProfile.url).toContain(spotifyProfile.id);

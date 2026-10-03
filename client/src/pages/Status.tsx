@@ -28,7 +28,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
-  { title: "Archivo Spotify preparado", description: "La nueva ruta Playlist by Ruitzo Music conserva el perfil exacto de Spotify, separa visualmente el espacio de colaborativas y evita mostrar datos no verificables." },
+  { title: "Archivo Spotify preparado", description: "La nueva ruta Playlist by Ruitzo conserva el perfil exacto de Spotify, separa visualmente el espacio de colaborativas y evita mostrar datos no verificables." },
   { title: "Avisos Discord estructurados", description: "Las alertas operativas de Discord ahora se presentan en embeds separados para incidencias, novedades y correcciones, con campos legibles y menciones desactivadas." },
   { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
