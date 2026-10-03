@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
-import { ArrowUpRight, Check, ExternalLink, LockKeyhole, Music2, Radio } from "lucide-react";
+import { ArrowUpRight, Check, ExternalLink, Loader2, LockKeyhole, Music2, Radio } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 export const spotifyProfile = {
   id: "dlf3vrcxkqrlue59wqhw3hp4e",
@@ -28,7 +29,34 @@ export const playlistSections = [
   },
 ] as const;
 
+type SpotifyPlaylistCardProps = {
+  playlist: {
+    id: string;
+    name: string;
+    description: string;
+    collaborative: boolean;
+    trackCount: number;
+    imageUrl: string | null;
+    url: string;
+  };
+};
+
+function SpotifyPlaylistCard({ playlist }: SpotifyPlaylistCardProps) {
+  return (
+    <article className={`spotify-playlist-card spotify-playlist-card--live ${playlist.collaborative ? "spotify-playlist-card--collaborative" : ""}`}>
+      <div className="spotify-playlist-card__live-image">{playlist.imageUrl ? <img src={playlist.imageUrl} alt="" /> : <Music2 size={24} />}</div>
+      <div className="spotify-playlist-card__body">
+        <div className="spotify-playlist-card__topline"><span>{playlist.collaborative ? "COLABORATIVA" : "PÚBLICA"}</span><span>{playlist.trackCount} pistas</span></div>
+        <h3>{playlist.name}</h3>
+        <p>{playlist.description || "Playlist pública de Ruitzo Music en Spotify."}</p>
+      </div>
+      <footer><span>Fuente: Spotify</span><a href={playlist.url} target="_blank" rel="noreferrer">Abrir playlist <ArrowUpRight size={14} /></a></footer>
+    </article>
+  );
+}
+
 export default function PlaylistByRuitzoMusic() {
+  const playlistsQuery = trpc.spotify.playlists.useQuery();
   useEffect(() => {
     document.title = "Playlist by Ruitzo Music — RuitzoLIVE";
   }, []);
@@ -66,9 +94,15 @@ export default function PlaylistByRuitzoMusic() {
         <section className="spotify-playlist-directory" aria-labelledby="playlist-directory-title">
           <div className="spotify-playlist-directory__heading">
             <div><p className="section-kicker"><span className="register-dot" /> 01 / PLAYLISTS</p><h2 id="playlist-directory-title">El archivo<br />suena así.</h2></div>
-            <span className="spotify-playlist-directory__count">2 SECCIONES</span>
+            <span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.playlists.length} PLAYLISTS` : "2 SECCIONES"}</span>
           </div>
-          <div className="spotify-playlist-grid">
+          {playlistsQuery.isLoading && <div className="spotify-playlist-loading" role="status"><Loader2 className="spin" size={20} /> Consultando el catálogo público de Spotify…</div>}
+          {!playlistsQuery.isLoading && playlistsQuery.data?.available && playlistsQuery.data.playlists.length > 0 && (
+            <div className="spotify-playlist-grid">
+              {playlistsQuery.data.playlists.map((playlist) => <SpotifyPlaylistCard key={playlist.id} playlist={playlist} />)}
+            </div>
+          )}
+          {!playlistsQuery.isLoading && (!playlistsQuery.data?.available || !playlistsQuery.data.playlists.length) && <div className="spotify-playlist-grid">
             {playlistSections.map((section) => (
               <article className={`spotify-playlist-card spotify-playlist-card--${section.id}`} key={section.id}>
                 <div className="spotify-playlist-card__topline"><span>{section.label}</span><Radio size={15} /></div>
@@ -81,12 +115,13 @@ export default function PlaylistByRuitzoMusic() {
                 <footer><span>Fuente única: Spotify</span><a href={spotifyProfile.url} target="_blank" rel="noreferrer">Explorar perfil <ArrowUpRight size={14} /></a></footer>
               </article>
             ))}
-          </div>
+          </div>}
         </section>
 
         <section className="spotify-playlist-note" aria-label="Disponibilidad de la integración">
-          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DE LA INTEGRACIÓN</span><h2>Sin datos inventados.</h2></div>
-          <p>La API de Spotify exige un token autorizado para listar playlists de un usuario. El sitio conserva el perfil exacto y muestra esta señal hasta que exista una fuente pública verificable; así se evita presentar playlists de otra cuenta o datos obsoletos.</p>
+          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DE LA INTEGRACIÓN</span><h2>{playlistsQuery.data?.available ? "Catálogo conectado." : "OAuth pendiente."}</h2></div>
+          <p>{playlistsQuery.data?.available ? `Spotify entregó ${playlistsQuery.data.playlists.length} playlists públicas del perfil exacto. Las colaborativas se distinguen por el atributo oficial de Spotify.` : (playlistsQuery.data?.reason ?? "La API de Spotify exige autorización para listar playlists. El sitio conserva el perfil exacto y no presenta datos inventados mientras falta la configuración segura del servidor.")}</p>
+          {!playlistsQuery.data?.available && <a className="spotify-connect-link" href="/api/auth/spotify/start">Autorizar Spotify <ArrowUpRight size={15} /></a>}
         </section>
       </main>
       <SiteFooter description="Una curaduría musical conectada con Spotify." />

@@ -17,4 +17,7 @@ export const ENV = {
   twitchOAuthClientSecret: process.env.TWITCH_OAUTH_CLIENT_SECRET ?? "",
   xOAuthClientId: process.env.X_OAUTH_CLIENT_ID ?? "",
   xOAuthClientSecret: process.env.X_OAUTH_CLIENT_SECRET ?? "",
+  spotifyClientId: process.env.SPOTIFY_CLIENT_ID ?? "",
+  spotifyClientSecret: process.env.SPOTIFY_CLIENT_SECRET ?? "",
+  spotifyRedirectUri: process.env.SPOTIFY_REDIRECT_URI ?? "",
 };

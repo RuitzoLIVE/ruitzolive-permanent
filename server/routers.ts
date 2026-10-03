@@ -8,6 +8,7 @@ import { z } from "zod";
 import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
 import { notifyDiscordAlert } from "./discordAlerts";
+import { getSpotifyPlaylists } from "./spotifyPlaylists";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -289,11 +290,16 @@ const siteRouter = router({
   }),
 });
 
+const spotifyRouter = router({
+  playlists: publicProcedure.query(() => getSpotifyPlaylists()),
+});
+
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   lastfm: lastfmRouter,
   site: siteRouter,
+  spotify: spotifyRouter,
   monitoring: router({
     reportClientIssue: publicProcedure.input(clientAlertInput).mutation(async ({ input }) => {
       await notifyDiscordAlert({ source: "client", kind: input.kind, pathname: input.pathname });

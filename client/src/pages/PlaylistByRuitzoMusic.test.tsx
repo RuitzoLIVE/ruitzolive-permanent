@@ -5,6 +5,9 @@ import PlaylistByRuitzoMusic, { playlistSections, spotifyProfile } from "./Playl
 
 vi.mock("@/components/SiteFooter", () => ({ default: () => <footer data-testid="site-footer" /> }));
 vi.mock("@/components/BrandMark", () => ({ default: () => <span>RZ</span> }));
+vi.mock("@/lib/trpc", () => ({
+  trpc: { spotify: { playlists: { useQuery: () => ({ isLoading: false, data: { available: false, playlists: [], profileId: "dlf3vrcxkqrlue59wqhw3hp4e", reason: "test" } }) } } },
+}));
 
 describe("Playlist by Ruitzo Music", () => {
   it("uses only the requested Spotify profile", () => {
@@ -21,7 +24,7 @@ describe("Playlist by Ruitzo Music", () => {
     const markup = renderToStaticMarkup(<PlaylistByRuitzoMusic />);
     expect(markup).toContain("Playlists públicas.");
     expect(markup).toContain("Colaborativas.");
-    expect(markup).toContain("Sin datos inventados.");
+    expect(markup).toContain("OAuth pendiente.");
     expect(markup).toContain(spotifyProfile.id);
   });
 });

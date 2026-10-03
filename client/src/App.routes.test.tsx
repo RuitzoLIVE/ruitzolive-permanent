@@ -7,6 +7,9 @@ import { Router as WouterRouter } from "wouter";
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
+vi.mock("@/lib/trpc", () => ({
+  trpc: { spotify: { playlists: { useQuery: () => ({ isLoading: false, data: { available: false, playlists: [], profileId: "dlf3vrcxkqrlue59wqhw3hp4e", reason: "test" } }) } } },
+}));
 
 describe("public legal route integration", () => {
   it.each([

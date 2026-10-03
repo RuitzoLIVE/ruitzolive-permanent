@@ -1,10 +1,23 @@
 import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, InsertUser, accountIdentities, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
+
+export async function getSpotifyOAuthToken() {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(spotifyOAuthTokens).where(eq(spotifyOAuthTokens.id, 1)).limit(1);
+  return rows[0];
+}
+
+export async function saveSpotifyOAuthToken(encryptedRefreshToken: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.insert(spotifyOAuthTokens).values({ id: 1, encryptedRefreshToken }).onDuplicateKeyUpdate({ set: { encryptedRefreshToken, updatedAt: new Date() } });
+}
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {

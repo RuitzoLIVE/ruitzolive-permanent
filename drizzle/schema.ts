@@ -107,6 +107,13 @@ export const siteAutomationJobs = mysqlTable("site_automation_jobs", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+/** Single owner-managed Spotify OAuth token; the refresh token is encrypted before storage. */
+export const spotifyOAuthTokens = mysqlTable("spotify_oauth_tokens", {
+  id: int("id").primaryKey(),
+  encryptedRefreshToken: text("encryptedRefreshToken").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type AccountIdentity = typeof accountIdentities.$inferSelect;
@@ -117,3 +124,4 @@ export type BloggerPost = typeof bloggerPosts.$inferSelect;
 export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;
 export type SiteNotificationDelivery = typeof siteNotificationDeliveries.$inferSelect;
 export type SiteAutomationJob = typeof siteAutomationJobs.$inferSelect;
+export type SpotifyOAuthToken = typeof spotifyOAuthTokens.$inferSelect;

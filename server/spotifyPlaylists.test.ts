@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { getSpotifyPlaylists, normalizeSpotifyPlaylist, SPOTIFY_PROFILE_ID } from "./spotifyPlaylists";
+
+describe("Spotify playlists adapter", () => {
+  it("normalizes public playlist metadata and preserves collaborative status", () => {
+    const playlist = normalizeSpotifyPlaylist({
+      id: "abc123",
+      name: "Ruitzo / Approved",
+      description: "Curaduría",
+      collaborative: true,
+      public: true,
+      tracks: { total: 12 },
+      images: [{ url: "https://i.scdn.co/image/example" }],
+      external_urls: { spotify: "https://open.spotify.com/playlist/abc123" },
+    });
+    expect(playlist).toMatchObject({ id: "abc123", name: "Ruitzo / Approved", collaborative: true, trackCount: 12 });
+  });
+
+  it("rejects non-Spotify links and private playlists", () => {
+    expect(normalizeSpotifyPlaylist({ id: "private", name: "Private", public: false })).toBeNull();
+    expect(normalizeSpotifyPlaylist({ id: "bad", name: "Bad", public: true, external_urls: { spotify: "http://example.com" } })).toBeNull();
+  });
+
+  it("returns a safe unavailable state when server credentials are absent", async () => {
+    const result = await getSpotifyPlaylists();
+    expect(result.profileId).toBe(SPOTIFY_PROFILE_ID);
+    if (!result.available) expect(result.playlists).toEqual([]);
+  });
+});
