@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSpotifyPlaylists, normalizeSpotifyPlaylist, SPOTIFY_PROFILE_ID } from "./spotifyPlaylists";
+import { buildSpotifyPlaylistsUrl, getSpotifyPlaylists, normalizeSpotifyPlaylist, SPOTIFY_PROFILE_ID } from "./spotifyPlaylists";
 
 describe("Spotify playlists adapter", () => {
   it("normalizes public playlist metadata and preserves collaborative status", () => {
@@ -21,8 +21,13 @@ describe("Spotify playlists adapter", () => {
     expect(normalizeSpotifyPlaylist({ id: "bad", name: "Bad", public: true, external_urls: { spotify: "http://example.com" } })).toBeNull();
   });
 
+  it("builds bounded offset and limit parameters", () => {
+    expect(buildSpotifyPlaylistsUrl({ offset: 40, limit: 20 })).toContain("limit=20&offset=40");
+    expect(buildSpotifyPlaylistsUrl({ offset: -4, limit: 80 })).toContain("limit=50&offset=0");
+  });
+
   it("returns a safe unavailable state when server credentials are absent", async () => {
-    const result = await getSpotifyPlaylists();
+    const result = await getSpotifyPlaylists({ offset: 0, limit: 20 });
     expect(result.profileId).toBe(SPOTIFY_PROFILE_ID);
     if (!result.available) expect(result.playlists).toEqual([]);
   });

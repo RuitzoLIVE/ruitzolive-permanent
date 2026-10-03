@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
-import { ArrowUpRight, Check, ExternalLink, Loader2, LockKeyhole, Music2, Radio } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, ExternalLink, Loader2, LockKeyhole, Music2, Radio } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
 export const spotifyProfile = {
@@ -28,6 +28,8 @@ export const playlistSections = [
     state: "awaiting-public-catalog" as PlaylistSourceState,
   },
 ] as const;
+
+export const SPOTIFY_PAGE_SIZE = 20;
 
 type SpotifyPlaylistCardProps = {
   playlist: {
@@ -56,7 +58,12 @@ function SpotifyPlaylistCard({ playlist }: SpotifyPlaylistCardProps) {
 }
 
 export default function PlaylistByRuitzoMusic() {
-  const playlistsQuery = trpc.spotify.playlists.useQuery();
+  const [page, setPage] = useState(0);
+  const queryInput = useMemo(() => ({ offset: page * SPOTIFY_PAGE_SIZE, limit: SPOTIFY_PAGE_SIZE }), [page]);
+  const playlistsQuery = trpc.spotify.playlists.useQuery(queryInput);
+  const publicPlaylists = playlistsQuery.data?.available ? playlistsQuery.data.playlists.filter(playlist => !playlist.collaborative) : [];
+  const collaborativePlaylists = playlistsQuery.data?.available ? playlistsQuery.data.playlists.filter(playlist => playlist.collaborative) : [];
+  const totalPages = playlistsQuery.data?.available ? Math.max(1, Math.ceil(playlistsQuery.data.total / SPOTIFY_PAGE_SIZE)) : 0;
   useEffect(() => {
     document.title = "Playlist by Ruitzo Music — RuitzoLIVE";
   }, []);
@@ -94,15 +101,27 @@ export default function PlaylistByRuitzoMusic() {
         <section className="spotify-playlist-directory" aria-labelledby="playlist-directory-title">
           <div className="spotify-playlist-directory__heading">
             <div><p className="section-kicker"><span className="register-dot" /> 01 / PLAYLISTS</p><h2 id="playlist-directory-title">El archivo<br />suena así.</h2></div>
-            <span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.playlists.length} PLAYLISTS` : "2 SECCIONES"}</span>
+            <span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.total} PLAYLISTS` : "2 SECCIONES"}</span>
           </div>
           {playlistsQuery.isLoading && <div className="spotify-playlist-loading" role="status"><Loader2 className="spin" size={20} /> Consultando el catálogo público de Spotify…</div>}
-          {!playlistsQuery.isLoading && playlistsQuery.data?.available && playlistsQuery.data.playlists.length > 0 && (
-            <div className="spotify-playlist-grid">
-              {playlistsQuery.data.playlists.map((playlist) => <SpotifyPlaylistCard key={playlist.id} playlist={playlist} />)}
-            </div>
+          {!playlistsQuery.isLoading && playlistsQuery.data?.available && (
+            <>
+              <section className="spotify-playlist-subsection" aria-labelledby="spotify-public-title">
+                <div className="spotify-playlist-subsection__heading"><h3 id="spotify-public-title">01 / Públicas</h3><span>{publicPlaylists.length} en esta página</span></div>
+                {publicPlaylists.length > 0 ? <div className="spotify-playlist-grid">{publicPlaylists.map((playlist) => <SpotifyPlaylistCard key={playlist.id} playlist={playlist} />)}</div> : <p className="spotify-playlist-empty">No hay playlists públicas en esta página.</p>}
+              </section>
+              <section className="spotify-playlist-subsection spotify-playlist-subsection--collaborative" aria-labelledby="spotify-collaborative-title">
+                <div className="spotify-playlist-subsection__heading"><h3 id="spotify-collaborative-title">02 / Colaborativas</h3><span>{collaborativePlaylists.length} en esta página</span></div>
+                {collaborativePlaylists.length > 0 ? <div className="spotify-playlist-grid">{collaborativePlaylists.map((playlist) => <SpotifyPlaylistCard key={playlist.id} playlist={playlist} />)}</div> : <p className="spotify-playlist-empty">No hay playlists colaborativas en esta página.</p>}
+              </section>
+              {totalPages > 1 && <nav className="spotify-pagination" aria-label="Paginación de playlists">
+                <button type="button" onClick={() => setPage(current => Math.max(0, current - 1))} disabled={page === 0 || playlistsQuery.isFetching} aria-label="Página anterior"><ChevronLeft size={16} /> Anterior</button>
+                <span>Página {page + 1} de {totalPages}</span>
+                <button type="button" onClick={() => setPage(current => Math.min(totalPages - 1, current + 1))} disabled={page >= totalPages - 1 || playlistsQuery.isFetching} aria-label="Página siguiente">Siguiente <ChevronRight size={16} /></button>
+              </nav>}
+            </>
           )}
-          {!playlistsQuery.isLoading && (!playlistsQuery.data?.available || !playlistsQuery.data.playlists.length) && <div className="spotify-playlist-grid">
+          {!playlistsQuery.isLoading && !playlistsQuery.data?.available && <div className="spotify-playlist-grid">
             {playlistSections.map((section) => (
               <article className={`spotify-playlist-card spotify-playlist-card--${section.id}`} key={section.id}>
                 <div className="spotify-playlist-card__topline"><span>{section.label}</span><Radio size={15} /></div>
@@ -120,7 +139,7 @@ export default function PlaylistByRuitzoMusic() {
 
         <section className="spotify-playlist-note" aria-label="Disponibilidad de la integración">
           <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DE LA INTEGRACIÓN</span><h2>{playlistsQuery.data?.available ? "Catálogo conectado." : "OAuth pendiente."}</h2></div>
-          <p>{playlistsQuery.data?.available ? `Spotify entregó ${playlistsQuery.data.playlists.length} playlists públicas del perfil exacto. Las colaborativas se distinguen por el atributo oficial de Spotify.` : (playlistsQuery.data?.reason ?? "La API de Spotify exige autorización para listar playlists. El sitio conserva el perfil exacto y no presenta datos inventados mientras falta la configuración segura del servidor.")}</p>
+          <p>{playlistsQuery.data?.available ? `Spotify entregó ${playlistsQuery.data.total} playlists del perfil exacto. Se muestran ${SPOTIFY_PAGE_SIZE} por página y las colaborativas se separan usando el atributo oficial de Spotify.` : (playlistsQuery.data?.reason ?? "La API de Spotify exige autorización para listar playlists. El sitio conserva el perfil exacto y no presenta datos inventados mientras falta la configuración segura del servidor.")}</p>
           {!playlistsQuery.data?.available && <a className="spotify-connect-link" href="/api/auth/spotify/start">Autorizar Spotify <ArrowUpRight size={15} /></a>}
         </section>
       </main>

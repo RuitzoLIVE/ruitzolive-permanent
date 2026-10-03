@@ -14,7 +14,7 @@ type SpotifyPlaylistItem = {
   images?: Array<{ url?: string }>;
   external_urls?: { spotify?: string };
 };
-type SpotifyPlaylistsResponse = { items?: SpotifyPlaylistItem[] };
+type SpotifyPlaylistsResponse = { items?: SpotifyPlaylistItem[]; total?: number; limit?: number; offset?: number; next?: string | null };
 
 export type SpotifyPlaylist = {
   id: string;
@@ -28,8 +28,14 @@ export type SpotifyPlaylist = {
 };
 
 export type SpotifyPlaylistResult =
-  | { available: true; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string }
+  | { available: true; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string; offset: number; limit: number; total: number; hasNext: boolean; hasPrevious: boolean }
   | { available: false; profileId: string; playlists: []; reason: string; diagnostic?: { httpStatus: number | null; code: string | null } };
+
+export function buildSpotifyPlaylistsUrl(input: { offset: number; limit: number }) {
+  const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
+  const offset = Math.max(0, Math.floor(input.offset));
+  return `${SPOTIFY_PLAYLISTS_URL}?limit=${limit}&offset=${offset}`;
+}
 
 export function normalizeSpotifyPlaylist(item: SpotifyPlaylistItem): SpotifyPlaylist | null {
   if (!item.id || !item.name || item.public === false) return null;
@@ -47,7 +53,7 @@ export function normalizeSpotifyPlaylist(item: SpotifyPlaylistItem): SpotifyPlay
   };
 }
 
-export async function getSpotifyPlaylists(): Promise<SpotifyPlaylistResult> {
+export async function getSpotifyPlaylists(input: { offset: number; limit: number }): Promise<SpotifyPlaylistResult> {
   if (!ENV.spotifyClientId || !ENV.spotifyClientSecret) {
     return { available: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify OAuth todavía no está configurado en el servidor." };
   }
@@ -57,7 +63,9 @@ export async function getSpotifyPlaylists(): Promise<SpotifyPlaylistResult> {
   }
 
   try {
-    const response = await fetch(`${SPOTIFY_PLAYLISTS_URL}?limit=50`, {
+    const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
+    const offset = Math.max(0, Math.floor(input.offset));
+    const response = await fetch(buildSpotifyPlaylistsUrl(input), {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
     });
@@ -72,7 +80,8 @@ export async function getSpotifyPlaylists(): Promise<SpotifyPlaylistResult> {
       };
     }
     const playlists = (payload.items ?? []).map(normalizeSpotifyPlaylist).filter((playlist): playlist is SpotifyPlaylist => Boolean(playlist));
-    return { available: true, profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: new Date().toISOString() };
+    const total = Math.max(0, Number(payload.total ?? playlists.length));
+    return { available: true, profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: new Date().toISOString(), offset, limit, total, hasNext: offset + limit < total, hasPrevious: offset > 0 };
   } catch {
     return { available: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "No se pudo consultar Spotify en este momento." };
   }

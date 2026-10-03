@@ -291,7 +291,7 @@ const siteRouter = router({
 });
 
 const spotifyRouter = router({
-  playlists: publicProcedure.query(() => getSpotifyPlaylists()),
+  playlists: publicProcedure.input(z.object({ offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) })).query(({ input }) => getSpotifyPlaylists(input)),
 });
 
 export const appRouter = router({
