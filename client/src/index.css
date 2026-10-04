@@ -636,6 +636,10 @@ button { cursor: pointer; }
 .account-action:disabled { opacity:.6; pointer-events:none; }
 .account-card .auth-notice { justify-content:flex-start; margin-bottom:18px; padding:11px 13px; background:var(--accent-wash); color:var(--paper); border:1px solid var(--lime); }
 .account-card .auth-notice svg { flex:0 0 auto; color:var(--lime); }
+.account-card .auth-notice--success { border-color:var(--lime); background:color-mix(in srgb,var(--lime) 9%,var(--ink)); }
+.account-card .auth-notice--success svg { color:var(--lime); }
+.account-card .auth-notice--error { border-color:#ff5c5c; background:color-mix(in srgb,#ff1717 13%,var(--ink)); color:#ffe1e1; }
+.account-card .auth-notice--error svg { color:#ff8585; }
 .account-card .auth-notice button { margin-left:auto; color:var(--muted); background:transparent; border:0; }
 .account-save-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; margin-top:12px; padding:10px 12px; border:1px solid var(--line); background:color-mix(in srgb,var(--paper) 4%,transparent); color:var(--paper); font-size:12px; letter-spacing:.03em; animation:accountFeedbackIn 180ms var(--ease-out); }
 .account-save-feedback svg { flex:0 0 auto; }

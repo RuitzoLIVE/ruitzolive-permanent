@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCircle, LogOut, ShieldAlert, ShieldCheck, Sparkles, Trash2, Unlink, UserRound, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowUpRight, BadgeCheck, Check, ImagePlus, Link2, LoaderCircle, LogOut, ShieldAlert, ShieldCheck, Sparkles, Trash2, Unlink, UserRound, X } from "lucide-react";
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
@@ -37,6 +37,8 @@ export default function Account() {
   const avatarInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeTone, setNoticeTone] = useState<"success" | "error">("success");
+  const showNotice = (message: string, tone: "success" | "error" = "success") => { setNoticeTone(tone); setNotice(message); };
   const [displayName, setDisplayName] = useState("");
   const [nickname, setNickname] = useState("");
   const [selectedAvatarSource, setSelectedAvatarSource] = useState<AvatarSource | null>(null);
@@ -47,18 +49,18 @@ export default function Account() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const linked = params.get("linked");
-    if (linked === "discord") setNotice("Tu identidad de Discord quedó vinculada y sus datos de perfil se actualizaron.");
-    else if (linked === "spotify") setNotice("Tu identidad de Spotify quedó vinculada a este perfil.");
-    else if (linked && linked in labels) setNotice(`Tu cuenta de ${labels[linked]} quedó vinculada a este perfil.`);
+    if (linked === "discord") showNotice("Tu identidad de Discord quedó vinculada y sus datos de perfil se actualizaron.");
+    else if (linked === "spotify") showNotice("Tu identidad de Spotify quedó vinculada a este perfil.", "success");
+    else if (linked && linked in labels) showNotice(`Tu cuenta de ${labels[linked]} quedó vinculada a este perfil.`);
     const error = params.get("authError");
-    if (error === "google_already_linked") setNotice("Esa cuenta de Google ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "discord_already_linked") setNotice("Esa cuenta de Discord ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "twitch_already_linked") setNotice("Esa cuenta de Twitch ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "spotify_already_linked") setNotice("Esa cuenta de Spotify ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "spotify_callback") setNotice("Spotify no pudo completar la vinculación. Tu perfil no fue modificado.");
-    if (error === "spotify_session_changed") setNotice("La sesión cambió mientras se autorizaba Spotify. Inicia la vinculación nuevamente desde esta cuenta.");
-    if (error === "spotify_spotify_profile_failed" || error === "spotify_spotify_token_exchange_failed" || error === "spotify_spotify_refresh_token_missing") setNotice("Spotify autorizó la solicitud, pero no entregó los datos necesarios para vincular la cuenta. Inténtalo nuevamente.");
-    if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session" || error === "spotify_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
+    if (error === "google_already_linked") showNotice("Esa cuenta de Google ya está vinculada a otro perfil. No hicimos cambios.");
+    if (error === "discord_already_linked") showNotice("Esa cuenta de Discord ya está vinculada a otro perfil. No hicimos cambios.");
+    if (error === "twitch_already_linked") showNotice("Esa cuenta de Twitch ya está vinculada a otro perfil. No hicimos cambios.");
+    if (error === "spotify_already_linked") showNotice("Esa cuenta de Spotify ya está vinculada a otro perfil. No hicimos cambios.", "error");
+    if (error === "spotify_callback") showNotice("Spotify no pudo completar la vinculación. Tu perfil no fue modificado.", "error");
+    if (error === "spotify_session_changed") showNotice("La sesión cambió mientras se autorizaba Spotify. Inicia la vinculación nuevamente desde esta cuenta.", "error");
+    if (error === "spotify_spotify_profile_failed" || error === "spotify_spotify_token_exchange_failed" || error === "spotify_spotify_refresh_token_missing") showNotice("Spotify autorizó la solicitud, pero no entregó los datos necesarios para vincular la cuenta. Inténtalo nuevamente.", "error");
+    if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session" || error === "spotify_link_requires_session") showNotice("Debes mantener tu sesión activa para vincular una cuenta.");
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);
 
@@ -115,8 +117,8 @@ export default function Account() {
 
   const handleUnlink = async (provider: Provider) => {
     if (!window.confirm(`¿Desvincular ${labels[provider]} de este perfil? Podrás volver a vincularlo después.`)) return;
-    try { await unlink.mutateAsync({ provider }); setNotice(`${labels[provider]} fue desvinculado de este perfil.`); }
-    catch { setNotice(`No se pudo desvincular ${labels[provider]}. Conservamos la cuenta sin cambios.`); }
+    try { await unlink.mutateAsync({ provider }); showNotice(`${labels[provider]} fue desvinculado de este perfil.`); }
+    catch { showNotice(`No se pudo desvincular ${labels[provider]}. Conservamos la cuenta sin cambios.`); }
   };
 
   const handleImage = async (event: ChangeEvent<HTMLInputElement>, kind: "avatar" | "banner") => {
@@ -124,13 +126,13 @@ export default function Account() {
     event.target.value = "";
     if (!file) return;
     if (!/image\/(png|jpeg|webp)/.test(file.type) || file.size > 2 * 1024 * 1024) {
-      setNotice("Usa una imagen PNG, JPG o WebP de hasta 2 MB.");
+      showNotice("Usa una imagen PNG, JPG o WebP de hasta 2 MB.");
       return;
     }
     const reader = new FileReader();
     reader.onload = async () => {
       try { await uploadImage.mutateAsync({ kind, dataUrl: String(reader.result) }); setNotice(kind === "avatar" ? "Tu foto de perfil fue actualizada." : "Tu banner fue actualizado."); }
-      catch { setNotice("No pudimos guardar la imagen. Tu perfil anterior sigue intacto."); }
+      catch { showNotice("No pudimos guardar la imagen. Tu perfil anterior sigue intacto."); }
     };
     reader.readAsDataURL(file);
   };
@@ -139,7 +141,7 @@ export default function Account() {
     setSelectedAvatarSource(source);
     setSaveFeedback(null);
     const sourceName = source === "gravatar" ? "Gravatar" : source === "custom" ? "tu imagen personalizada" : labels[source];
-    setNotice(`Seleccionaste la foto de ${sourceName}. Guarda los cambios del perfil para aplicarla.`);
+    showNotice(`Seleccionaste la foto de ${sourceName}. Guarda los cambios del perfil para aplicarla.`);
   };
 
   const handleSaveProfile = async () => {
@@ -147,10 +149,10 @@ export default function Account() {
       const savedProfile = await saveProfile.mutateAsync({ displayName, nickname, avatarSource: selectedAvatarSource, discordAvatarDecorationEnabled: isDiscordAvatarDecorationEnabled });
       syncProfileAvatar(savedProfile.avatarUrl, savedProfile.avatarDecorationUrl);
       await profile.refetch();
-      setNotice("Los cambios de tu perfil fueron guardados.");
+      showNotice("Los cambios de tu perfil fueron guardados.");
       setSaveFeedback("success");
     } catch {
-      setNotice("No pudimos guardar los cambios. Tu perfil anterior sigue intacto.");
+      showNotice("No pudimos guardar los cambios. Tu perfil anterior sigue intacto.");
       setSaveFeedback("error");
     }
   };
@@ -169,9 +171,9 @@ export default function Account() {
       setSelectedAvatarSource("gravatar");
       await profile.refetch();
       await gravatar.refetch();
-      setNotice("Actualizamos tu foto desde Gravatar.");
+      showNotice("Actualizamos tu foto desde Gravatar.");
     } catch {
-      setNotice("No pudimos actualizar Gravatar. Verifica que exista una imagen pública asociada a tu correo.");
+      showNotice("No pudimos actualizar Gravatar. Verifica que exista una imagen pública asociada a tu correo.");
     }
   };
 
@@ -182,7 +184,7 @@ export default function Account() {
       window.sessionStorage.removeItem("ruitzolive-profile-toggle");
       window.location.assign("/");
     } catch {
-      setNotice("No fue posible eliminar la cuenta. No se borró ningún dato.");
+      showNotice("No fue posible eliminar la cuenta. No se borró ningún dato.");
     }
   };
 
@@ -197,7 +199,7 @@ export default function Account() {
         <p className="section-kicker"><span className="register-dot" /> PERFIL DEL ARCHIVO</p>
         <h1 id="account-title">Tu<br /><em>cuenta.</em></h1>
         <p className="login-card__intro">Personaliza tu perfil y administra tus accesos. Una identidad ya vinculada a otro perfil se rechaza automáticamente para evitar cuentas duplicadas.</p>
-        {notice && <div className="auth-notice" role="status"><Check size={16} /> {notice}<button type="button" onClick={() => setNotice(null)} aria-label="Cerrar aviso"><X size={15} /></button></div>}
+        {notice && <div className={`auth-notice auth-notice--${noticeTone}`} role={noticeTone === "error" ? "alert" : "status"} aria-live={noticeTone === "error" ? "assertive" : "polite"}>{noticeTone === "error" ? <AlertCircle size={17} aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}<span>{notice}</span><button type="button" onClick={() => { setNotice(null); setNoticeTone("success"); }} aria-label="Cerrar aviso"><X size={15} /></button></div>}
 
         <section className="account-profile" aria-labelledby="profile-customization-title">
           <div className="account-banner" style={profile.data?.bannerUrl ? { backgroundImage: `linear-gradient(90deg, color-mix(in srgb, var(--ink) 72%, transparent), color-mix(in srgb, var(--ink) 25%, transparent)), url(${profile.data.bannerUrl})` } : undefined}>

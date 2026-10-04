@@ -99,6 +99,23 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(3);
   });
 
+  it("muestra una alerta visual de éxito después de vincular Spotify", () => {
+    window.history.pushState({}, "", "/cuenta?linked=spotify");
+    render(<Account />);
+    const notice = document.querySelector(".auth-notice") as HTMLElement;
+    expect(notice).toBeTruthy();
+    expect(notice.className).toContain("auth-notice--success");
+    expect(notice.textContent).toContain("Spotify quedó vinculada");
+  });
+
+  it("muestra una alerta visual de error si Spotify rechaza la vinculación", () => {
+    window.history.pushState({}, "", "/cuenta?authError=spotify_already_linked");
+    render(<Account />);
+    const notice = screen.getByRole("alert");
+    expect(notice.className).toContain("auth-notice--error");
+    expect(notice.textContent).toContain("ya está vinculada a otro perfil");
+  });
+
   it("ofrece actualizar Gravatar y sincroniza la foto de la sesión al confirmar la nueva imagen", async () => {
     profileData.avatarSource = "gravatar" as never;
     (profileData as { avatarUrl: string | null }).avatarUrl = "https://gravatar.com/avatar/hash?v=1";
