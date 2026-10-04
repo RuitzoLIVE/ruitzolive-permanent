@@ -138,9 +138,9 @@ export default function PlaylistByRuitzoMusic() {
         </section>
 
         <section className="spotify-playlist-note" aria-label="Disponibilidad de la integración">
-          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DE LA INTEGRACIÓN</span><h2>{playlistsQuery.data?.available ? "Catálogo conectado." : "OAuth pendiente."}</h2></div>
+          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DE LA INTEGRACIÓN</span><h2>{playlistsQuery.data?.available ? "Catálogo conectado." : playlistsQuery.data?.authorized ? "Spotify conectado." : "OAuth pendiente."}</h2></div>
           <p>{playlistsQuery.data?.available ? `Spotify entregó ${playlistsQuery.data.total} playlists del perfil exacto. Se muestran ${SPOTIFY_PAGE_SIZE} por página y las colaborativas se separan usando el atributo oficial de Spotify.` : (playlistsQuery.data?.reason ?? "La API de Spotify exige autorización para listar playlists. El sitio conserva el perfil exacto y no presenta datos inventados mientras falta la configuración segura del servidor.")}</p>
-          {!playlistsQuery.data?.available && <a className="spotify-connect-link" href="/api/auth/spotify/start">Autorizar Spotify <ArrowUpRight size={15} /></a>}
+          {!playlistsQuery.data?.available && !playlistsQuery.data?.authorized && <a className="spotify-connect-link" href="/api/auth/spotify/start">Autorizar Spotify <ArrowUpRight size={15} /></a>}
         </section>
       </main>
       <SiteFooter description="Una curaduría musical conectada con Spotify." />

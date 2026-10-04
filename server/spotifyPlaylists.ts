@@ -28,8 +28,8 @@ export type SpotifyPlaylist = {
 };
 
 export type SpotifyPlaylistResult =
-  | { available: true; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string; offset: number; limit: number; total: number; hasNext: boolean; hasPrevious: boolean }
-  | { available: false; profileId: string; playlists: []; reason: string; diagnostic?: { httpStatus: number | null; code: string | null } };
+  | { available: true; authorized: true; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string; offset: number; limit: number; total: number; hasNext: boolean; hasPrevious: boolean }
+  | { available: false; authorized: boolean; profileId: string; playlists: []; reason: string; diagnostic?: { httpStatus: number | null; code: string | null } };
 
 export function buildSpotifyPlaylistsUrl(input: { offset: number; limit: number }) {
   const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
@@ -55,11 +55,11 @@ export function normalizeSpotifyPlaylist(item: SpotifyPlaylistItem): SpotifyPlay
 
 export async function getSpotifyPlaylists(input: { offset: number; limit: number }): Promise<SpotifyPlaylistResult> {
   if (!ENV.spotifyClientId || !ENV.spotifyClientSecret) {
-    return { available: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify OAuth todavía no está configurado en el servidor." };
+    return { available: false, authorized: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify OAuth todavía no está configurado en el servidor." };
   }
   const accessToken = await getSpotifyAccessToken();
   if (!accessToken) {
-    return { available: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify necesita una autorización del propietario para leer este catálogo." };
+    return { available: false, authorized: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify necesita una autorización del propietario para leer este catálogo." };
   }
 
   try {
@@ -73,6 +73,7 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
     if (!response.ok) {
       return {
         available: false,
+        authorized: true,
         profileId: SPOTIFY_PROFILE_ID,
         playlists: [],
         reason: payload.error?.message ?? "Spotify no pudo entregar el catálogo público.",
@@ -81,8 +82,8 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
     }
     const playlists = (payload.items ?? []).map(normalizeSpotifyPlaylist).filter((playlist): playlist is SpotifyPlaylist => Boolean(playlist));
     const total = Math.max(0, Number(payload.total ?? playlists.length));
-    return { available: true, profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: new Date().toISOString(), offset, limit, total, hasNext: offset + limit < total, hasPrevious: offset > 0 };
+    return { available: true, authorized: true, profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: new Date().toISOString(), offset, limit, total, hasNext: offset + limit < total, hasPrevious: offset > 0 };
   } catch {
-    return { available: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "No se pudo consultar Spotify en este momento." };
+    return { available: false, authorized: true, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "Spotify está autorizado, pero no pudo entregar el catálogo en este momento." };
   }
 }

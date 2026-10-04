@@ -96,7 +96,7 @@ describe("confirmación temporal de guardado de perfil", () => {
 
     expect(screen.getByText("Vinculada")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desvincular cuenta de Google" })).toBeTruthy();
-    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(2);
+    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(3);
   });
 
   it("ofrece actualizar Gravatar y sincroniza la foto de la sesión al confirmar la nueva imagen", async () => {

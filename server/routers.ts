@@ -354,7 +354,7 @@ export const appRouter = router({
       await assertAvatarSourceAvailable(profile, input.source);
       return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
     }),
-    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch"]) })).mutation(async ({ ctx, input }) => {
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch", "spotify"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),

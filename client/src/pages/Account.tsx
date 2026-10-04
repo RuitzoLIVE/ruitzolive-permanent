@@ -9,12 +9,13 @@ import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
-const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch" };
-const providers = ["google", "discord", "twitch"] as const;
+const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch", spotify: "Spotify" };
+const providers = ["google", "discord", "twitch", "spotify"] as const;
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
 export const PROFILE_SAVE_FEEDBACK_DURATION_MS = 5_000;
 type Provider = (typeof providers)[number];
-type AvatarSource = Provider | "gravatar" | "custom";
+type AvatarProvider = Exclude<Provider, "spotify">;
+type AvatarSource = AvatarProvider | "gravatar" | "custom";
 
 function initials(value?: string | null) {
   return (value ?? "R").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "R";
@@ -47,12 +48,15 @@ export default function Account() {
     const params = new URLSearchParams(window.location.search);
     const linked = params.get("linked");
     if (linked === "discord") setNotice("Tu identidad de Discord quedó vinculada y sus datos de perfil se actualizaron.");
+    else if (linked === "spotify") setNotice("Tu identidad de Spotify quedó vinculada a este perfil.");
     else if (linked && linked in labels) setNotice(`Tu cuenta de ${labels[linked]} quedó vinculada a este perfil.`);
     const error = params.get("authError");
     if (error === "google_already_linked") setNotice("Esa cuenta de Google ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "discord_already_linked") setNotice("Esa cuenta de Discord ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "twitch_already_linked") setNotice("Esa cuenta de Twitch ya está vinculada a otro perfil. No hicimos cambios.");
-    if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
+    if (error === "spotify_already_linked") setNotice("Esa cuenta de Spotify ya está vinculada a otro perfil. No hicimos cambios.");
+    if (error === "spotify_callback") setNotice("Spotify no pudo completar la vinculación. Tu perfil no fue modificado.");
+    if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session" || error === "spotify_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);
 
@@ -216,7 +220,7 @@ export default function Account() {
             <div className="account-avatar-sources__choices">
               {avatarSources.map(source => source.provider === "discord" && source.needsAvatarRefresh
                 ? <a key={source.provider} className="account-avatar-source account-avatar-source--check" href="/api/auth/discord/start?mode=link" aria-label="Actualizar avatar Discord"><span className="account-avatar-source__mono">D</span><span>Actualizar Discord</span><ArrowUpRight size={14} aria-hidden="true" /></a>
-                : <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as Provider)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><AvatarWithDecoration className="account-avatar-source__image" avatarUrl={source.avatarUrl} decorationUrl={source.provider === "discord" && selectedAvatarSource === "discord" && isDiscordAvatarDecorationEnabled ? source.avatarDecorationUrl : null} /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
+                : <button type="button" key={source.provider} className={`account-avatar-source${selectedAvatarSource === source.provider ? " is-active" : ""}`} onClick={() => handleAvatarSource(source.provider as AvatarSource)} disabled={isSaving} aria-pressed={selectedAvatarSource === source.provider}><AvatarWithDecoration className="account-avatar-source__image" avatarUrl={source.avatarUrl} decorationUrl={source.provider === "discord" && selectedAvatarSource === "discord" && isDiscordAvatarDecorationEnabled ? source.avatarDecorationUrl : null} /><span>{source.label}</span>{selectedAvatarSource === source.provider && <Check size={14} aria-label="Seleccionada" />}</button>)}
               {profile.data?.avatarKey && profile.data?.customAvatarUrl && <button type="button" className={`account-avatar-source${selectedAvatarSource === "custom" ? " is-active" : ""}`} onClick={() => handleAvatarSource("custom")} disabled={isSaving} aria-pressed={selectedAvatarSource === "custom"}><img src={profile.data.customAvatarUrl} alt="" /><span>Personalizada</span>{selectedAvatarSource === "custom" && <Check size={14} aria-label="Seleccionada" />}</button>}
               {gravatar.data?.available ? <button type="button" className={`account-avatar-source${selectedAvatarSource === "gravatar" ? " is-active" : ""}`} onClick={() => handleAvatarSource("gravatar")} disabled={isSaving} aria-pressed={selectedAvatarSource === "gravatar"}><span className="account-avatar-source__mono">G</span><span>Gravatar</span>{selectedAvatarSource === "gravatar" && <Check size={14} aria-label="Seleccionada" />}</button> : isUsingGravatar ? <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarRefresh} disabled={isSaving}><span className="account-avatar-source__mono">G</span><span>{refreshGravatar.isPending ? "Actualizando…" : "Actualizar Gravatar"}</span></button> : <button type="button" className="account-avatar-source account-avatar-source--check" onClick={handleGravatarCheck} disabled={gravatar.isFetching || isSaving}><span className="account-avatar-source__mono">G</span><span>{gravatar.isFetching ? "Buscando…" : "Comprobar Gravatar"}</span></button>}
             </div>
