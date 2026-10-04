@@ -56,6 +56,8 @@ export default function Account() {
     if (error === "twitch_already_linked") setNotice("Esa cuenta de Twitch ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "spotify_already_linked") setNotice("Esa cuenta de Spotify ya está vinculada a otro perfil. No hicimos cambios.");
     if (error === "spotify_callback") setNotice("Spotify no pudo completar la vinculación. Tu perfil no fue modificado.");
+    if (error === "spotify_session_changed") setNotice("La sesión cambió mientras se autorizaba Spotify. Inicia la vinculación nuevamente desde esta cuenta.");
+    if (error === "spotify_spotify_profile_failed" || error === "spotify_spotify_token_exchange_failed" || error === "spotify_spotify_refresh_token_missing") setNotice("Spotify autorizó la solicitud, pero no entregó los datos necesarios para vincular la cuenta. Inténtalo nuevamente.");
     if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session" || error === "spotify_link_requires_session") setNotice("Debes mantener tu sesión activa para vincular una cuenta.");
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);

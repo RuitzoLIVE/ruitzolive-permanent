@@ -16,6 +16,7 @@ const AUTH_URL = "https://accounts.spotify.com/authorize";
 type SpotifyTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; error?: string };
 type SpotifyMe = { id?: string; display_name?: string | null; email?: string | null; images?: Array<{ url?: string }> };
 let tokenState: { accessToken: string; refreshToken: string; expiresAt: number } | null = null;
+const pendingAuthorizations = new Map<string, { intent: "catalog" | "link"; userOpenId: string; expiresAt: number }>();
 
 function encryptionKey() { return createHash("sha256").update(ENV.cookieSecret || "spotify-refresh-token-fallback").digest(); }
 function encryptRefreshToken(value: string) {
@@ -86,6 +87,12 @@ export function registerSpotifyOAuthRoutes(app: Express) {
     if (intent === LINK_MODE && (!activeUser || activeUser.loginMethod === "manus")) { res.redirect(302, activeUser ? "/cuenta?authError=public_link_requires_social_account" : "/login?authError=spotify_link_requires_session"); return; }
     if (intent === "catalog" && (!activeUser || !ownerOnly(activeUser.openId))) { res.redirect(302, "/login?authError=spotify_owner_required"); return; }
     const state = randomBytes(32).toString("hex");
+    if (activeUser) {
+      const expiresAt = Date.now() + 10 * 60 * 1000;
+      pendingAuthorizations.set(state, { intent, userOpenId: activeUser.openId, expiresAt });
+      const cleanup = setTimeout(() => pendingAuthorizations.delete(state), 10 * 60 * 1000);
+      cleanup.unref?.();
+    }
     const options = { httpOnly: true, sameSite: "lax" as const, secure: secureRequest(req), path: "/", maxAge: 10 * 60 * 1000 };
     res.cookie(STATE_COOKIE, state, options); res.cookie(INTENT_COOKIE, intent, options);
     const url = new URL(AUTH_URL);
@@ -98,12 +105,17 @@ export function registerSpotifyOAuthRoutes(app: Express) {
     const state = typeof req.query.state === "string" ? req.query.state : "";
     const code = typeof req.query.code === "string" ? req.query.code : "";
     const intent = cookies[INTENT_COOKIE] === LINK_MODE ? LINK_MODE : "catalog";
+    const pending = state ? pendingAuthorizations.get(state) : undefined;
+    if (pending) pendingAuthorizations.delete(state);
     const clear = { httpOnly: true, sameSite: "lax" as const, secure: secureRequest(req), path: "/" };
     res.clearCookie(STATE_COOKIE, clear); res.clearCookie(INTENT_COOKIE, clear);
     if (!state || !cookies[STATE_COOKIE] || state !== cookies[STATE_COOKIE]) { res.redirect(302, intent === LINK_MODE ? "/cuenta?authError=spotify_state_error" : "/playlistbyruitzomusic?spotify=state_error"); return; }
     if (!code) { res.redirect(302, intent === LINK_MODE ? "/cuenta?authError=spotify_denied" : "/playlistbyruitzomusic?spotify=denied"); return; }
     try {
-      const activeUser = await sdk.authenticateRequest(req);
+      const sessionUser = await sdk.authenticateRequest(req);
+      if (pending && pending.intent !== intent) { res.redirect(302, intent === LINK_MODE ? "/cuenta?authError=spotify_state_error" : "/playlistbyruitzomusic?spotify=state_error"); return; }
+      if (sessionUser && pending && sessionUser.openId !== pending.userOpenId) { res.redirect(302, "/cuenta?authError=spotify_session_changed"); return; }
+      const activeUser = sessionUser ?? (pending?.userOpenId ? await db.getUserByOpenId(pending.userOpenId) : undefined);
       if (intent === "catalog" && (!activeUser || !ownerOnly(activeUser.openId))) { res.redirect(302, "/login?authError=spotify_owner_required"); return; }
       if (intent === LINK_MODE && !activeUser) { res.redirect(302, "/login?authError=spotify_link_requires_session"); return; }
       if (intent === LINK_MODE && activeUser?.loginMethod === "manus") { res.redirect(302, "/cuenta?authError=public_link_requires_social_account"); return; }
@@ -125,8 +137,9 @@ export function registerSpotifyOAuthRoutes(app: Express) {
       const identity = await getSpotifyMe(tokenState.accessToken);
       res.redirect(302, "/playlistbyruitzomusic?spotify=connected");
     } catch (error) {
-      console.error("[Spotify OAuth] callback failed", error instanceof Error ? error.message : "unknown");
-      res.redirect(302, intent === LINK_MODE ? "/cuenta?authError=spotify_callback" : "/playlistbyruitzomusic?spotify=error");
+      const code = error instanceof Error ? error.message.toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 48) : "unknown";
+      console.error("[Spotify OAuth] callback failed", code);
+      res.redirect(302, intent === LINK_MODE ? `/cuenta?authError=spotify_${code}` : "/playlistbyruitzomusic?spotify=error");
     }
   });
 }
