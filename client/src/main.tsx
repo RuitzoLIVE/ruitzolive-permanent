@@ -9,6 +9,8 @@ import { startLogin } from "./const";
 import "./index.css";
 
 const queryClient = new QueryClient();
+const clientIssueLastReported = new Map<string, number>();
+const CLIENT_ISSUE_DEDUP_MS = 60_000;
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
@@ -75,7 +77,13 @@ const trpcClient = trpc.createClient({
 });
 
 const reportClientIssue = (kind: "client_render_error" | "client_runtime_error" | "client_resource_error" | "client_trpc_error") => {
-  void trpcClient.monitoring.reportClientIssue.mutate({ kind, pathname: window.location.pathname });
+  const pathname = window.location.pathname;
+  const fingerprint = `${kind}:${pathname}`;
+  const now = Date.now();
+  const lastReported = clientIssueLastReported.get(fingerprint);
+  if (lastReported !== undefined && now - lastReported < CLIENT_ISSUE_DEDUP_MS) return;
+  clientIssueLastReported.set(fingerprint, now);
+  void trpcClient.monitoring.reportClientIssue.mutate({ kind, pathname });
 };
 
 window.addEventListener("ruitzolive-client-issue", () => reportClientIssue("client_render_error"));

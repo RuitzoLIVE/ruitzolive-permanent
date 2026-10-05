@@ -78,7 +78,7 @@ const EVENT_LABELS: Record<AlertKind, string> = {
   webhook_verification: "Verificación de webhook",
 };
 
-const SAFE_PATHS = new Set([
+export const SAFE_PATHS = new Set([
   "/",
   "/cuenta",
   "/estado",
@@ -86,8 +86,11 @@ const SAFE_PATHS = new Set([
   "/redes",
   "/media",
   "/ruitzolistening",
+  "/playlistbyruitzomusic",
   "/terminos-de-servicio",
   "/politica-de-Privacidad",
+  "/politica-de-privacidad",
+  "/404",
 ]);
 
 type DiscordEmbed = {

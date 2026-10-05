@@ -5,6 +5,7 @@ import {
   getAlertSeverity,
   getAlertSeverityPolicy,
   isDiscordWebhookUrl,
+  SAFE_PATHS,
   sanitizeAlertPath,
 } from "./discordAlerts";
 import { SITE_UPDATE_CATALOG } from "./siteUpdateCatalog";
@@ -13,6 +14,26 @@ describe("alertas Discord sanitizadas", () => {
   it("reduce rutas desconocidas y elimina parámetros", () => {
     expect(sanitizeAlertPath("/cuenta?email=private@example.com#token")).toBe("/cuenta");
     expect(sanitizeAlertPath("/users/123456789")).toBe("/otra");
+  });
+
+  it("conserva las rutas públicas y alias registrados por la aplicación", () => {
+    expect(SAFE_PATHS).toEqual(new Set([
+      "/",
+      "/cuenta",
+      "/estado",
+      "/login",
+      "/redes",
+      "/media",
+      "/ruitzolistening",
+      "/playlistbyruitzomusic",
+      "/terminos-de-servicio",
+      "/politica-de-Privacidad",
+      "/politica-de-privacidad",
+      "/404",
+    ]));
+    expect(sanitizeAlertPath("/playlistbyruitzomusic")).toBe("/playlistbyruitzomusic");
+    expect(sanitizeAlertPath("/politica-de-privacidad")).toBe("/politica-de-privacidad");
+    expect(sanitizeAlertPath("/404")).toBe("/404");
   });
 
   it("acepta solo URLs HTTPS de webhook Discord", () => {
