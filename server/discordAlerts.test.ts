@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+const notifyOwner = vi.hoisted(() => vi.fn().mockResolvedValue(true));
+vi.mock("./_core/notification", () => ({ notifyOwner }));
 import {
   buildDiscordEmbed,
   createDiscordAlertDispatcher,
@@ -11,6 +13,32 @@ import {
 import { SITE_UPDATE_CATALOG } from "./siteUpdateCatalog";
 
 describe("alertas Discord sanitizadas", () => {
+  it("usa el canal alternativo solo para una alerta crítica si el webhook es inválido", async () => {
+    notifyOwner.mockClear().mockResolvedValue(true);
+    const send = createDiscordAlertDispatcher({ webhookUrl: () => "https://discord.com/api/webhooks/invalid", ownerNotifier: notifyOwner });
+
+    await expect(send({ source: "server", kind: "server_unhandled_rejection", pathname: "/playlistbyruitzomusic" })).resolves.toBe(true);
+    expect(notifyOwner).toHaveBeenCalledWith(expect.objectContaining({ title: "Alerta crítica · Rechazo no controlado" }));
+    expect(notifyOwner.mock.calls[0][0].content).toContain("/playlistbyruitzomusic");
+  });
+
+  it("no usa el canal alternativo para errores no críticos", async () => {
+    notifyOwner.mockClear().mockResolvedValue(true);
+    const send = createDiscordAlertDispatcher({ webhookUrl: () => "https://discord.com/api/webhooks/invalid", ownerNotifier: notifyOwner });
+
+    await expect(send({ source: "server", kind: "server_runtime_error", pathname: "/" })).resolves.toBe(false);
+    expect(notifyOwner).not.toHaveBeenCalled();
+  });
+
+  it("deduplica el respaldo crítico durante la ventana de la alerta", async () => {
+    notifyOwner.mockClear().mockResolvedValue(true);
+    const send = createDiscordAlertDispatcher({ webhookUrl: () => "https://discord.com/api/webhooks/invalid", ownerNotifier: notifyOwner });
+
+    await send({ source: "server", kind: "server_startup_error", pathname: "/" });
+    await expect(send({ source: "server", kind: "server_startup_error", pathname: "/" })).resolves.toBe(false);
+    expect(notifyOwner).toHaveBeenCalledTimes(1);
+  });
+
   it("reduce rutas desconocidas y elimina parámetros", () => {
     expect(sanitizeAlertPath("/cuenta?email=private@example.com#token")).toBe("/cuenta");
     expect(sanitizeAlertPath("/users/123456789")).toBe("/otra");

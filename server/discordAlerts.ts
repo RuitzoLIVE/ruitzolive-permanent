@@ -1,4 +1,5 @@
 import { ENV } from "./_core/env";
+import { notifyOwner } from "./_core/notification";
 import type { SiteUpdateCategory, SiteUpdateDefinition } from "./siteUpdateCatalog";
 
 export const ALERT_KINDS = [
@@ -25,7 +26,12 @@ export type SiteUpdateAlertInput = {
 };
 
 type DiscordNotificationInput = AlertInput | SiteUpdateAlertInput;
-type AlertDispatcherOptions = { webhookUrl: () => string; fetchImpl?: typeof fetch; now?: () => Date };
+type AlertDispatcherOptions = {
+  webhookUrl: () => string;
+  fetchImpl?: typeof fetch;
+  now?: () => Date;
+  ownerNotifier?: typeof notifyOwner;
+};
 
 type SeverityPolicy = {
   label: "CRÍTICA" | "ALTA" | "MEDIA" | "INFORMATIVA";
@@ -189,17 +195,45 @@ export function buildDiscordEmbed(input: DiscordNotificationInput, timestamp: Da
 
 export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
   const delivered = new Map<string, number>();
+  const fallbackDelivered = new Map<string, number>();
+  const fallbackRecent = new Map<string, number[]>();
   const recentByBudget = new Map<string, number[]>();
   let disabled = false;
   let retryNotBefore = 0;
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? (() => new Date());
+  const ownerNotifier = options.ownerNotifier ?? notifyOwner;
+
+  const sendCriticalFallback = async (input: AlertInput, metadata: DispatchMetadata, timestamp: Date, reason: string) => {
+    if (getAlertSeverity(input.kind) !== "critical") return false;
+    const lastFallback = fallbackDelivered.get(metadata.fingerprint);
+    if (lastFallback && timestamp.getTime() - lastFallback < metadata.policy.dedupWindowMs) return false;
+    const budgetKey = `fallback:${metadata.budgetKey}`;
+    const recent = fallbackRecent.get(budgetKey) ?? [];
+    fallbackRecent.set(budgetKey, recent);
+    const minuteAgo = timestamp.getTime() - 60_000;
+    while (recent[0] && recent[0] < minuteAgo) recent.shift();
+    if (recent.length >= 1) return false;
+    try {
+      const accepted = await ownerNotifier({
+        title: `Alerta crítica · ${EVENT_LABELS[input.kind]}`,
+        content: `Discord no pudo entregar una alerta crítica (${reason}). Origen: ${input.source === "client" ? "Navegador" : "Servidor"}. Ruta: ${sanitizeAlertPath(input.pathname)}. Se omitieron detalles sensibles.`,
+      });
+      if (!accepted) return false;
+      fallbackDelivered.set(metadata.fingerprint, timestamp.getTime());
+      recent.push(timestamp.getTime());
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   return async (input: DiscordNotificationInput): Promise<boolean> => {
     const webhookUrl = options.webhookUrl();
-    if (disabled || !isDiscordWebhookUrl(webhookUrl)) return false;
-
     const timestamp = now();
+    if (disabled || !isDiscordWebhookUrl(webhookUrl)) {
+      return !isSiteUpdate(input) && await sendCriticalFallback(input, buildIssueEmbed(input, timestamp), timestamp, "webhook inválido o deshabilitado");
+    }
     if (timestamp.getTime() < retryNotBefore) return false;
     const metadata = isSiteUpdate(input) ? buildSiteUpdateEmbed(input, timestamp) : buildIssueEmbed(input, timestamp);
     const lastDeliveredAt = delivered.get(metadata.fingerprint);
@@ -223,12 +257,15 @@ export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
         const retryAfterSeconds = Number(response.headers.get("retry-after"));
         retryNotBefore = timestamp.getTime() + (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? retryAfterSeconds * 1_000 : 1_000);
       }
-      if (!response.ok) return false;
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) disabled = true;
+        return !isSiteUpdate(input) && await sendCriticalFallback(input, metadata, timestamp, response.status === 429 ? "límite temporal de Discord" : `HTTP ${response.status}`);
+      }
       delivered.set(metadata.fingerprint, timestamp.getTime());
       recent.push(timestamp.getTime());
       return true;
     } catch {
-      return false;
+      return !isSiteUpdate(input) && await sendCriticalFallback(input, metadata, timestamp, "error de red");
     }
   };
 }
