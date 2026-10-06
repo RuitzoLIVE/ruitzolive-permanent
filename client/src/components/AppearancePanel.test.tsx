@@ -30,7 +30,7 @@ describe("AppearancePanel", () => {
   it("accepts a legible visual palette and rejects low contrast", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: /apariencia/i }));
-    const applyButton = screen.getByRole("button", { name: /aplicar paleta/i });
+    const applyButton = screen.getByRole("button", { name: /^Aplicar paleta$/i });
 
     fireEvent.change(screen.getByLabelText("Selector de color para fondo"), { target: { value: "#ffffff" } });
     fireEvent.change(screen.getByLabelText("Selector de color para superficie"), { target: { value: "#f3f3f3" } });
@@ -46,5 +46,15 @@ describe("AppearancePanel", () => {
     fireEvent.change(screen.getByLabelText("Selector de color para texto"), { target: { value: "#ffffff" } });
     expect((applyButton as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("alert").textContent).toMatch(/contraste/i);
+  });
+
+  it("applies a predefined palette with one click", () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /apariencia/i }));
+    fireEvent.click(screen.getByRole("button", { name: /aplicar paleta cobalto/i }));
+
+    expect(document.documentElement.style.getPropertyValue("--ink")).toBe("#07111F");
+    expect(document.documentElement.style.getPropertyValue("--lime")).toBe("#45D6FF");
+    expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain('"background":"#07111F"');
   });
 });

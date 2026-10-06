@@ -11,6 +11,13 @@ const colorFields: Array<{ key: keyof PaletteColors; label: string; hint: string
   { key: "accent", label: "Acento", hint: "Botones y señales" },
 ];
 
+const presetPalettes: Array<{ id: string; name: string; description: string; palette: PaletteColors }> = [
+  { id: "noir-acid", name: "Noir ácido", description: "La firma RuitzoLIVE", palette: { background: "#101010", surface: "#1C1C1C", text: "#F3F0E8", accent: "#C7FF2F" } },
+  { id: "papel-rojo", name: "Papel rojo", description: "Editorial y contrastado", palette: { background: "#F3F0E8", surface: "#FFFFFF", text: "#171717", accent: "#A00032" } },
+  { id: "cobalto", name: "Cobalto", description: "Azul eléctrico", palette: { background: "#07111F", surface: "#102A43", text: "#F2F7FF", accent: "#45D6FF" } },
+  { id: "violeta", name: "Violeta", description: "Noche cromática", palette: { background: "#160D24", surface: "#2A1745", text: "#FFF4E6", accent: "#E5A7FF" } },
+];
+
 const hexPattern = /^#[0-9a-fA-F]{6}$/;
 
 function normalizeHex(value: string) {
@@ -131,6 +138,38 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
               </button>
             </div>
             <p className="appearance-panel__help" id="appearance-panel-help">Elige cada color desde el selector visual. Solo se aplican combinaciones con contraste legible.</p>
+
+            <div className="appearance-panel__presets" aria-labelledby="appearance-panel-presets-title">
+              <div className="appearance-panel__presets-heading">
+                <span className="appearance-panel__eyebrow" id="appearance-panel-presets-title">PALETAS RÁPIDAS</span>
+                <small>Un clic para aplicar</small>
+              </div>
+              <div className="appearance-panel__preset-list">
+                {presetPalettes.map(preset => (
+                  <button
+                    key={preset.id}
+                    className="appearance-panel__preset"
+                    type="button"
+                    aria-label={`Aplicar paleta ${preset.name}`}
+                    onClick={() => {
+                      setDraft(preset.palette);
+                      setPalette(preset.palette);
+                    }}
+                  >
+                    <span className="appearance-panel__preset-colors" aria-hidden="true">
+                      <i style={{ backgroundColor: preset.palette.background }} />
+                      <i style={{ backgroundColor: preset.palette.surface }} />
+                      <i style={{ backgroundColor: preset.palette.text }} />
+                      <i style={{ backgroundColor: preset.palette.accent }} />
+                    </span>
+                    <span className="appearance-panel__preset-copy">
+                      <strong>{preset.name}</strong>
+                      <small>{preset.description}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="appearance-panel__swatches" style={previewStyle} aria-hidden="true">
               <span>RZ</span><span>LIVE</span>
