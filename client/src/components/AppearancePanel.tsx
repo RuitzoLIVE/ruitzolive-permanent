@@ -123,14 +123,14 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
           <form className="appearance-panel__palette" onSubmit={submitPalette}>
             <div className="appearance-panel__palette-heading">
               <div>
-                <span className="appearance-panel__eyebrow">PALETA HEX</span>
+                <span className="appearance-panel__eyebrow">ESPECTRO DE COLOR</span>
                 <strong>Personaliza este modo</strong>
               </div>
               <button className="appearance-panel__reset focus-ring" type="button" onClick={restorePalette} disabled={!isCustomPalette}>
                 <RotateCcw size={13} aria-hidden="true" /> Restablecer
               </button>
             </div>
-            <p className="appearance-panel__help" id="appearance-panel-help">Usa valores HEX de seis caracteres. Solo se aplican combinaciones con contraste legible.</p>
+            <p className="appearance-panel__help" id="appearance-panel-help">Elige cada color desde el selector visual. Solo se aplican combinaciones con contraste legible.</p>
 
             <div className="appearance-panel__swatches" style={previewStyle} aria-hidden="true">
               <span>RZ</span><span>LIVE</span>
@@ -145,21 +145,22 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
                   <label key={field.key} className="appearance-panel__field">
                     <span><strong>{field.label}</strong><small>{field.hint}</small></span>
                     <input
-                      aria-label={`Color HEX de ${field.label.toLowerCase()}`}
+                      className="appearance-panel__color-input"
+                      type="color"
+                      aria-label={`Selector de color para ${field.label.toLowerCase()}`}
                       aria-describedby="appearance-panel-help"
                       aria-invalid={!isValid}
-                      value={value}
+                      value={isValid ? normalizedValue : "#000000"}
                       onChange={event => updateDraft(field.key, event.target.value)}
-                      spellCheck={false}
-                      inputMode="text"
-                      maxLength={7}
                     />
-                    <i style={{ backgroundColor: isValid ? normalizedValue : "transparent" }} aria-hidden="true" />
+                    <output className="appearance-panel__color-value" aria-label={`Valor seleccionado para ${field.label.toLowerCase()}`}>
+                      {isValid ? normalizedValue : "—"}
+                    </output>
                   </label>
                 );
               })}
             </div>
-            {!validPalette && <p className="appearance-panel__validation" role="alert">Revisa los valores HEX y el contraste entre fondo, superficie y texto.</p>}
+            {!validPalette && <p className="appearance-panel__validation" role="alert">Revisa la selección de colores y el contraste entre fondo, superficie y texto.</p>}
             <button className="appearance-panel__apply focus-ring" type="submit" disabled={!validPalette}>
               <Check size={15} aria-hidden="true" /> Aplicar paleta
             </button>

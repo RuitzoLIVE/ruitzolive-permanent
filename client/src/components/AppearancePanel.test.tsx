@@ -27,15 +27,15 @@ describe("AppearancePanel", () => {
     expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain('"theme":"light"');
   });
 
-  it("accepts a legible HEX palette and rejects an incomplete one", () => {
+  it("accepts a legible visual palette and rejects low contrast", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: /apariencia/i }));
     const applyButton = screen.getByRole("button", { name: /aplicar paleta/i });
 
-    fireEvent.change(screen.getByLabelText("Color HEX de fondo"), { target: { value: "#ffffff" } });
-    fireEvent.change(screen.getByLabelText("Color HEX de superficie"), { target: { value: "#f3f3f3" } });
-    fireEvent.change(screen.getByLabelText("Color HEX de texto"), { target: { value: "#101010" } });
-    fireEvent.change(screen.getByLabelText("Color HEX de acento"), { target: { value: "#1b6cff" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para fondo"), { target: { value: "#ffffff" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para superficie"), { target: { value: "#f3f3f3" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para texto"), { target: { value: "#101010" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para acento"), { target: { value: "#1b6cff" } });
     fireEvent.click(applyButton);
 
     expect(document.documentElement.style.getPropertyValue("--ink")).toBe("#FFFFFF");
@@ -43,8 +43,8 @@ describe("AppearancePanel", () => {
     expect(document.documentElement.style.getPropertyValue("--surface-light")).toContain("#101010");
     expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain('"background":"#FFFFFF"');
 
-    fireEvent.change(screen.getByLabelText("Color HEX de fondo"), { target: { value: "#fff" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para texto"), { target: { value: "#ffffff" } });
     expect((applyButton as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole("alert").textContent).toMatch(/revisa los valores hex/i);
+    expect(screen.getByRole("alert").textContent).toMatch(/contraste/i);
   });
 });
