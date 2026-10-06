@@ -57,4 +57,21 @@ describe("AppearancePanel", () => {
     expect(document.documentElement.style.getPropertyValue("--lime")).toBe("#45D6FF");
     expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain('"background":"#07111F"');
   });
+
+  it("saves, applies and removes a named custom palette", () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /apariencia/i }));
+    fireEvent.change(screen.getByLabelText("Nombre de la nueva paleta"), { target: { value: "Mi atardecer" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para fondo"), { target: { value: "#211A3A" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para superficie"), { target: { value: "#3D2D66" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para texto"), { target: { value: "#FFF4E6" } });
+    fireEvent.change(screen.getByLabelText("Selector de color para acento"), { target: { value: "#FFB86B" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar paleta actual" }));
+
+    expect(screen.getByRole("button", { name: "Aplicar paleta guardada Mi atardecer" })).toBeTruthy();
+    expect(window.localStorage.getItem("ruitzolive.appearance.v1")).toContain("Mi atardecer");
+
+    fireEvent.click(screen.getByRole("button", { name: "Eliminar paleta Mi atardecer" }));
+    expect(screen.queryByRole("button", { name: "Aplicar paleta guardada Mi atardecer" })).toBeNull();
+  });
 });

@@ -9,6 +9,12 @@ export interface PaletteColors {
   accent: string;
 }
 
+export interface SavedPalette {
+  id: string;
+  name: string;
+  palette: PaletteColors;
+}
+
 type PalettesByTheme = Partial<Record<Theme, PaletteColors>>;
 
 export interface ThemeContextType {
@@ -20,6 +26,9 @@ export interface ThemeContextType {
   toggleTheme: () => void;
   setPalette: (palette: PaletteColors) => void;
   resetPalette: () => void;
+  savedPalettes: SavedPalette[];
+  savePalettePreset: (name: string, palette: PaletteColors) => void;
+  deletePalettePreset: (id: string) => void;
 }
 
 const defaultPalettes: Record<Theme, PaletteColors> = {
@@ -80,7 +89,7 @@ function getDerivedTokens(palette: PaletteColors) {
 }
 
 function readStoredPreferences(defaultTheme: Theme) {
-  if (typeof window === "undefined") return { theme: defaultTheme, palettes: {} as PalettesByTheme };
+  if (typeof window === "undefined") return { theme: defaultTheme, palettes: {} as PalettesByTheme, savedPalettes: [] as SavedPalette[] };
 
   try {
     const stored = JSON.parse(window.localStorage.getItem(APPEARANCE_STORAGE_KEY) || "{}");
@@ -89,9 +98,16 @@ function readStoredPreferences(defaultTheme: Theme) {
     const palettes: PalettesByTheme = {};
     if (isPalette(stored.palettes?.dark)) palettes.dark = stored.palettes.dark;
     if (isPalette(stored.palettes?.light)) palettes.light = stored.palettes.light;
-    return { theme, palettes };
+    const savedPalettes = Array.isArray(stored.savedPalettes)
+      ? stored.savedPalettes.filter((item: unknown): item is SavedPalette => {
+        if (!item || typeof item !== "object") return false;
+        const candidate = item as Record<string, unknown>;
+        return typeof candidate.id === "string" && typeof candidate.name === "string" && isPalette(candidate.palette);
+      }).slice(0, 12)
+      : [];
+    return { theme, palettes, savedPalettes };
   } catch {
-    return { theme: defaultTheme, palettes: {} as PalettesByTheme };
+    return { theme: defaultTheme, palettes: {} as PalettesByTheme, savedPalettes: [] as SavedPalette[] };
   }
 }
 
@@ -99,6 +115,7 @@ export function ThemeProvider({ children, defaultTheme = "dark", switchable = tr
   const initial = useMemo(() => readStoredPreferences(defaultTheme), [defaultTheme]);
   const [theme, setThemeState] = useState<Theme>(initial.theme);
   const [customPalettes, setCustomPalettes] = useState<PalettesByTheme>(initial.palettes);
+  const [savedPalettes, setSavedPalettes] = useState<SavedPalette[]>(initial.savedPalettes);
   const palette = customPalettes[theme] ?? defaultPalettes[theme];
 
   useEffect(() => {
@@ -112,10 +129,10 @@ export function ThemeProvider({ children, defaultTheme = "dark", switchable = tr
     Object.entries(getDerivedTokens(palette)).forEach(([name, value]) => root.style.setProperty(name, value));
 
     if (switchable) {
-      window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ theme, palettes: customPalettes }));
+      window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ theme, palettes: customPalettes, savedPalettes }));
       window.localStorage.setItem("theme", theme);
     }
-  }, [customPalettes, palette, switchable, theme]);
+  }, [customPalettes, palette, savedPalettes, switchable, theme]);
 
   const setTheme = (nextTheme: Theme) => {
     if (switchable) setThemeState(nextTheme);
@@ -139,6 +156,20 @@ export function ThemeProvider({ children, defaultTheme = "dark", switchable = tr
     });
   };
 
+  const savePalettePreset = (name: string, nextPalette: PaletteColors) => {
+    if (!switchable) return;
+    const cleanName = name.trim().slice(0, 40);
+    if (!cleanName) return;
+    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "palette";
+    const id = `${Date.now()}-${slug}`;
+    setSavedPalettes(current => [{ id, name: cleanName, palette: nextPalette }, ...current].slice(0, 12));
+  };
+
+  const deletePalettePreset = (id: string) => {
+    if (!switchable) return;
+    setSavedPalettes(current => current.filter(item => item.id !== id));
+  };
+
   return (
     <ThemeContext.Provider value={{
       theme,
@@ -149,6 +180,9 @@ export function ThemeProvider({ children, defaultTheme = "dark", switchable = tr
       toggleTheme,
       setPalette,
       resetPalette,
+      savedPalettes,
+      savePalettePreset,
+      deletePalettePreset,
     }}>
       {children}
     </ThemeContext.Provider>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, Moon, Palette, RotateCcw, SunMedium } from "lucide-react";
+import { Check, Moon, Palette, RotateCcw, Save, SunMedium, Trash2 } from "lucide-react";
 import { type PaletteColors, type ThemeContextType, useOptionalTheme } from "@/contexts/ThemeContext";
 
 type DraftPalette = Record<keyof PaletteColors, string>;
@@ -58,9 +58,10 @@ function previewTextColor(accent: string) {
   return contrast(normalizeHex(accent), "#101010") >= 4.5 ? "#101010" : "#FFFFFF";
 }
 
-function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPalette, isCustomPalette }: ThemeContextType) {
+function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPalette, isCustomPalette, savedPalettes, savePalettePreset, deletePalettePreset }: ThemeContextType) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DraftPalette>(palette);
+  const [savedPaletteName, setSavedPaletteName] = useState("");
 
   useEffect(() => {
     setDraft(palette);
@@ -91,6 +92,14 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
 
   const restorePalette = () => {
     resetPalette();
+  };
+
+  const saveCurrentPalette = () => {
+    if (!validPalette || !savedPaletteName.trim()) return;
+    const nextPalette = normalizePalette(draft);
+    setPalette(nextPalette);
+    savePalettePreset(savedPaletteName, nextPalette);
+    setSavedPaletteName("");
   };
 
   return (
@@ -144,7 +153,7 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
                 <span className="appearance-panel__eyebrow" id="appearance-panel-presets-title">PALETAS RÁPIDAS</span>
                 <small>Un clic para aplicar</small>
               </div>
-              <div className="appearance-panel__preset-list">
+            <div className="appearance-panel__preset-list">
                 {presetPalettes.map(preset => (
                   <button
                     key={preset.id}
@@ -169,6 +178,56 @@ function AppearancePanelContent({ theme, setTheme, palette, setPalette, resetPal
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="appearance-panel__saved" aria-labelledby="appearance-panel-saved-title">
+              <div className="appearance-panel__presets-heading">
+                <span className="appearance-panel__eyebrow" id="appearance-panel-saved-title">MIS PALETAS</span>
+                <small>{savedPalettes.length}/12 guardadas</small>
+              </div>
+              <div className="appearance-panel__save-row">
+                <input
+                  aria-label="Nombre de la nueva paleta"
+                  value={savedPaletteName}
+                  onChange={event => setSavedPaletteName(event.target.value)}
+                  placeholder="Nombre de la paleta"
+                  maxLength={40}
+                />
+                <button
+                  className="appearance-panel__save-button"
+                  type="button"
+                  aria-label="Guardar paleta actual"
+                  disabled={!validPalette || !savedPaletteName.trim() || savedPalettes.length >= 12}
+                  onClick={saveCurrentPalette}
+                >
+                  <Save size={13} aria-hidden="true" /> Guardar
+                </button>
+              </div>
+              {savedPalettes.length > 0 && (
+                <div className="appearance-panel__saved-list">
+                  {savedPalettes.map(saved => (
+                    <div className="appearance-panel__saved-item" key={saved.id}>
+                      <button
+                        className="appearance-panel__saved-apply"
+                        type="button"
+                        onClick={() => { setDraft(saved.palette); setPalette(saved.palette); }}
+                        aria-label={`Aplicar paleta guardada ${saved.name}`}
+                      >
+                        <span className="appearance-panel__preset-colors" aria-hidden="true">
+                          <i style={{ backgroundColor: saved.palette.background }} />
+                          <i style={{ backgroundColor: saved.palette.surface }} />
+                          <i style={{ backgroundColor: saved.palette.text }} />
+                          <i style={{ backgroundColor: saved.palette.accent }} />
+                        </span>
+                        <strong>{saved.name}</strong>
+                      </button>
+                      <button className="appearance-panel__saved-delete" type="button" aria-label={`Eliminar paleta ${saved.name}`} onClick={() => deletePalettePreset(saved.id)}>
+                        <Trash2 size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="appearance-panel__swatches" style={previewStyle} aria-hidden="true">
