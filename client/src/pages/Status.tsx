@@ -28,7 +28,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
-  { title: "Archivo Spotify preparado", description: "La nueva ruta Playlist by Ruitzo conserva el perfil exacto de Spotify, separa visualmente el espacio de colaborativas y evita mostrar datos no verificables." },
+  { title: "Registro público de Spotify", description: "Playlist by Ruitzo conserva el perfil exacto y registra únicamente playlists marcadas como públicas. Si Spotify falla temporalmente, usa el último registro público verificado sin mezclar datos privados o colaborativos." },
   { title: "Avisos Discord estructurados", description: "Las alertas operativas de Discord ahora se presentan en embeds separados para incidencias, novedades y correcciones, con campos legibles y menciones desactivadas." },
   { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
@@ -83,7 +83,7 @@ export type StatusReportItem = {
 };
 
 export const statusReportItems: readonly StatusReportItem[] = [
-  { id: "spotify-playlists", title: "Playlists de Spotify", description: "La página pública está disponible con el perfil objetivo, enlace directo y estados diferenciados para catálogo público y colaborativas. El listado queda limitado hasta contar con una fuente de Spotify autorizada y verificable.", category: "media", state: "limited" },
+  { id: "spotify-playlists", title: "Playlists públicas de Spotify", description: "La página conserva el perfil objetivo y registra exclusivamente playlists con public=true. El catálogo se pagina y guarda un respaldo público verificado para degradaciones temporales de Spotify; no se muestran datos privados ni colaborativos.", category: "media", state: "limited" },
   { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Issue, Novedad y Corrección se envían como embeds sanitizados. Las actualizaciones usan claves de versión persistentes y una comprobación programada autenticada para evitar duplicados sin utilizar procesos residentes.", category: "reliability", state: "available" },
   { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },
   { id: "routes-and-footer", title: "Rutas y footer consolidados", description: "Las rutas públicas, los textos legales, el footer global, los enlaces sociales y el contador retro quedaron integrados con salidas claras desde cada sección.", category: "structure", state: "available" },

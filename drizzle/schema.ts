@@ -114,6 +114,20 @@ export const spotifyOAuthTokens = mysqlTable("spotify_oauth_tokens", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+/** Cache of verified public Spotify playlists, used when the provider is temporarily unavailable. */
+export const spotifyPublicPlaylistCache = mysqlTable("spotify_public_playlist_cache", {
+  id: int("id").autoincrement().primaryKey(),
+  profileId: varchar("profileId", { length: 64 }).notNull(),
+  offset: int("offset").notNull(),
+  pageLimit: int("pageLimit").notNull(),
+  total: int("total").notNull(),
+  playlistsJson: text("playlistsJson").notNull(),
+  fetchedAt: timestamp("fetchedAt").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  profileOffsetUnique: unique("spotify_public_playlist_cache_profile_offset_unique").on(table.profileId, table.offset, table.pageLimit),
+}));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type AccountIdentity = typeof accountIdentities.$inferSelect;
@@ -125,3 +139,4 @@ export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;
 export type SiteNotificationDelivery = typeof siteNotificationDeliveries.$inferSelect;
 export type SiteAutomationJob = typeof siteAutomationJobs.$inferSelect;
 export type SpotifyOAuthToken = typeof spotifyOAuthTokens.$inferSelect;
+export type SpotifyPublicPlaylistCache = typeof spotifyPublicPlaylistCache.$inferSelect;

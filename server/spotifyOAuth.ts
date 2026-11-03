@@ -9,7 +9,7 @@ const STATE_COOKIE = "__Host-spotify_oauth_state";
 const INTENT_COOKIE = "__Host-spotify_oauth_intent";
 const CALLBACK_PATH = "/api/auth/spotify/callback";
 const LINK_MODE = "link";
-const SCOPES = "playlist-read-private playlist-read-collaborative user-read-email";
+const SCOPES = "";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const AUTH_URL = "https://accounts.spotify.com/authorize";
 

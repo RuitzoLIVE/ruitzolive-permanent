@@ -15,16 +15,18 @@ describe("Playlist by Ruitzo", () => {
     expect(spotifyProfile.url).toContain(spotifyProfile.id);
   });
 
-  it("keeps public and collaborative areas separate", () => {
-    expect(playlistSections.map(section => section.id)).toEqual(["public", "collaborative"]);
+  it("exposes one public-only catalog section", () => {
+    expect(playlistSections.map(section => section.id)).toEqual(["public"]);
     expect(playlistSections.every(section => section.state === "awaiting-public-catalog")).toBe(true);
   });
 
-  it("renders a truthful fallback instead of fabricated playlist data", () => {
+  it("renders a truthful public-only fallback without an OAuth CTA", () => {
     const markup = renderToStaticMarkup(<PlaylistByRuitzoMusic />);
     expect(markup).toContain("Playlists públicas.");
-    expect(markup).toContain("Colaborativas.");
-    expect(markup).toContain("OAuth pendiente.");
+    expect(markup).toContain("REGISTRO PÚBLICO");
+    expect(markup).toContain("Sin registro público disponible en este momento");
+    expect(markup).not.toContain("Colaborativas.");
+    expect(markup).not.toContain("Autorizar Spotify");
     expect(markup).toContain(spotifyProfile.id);
   });
 });
