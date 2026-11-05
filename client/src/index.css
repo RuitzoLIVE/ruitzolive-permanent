@@ -567,6 +567,12 @@ button { cursor: pointer; }
 .login-legal p { margin:0; }
 .login-legal a { color:var(--lime); text-decoration:underline; text-underline-offset:3px; }
 @keyframes spin { to { transform:rotate(360deg); } }
+.mobile-home-back { display:none; }
+@media (max-width:980px) {
+  .mobile-home-back { position:fixed; top:calc(112px + env(safe-area-inset-top)); left:14px; z-index:20; display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:0 12px; border:1px solid var(--lime); background:var(--ink); color:var(--lime); box-shadow:4px 4px 0 var(--accent-glow); font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; transition:background 180ms ease,color 180ms ease,transform 180ms var(--ease-out); }
+  .mobile-home-back:hover, .mobile-home-back:focus-visible { background:var(--lime); color:var(--ink); transform:translateY(-2px); }
+  .mobile-home-back:active { transform:translateY(0) scale(.97); }
+}
 @media (min-width: 1440px) {
   .masthead__main { width:min(100%, 1880px); margin-inline:auto; gap:clamp(24px, 1.65vw, 42px); padding-inline:clamp(32px, 3.5vw, 96px); }
   .masthead__nav { gap:clamp(20px, 1.15vw, 30px); }

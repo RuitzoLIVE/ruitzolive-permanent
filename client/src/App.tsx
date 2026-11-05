@@ -14,6 +14,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Login from "./pages/Login";
 import Account from "./pages/Account";
 import PlaylistByRuitzoMusic from "./pages/PlaylistByRuitzoMusic";
+import MobileHomeBackButton from "./components/MobileHomeBackButton";
 export function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
@@ -39,6 +40,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
+        <MobileHomeBackButton />
         <Router />
       </ThemeProvider>
     </ErrorBoundary>
