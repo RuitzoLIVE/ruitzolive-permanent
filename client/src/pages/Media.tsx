@@ -71,6 +71,7 @@ export const youtubeShorts: readonly YouTubePublication[] = [
 
 const videoHref = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 const shortHref = (videoId: string) => `https://www.youtube.com/shorts/${videoId}`;
+const tiktokEmbedHref = (videoId: string) => `https://www.tiktok.com/player/v1/${videoId}?description=1&music_info=1&rel=0`;
 const newestFirst = <T extends SocialPublication>(publications: readonly T[]) => [...publications].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 const orderedInstagramReels = newestFirst(instagramReels);
 const orderedTikTokVideos = newestFirst(tiktokVideos);
@@ -99,7 +100,9 @@ export function MediaEmbed({ frameClassName, statusLabel, fallbackHref, fallback
   };
 
   const handleError: React.ReactEventHandler<HTMLIFrameElement> = event => {
-    setState("error");
+    // Cross-origin iframe error events are not reliable: some browsers emit
+    // them while the provider is still rendering the player. Keep the iframe
+    // visible and let the timeout provide the honest recovery state instead.
     onError?.(event);
   };
 
@@ -221,9 +224,10 @@ export default function Media() {
                   statusLabel={`TikTok ${index + 1} de RuitzoLIVE`}
                   fallbackHref={`https://www.tiktok.com/@ruitzolive/video/${video.id}`}
                   fallbackLabel={`Abrir TikTok ${index + 1} de RuitzoLIVE`}
-                  src={`https://www.tiktok.com/embed/v2/${video.id}`}
+                  src={tiktokEmbedHref(video.id)}
                   title={`Reproductor de TikTok: TikTok ${index + 1} de RuitzoLIVE`}
                   loading="lazy"
+                  allow="fullscreen"
                   allowFullScreen
                 />
                 <a className="media-post__action" href={`https://www.tiktok.com/@ruitzolive/video/${video.id}`} target="_blank" rel="noreferrer">Ver TikTok <ExternalLink size={15} /></a>
@@ -254,12 +258,12 @@ export default function Media() {
                     statusLabel={`video ${index + 1} de RuitzoLIVE en YouTube`}
                     fallbackHref={videoHref(video.id)}
                     fallbackLabel={`Abrir video ${index + 1} de RuitzoLIVE`}
-                    src={`https://www.youtube-nocookie.com/embed/${video.id}`}
+                    src={`https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1`}
                     title={`Reproductor de YouTube: video ${index + 1} de RuitzoLIVE`}
                     loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
+                    referrerPolicy="origin"
                   />
                   <a className="media-post__action" href={videoHref(video.id)} target="_blank" rel="noreferrer">Ver video <ExternalLink size={15} /></a>
                 </article>
@@ -279,12 +283,12 @@ export default function Media() {
                     statusLabel={`Short ${index + 1} de RuitzoLIVE en YouTube`}
                     fallbackHref={shortHref(short.id)}
                     fallbackLabel={`Abrir Short ${index + 1} de RuitzoLIVE`}
-                    src={`https://www.youtube-nocookie.com/embed/${short.id}`}
+                    src={`https://www.youtube.com/embed/${short.id}?rel=0&modestbranding=1`}
                     title={`Reproductor de YouTube: Short ${index + 1} de RuitzoLIVE`}
                     loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
+                    referrerPolicy="origin"
                   />
                   <a className="media-post__action" href={shortHref(short.id)} target="_blank" rel="noreferrer"><Play size={14} /> Ver Short</a>
                 </article>

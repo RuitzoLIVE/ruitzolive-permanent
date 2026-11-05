@@ -49,9 +49,9 @@ describe("Archivo multimedia", () => {
     expect(markup).toContain("Miniatura del Reel: CRINGE 100% REAL · clip de @fapparamoar");
     expect(markup).toContain("Este Reel se abre en Instagram para evitar que un control externo cubra el video.");
     expect(markup).not.toContain('src="https://www.instagram.com/reel/DJXYrRUyP8B/embed/captioned/"');
-    expect(markup).toContain('src="https://www.tiktok.com/embed/v2/7261438867302108421"');
+    expect(markup).toContain('src="https://www.tiktok.com/player/v1/7261438867302108421?description=1&amp;music_info=1&amp;rel=0"');
     expect(markup).toContain('href="https://www.tiktok.com/@ruitzolive/video/7319322287772126469"');
-    expect(markup).toContain('src="https://www.youtube-nocookie.com/embed/0cQVYRpCul0"');
+    expect(markup).toContain('src="https://www.youtube.com/embed/0cQVYRpCul0?rel=0&amp;modestbranding=1"');
     expect(markup).toContain('href="https://www.youtube.com/shorts/Dd0UYQLSz0k"');
     expect(markup).toContain("En serio Paren Con esto....😞 | Lobotomy Dash Random [LVL GD]");
     expect(markup).toContain("QueCojonesTioWTFlolenplanholychit XD");
