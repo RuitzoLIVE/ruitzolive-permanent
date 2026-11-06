@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
-import { ArrowLeft, ArrowUpRight, ExternalLink, Instagram, Play, Youtube } from "lucide-react";
+import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
+import { ArrowLeft, ArrowUpRight, ExternalLink, Play } from "lucide-react";
 
 type YouTubePublication = {
   id: string;
@@ -80,11 +81,12 @@ const directInstagramReelThumbnail = "/manus-storage/ruitzolive-reel-DJXYrRUyP8B
 type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
   frameClassName: string;
   statusLabel: string;
+  brand: OfficialBrand;
   fallbackHref?: string;
   fallbackLabel?: string;
 };
 
-export function MediaEmbed({ frameClassName, statusLabel, fallbackHref, fallbackLabel = "Abrir publicación original", onError, onLoad, ...iframeProps }: MediaEmbedProps) {
+export function MediaEmbed({ frameClassName, statusLabel, brand, fallbackHref, fallbackLabel = "Abrir publicación original", onError, onLoad, ...iframeProps }: MediaEmbedProps) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
@@ -116,6 +118,7 @@ export function MediaEmbed({ frameClassName, statusLabel, fallbackHref, fallback
     <div className={`${frameClassName} media-post__frame--embed is-${state}`} data-embed-state={state} aria-busy={state === "loading"}>
       <div className="media-embed-placeholder" aria-hidden={state !== "error"}>
         <span className="media-embed-placeholder__shimmer" />
+        <span className="media-embed-placeholder__brand" aria-hidden="true"><OfficialBrandIcon brand={brand} size={24} /></span>
         <span className="media-embed-placeholder__eyebrow">Archivo multimedia</span>
         <span className="media-embed-placeholder__line" />
         <span className="media-embed-placeholder__line media-embed-placeholder__line--short" />
@@ -136,7 +139,7 @@ function InstagramDirectReel({ reel }: { reel: SocialPublication }) {
       <a className="media-post__instagram-direct__thumbnail" href={reelHref} target="_blank" rel="noreferrer" aria-label={`Abrir Reel en Instagram: ${reel.title}`}>
         <img src={directInstagramReelThumbnail} alt={`Miniatura del Reel: ${reel.title}`} loading="lazy" />
       </a>
-      <div className="media-post__instagram-direct__mark" aria-hidden="true"><Instagram size={24} /></div>
+      <div className="media-post__instagram-direct__mark" aria-hidden="true"><OfficialBrandIcon brand="Instagram" size={24} /></div>
       <p className="media-post__instagram-direct__eyebrow">Vista directa</p>
       <p className="media-post__instagram-direct__message">Este Reel se abre en Instagram para evitar que un control externo cubra el video.</p>
       <a className="media-post__instagram-direct__link" href={reelHref} target="_blank" rel="noreferrer">Ver Reel en Instagram <ExternalLink size={15} /></a>
@@ -175,7 +178,7 @@ export default function Media() {
         <section className="media-platform media-platform--instagram" aria-labelledby="instagram-title">
           <div className="media-platform__heading">
             <div>
-              <p className="section-kicker"><Instagram size={15} /> Plataforma 01</p>
+              <p className="section-kicker"><OfficialBrandIcon brand="Instagram" size={15} /> Plataforma 01</p>
               <h2 id="instagram-title">Instagram <em>Reels</em></h2>
             </div>
             <a className="media-platform__profile" href="https://www.instagram.com/ruitzolive/" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
@@ -192,6 +195,7 @@ export default function Media() {
                   <MediaEmbed
                     frameClassName="media-post__frame media-post__frame--instagram"
                     statusLabel={`Reel ${index + 1} de RuitzoLIVE en Instagram`}
+                    brand="Instagram"
                     fallbackHref={`https://www.instagram.com/reel/${reel.id}/`}
                     fallbackLabel={`Abrir Reel ${index + 1} de RuitzoLIVE`}
                     src={`https://www.instagram.com/reel/${reel.id}/embed/captioned/`}
@@ -208,7 +212,7 @@ export default function Media() {
         <section className="media-platform media-platform--tiktok" aria-labelledby="tiktok-title">
           <div className="media-platform__heading">
             <div>
-              <p className="section-kicker"><span className="media-platform__wordmark">TIKTOK</span> Plataforma 02</p>
+              <p className="section-kicker"><OfficialBrandIcon brand="TikTok" size={15} /> Plataforma 02</p>
               <h2 id="tiktok-title">TikTok</h2>
             </div>
             <a className="media-platform__profile" href="https://www.tiktok.com/@ruitzolive" target="_blank" rel="noreferrer">Ver perfil <ArrowUpRight size={16} /></a>
@@ -222,6 +226,7 @@ export default function Media() {
                 <MediaEmbed
                   frameClassName="media-post__frame media-post__frame--tiktok"
                   statusLabel={`TikTok ${index + 1} de RuitzoLIVE`}
+                  brand="TikTok"
                   fallbackHref={`https://www.tiktok.com/@ruitzolive/video/${video.id}`}
                   fallbackLabel={`Abrir TikTok ${index + 1} de RuitzoLIVE`}
                   src={tiktokEmbedHref(video.id)}
@@ -239,7 +244,7 @@ export default function Media() {
         <section className="media-platform media-platform--youtube" aria-labelledby="youtube-title">
           <div className="media-platform__heading">
             <div>
-              <p className="section-kicker"><Youtube size={15} /> Plataforma 03</p>
+              <p className="section-kicker"><OfficialBrandIcon brand="YouTube" size={15} /> Plataforma 03</p>
               <h2 id="youtube-title">YouTube <em>archivo</em></h2>
             </div>
             <a className="media-platform__profile" href="https://www.youtube.com/@ruitzolive" target="_blank" rel="noreferrer">Ver canal <ArrowUpRight size={16} /></a>
@@ -256,6 +261,7 @@ export default function Media() {
                   <MediaEmbed
                     frameClassName="media-post__frame media-post__frame--video"
                     statusLabel={`video ${index + 1} de RuitzoLIVE en YouTube`}
+                    brand="YouTube"
                     fallbackHref={videoHref(video.id)}
                     fallbackLabel={`Abrir video ${index + 1} de RuitzoLIVE`}
                     src={`https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1`}
@@ -281,6 +287,7 @@ export default function Media() {
                   <MediaEmbed
                     frameClassName="media-post__frame media-post__frame--short"
                     statusLabel={`Short ${index + 1} de RuitzoLIVE en YouTube`}
+                    brand="YouTube"
                     fallbackHref={shortHref(short.id)}
                     fallbackLabel={`Abrir Short ${index + 1} de RuitzoLIVE`}
                     src={`https://www.youtube.com/embed/${short.id}?rel=0&modestbranding=1`}

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
+import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
 import AppearancePanel from "@/components/AppearancePanel";
 import AvatarWithDecoration from "@/components/AvatarWithDecoration";
 import {
@@ -12,13 +13,10 @@ import {
   Copy,
   ExternalLink,
   Filter,
-  Instagram,
   Menu,
   Search,
-  Share2,
   Sparkles,
   X,
-  Youtube,
   UserRound,
 } from "lucide-react";
 
@@ -40,10 +38,10 @@ export const primaryNavLinks = [
 ] as const;
 
 export const socialLinks = [
-  { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", icon: Youtube },
-  { label: "Instagram", href: "https://instagram.com/ruitzolive", icon: Instagram },
-  { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", icon: Share2 },
-  { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", icon: ExternalLink },
+  { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", brand: "YouTube" as OfficialBrand },
+  { label: "Instagram", href: "https://instagram.com/ruitzolive", brand: "Instagram" as OfficialBrand },
+  { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", brand: "Discord" as OfficialBrand },
+  { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", brand: "Spotify" as OfficialBrand },
 ];
 
 const posts = [

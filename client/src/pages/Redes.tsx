@@ -1,6 +1,7 @@
 import SiteFooter from "@/components/SiteFooter";
 import SocialCounters from "@/components/SocialCounters";
 import BrandMark from "@/components/BrandMark";
+import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
 import { ArrowUpRight, Check, ExternalLink, Link2 } from "lucide-react";
 import { useEffect } from "react";
 
@@ -17,6 +18,7 @@ export const networkOptions = [
     name: "Linktree",
     url: "https://linktr.ee/RuitzoLIVE",
     description: "Una alternativa directa para consultar mis plataformas y accesos.",
+    brand: "Linktree" as OfficialBrand,
     recommended: false,
   },
   {
@@ -38,6 +40,7 @@ export const networkOptions = [
     name: "Discord",
     url: "https://discord.com/",
     description: "La puerta de entrada a la comunidad y sus conversaciones.",
+    brand: "Discord" as OfficialBrand,
     recommended: false,
   },
   {
@@ -45,6 +48,7 @@ export const networkOptions = [
     name: "Spotify",
     url: "https://open.spotify.com/",
     description: "Escucha la música que acompaña el archivo y sus sesiones.",
+    brand: "Spotify" as OfficialBrand,
     recommended: false,
   },
 ];
@@ -94,7 +98,7 @@ export default function Redes() {
               <a className={`network-card network-card--${option.name.toLowerCase()} ${option.recommended ? "network-card--recommended" : ""}`} href={option.url} target="_blank" rel="noreferrer" key={option.name}>
                 <span className="network-card__number">{option.number}</span>
                 <div className="network-card__body">
-                  <div className="network-card__title"><h3>{option.name}</h3>{option.recommended && <span className="network-card__badge"><Check size={12} /> Recomendado</span>}</div>
+                  <div className="network-card__title"><h3>{option.brand && <OfficialBrandIcon brand={option.brand} size={18} />}{option.name}</h3>{option.recommended && <span className="network-card__badge"><Check size={12} /> Recomendado</span>}</div>
                   <p>{option.description}</p>
                   <span className="network-card__action">Visitar opción <ExternalLink size={14} /></span>
                 </div>
