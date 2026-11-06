@@ -14,12 +14,14 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Login from "./pages/Login";
 import Account from "./pages/Account";
 import PlaylistByRuitzoMusic from "./pages/PlaylistByRuitzoMusic";
+import AboutRuitzo from "./pages/AboutRuitzo";
 import MobileHomeBackButton from "./components/MobileHomeBackButton";
 export function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/acercaderuitzo" component={AboutRuitzo} />
       <Route path="/ruitzolistening" component={Listening} />
       <Route path="/playlistbyruitzomusic" component={PlaylistByRuitzoMusic} />
       <Route path="/media" component={Media} />

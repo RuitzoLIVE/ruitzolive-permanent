@@ -19,6 +19,7 @@ export type SitePage = {
 
 export const publicPages: readonly SitePage[] = [
   { name: "Archivo", path: "/", description: "Portada y archivo editorial" },
+  { name: "Sobre Ruitzo", path: "/acercaderuitzo", description: "Manifiesto y contexto del archivo" },
   { name: "Listening", path: "/ruitzolistening", description: "Lo que Ruitzo escucha" },
   { name: "Playlists", path: "/playlistbyruitzomusic", description: "Curaduría musical de Spotify" },
   { name: "Media", path: "/media", description: "Contenido en construcción" },

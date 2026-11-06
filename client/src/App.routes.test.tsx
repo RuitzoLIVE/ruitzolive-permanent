@@ -39,4 +39,17 @@ describe("public legal route integration", () => {
     expect(markup).toContain("Playlist by");
     expect(markup).toContain("dlf3vrcxkqrlue59wqhw3hp4e");
   });
+
+  it("renders the independent About Ruitzo page", () => {
+    const hook = () => ["/acercaderuitzo", () => null] as [string, (nextPath: string) => void];
+    const markup = renderToStaticMarkup(
+      <WouterRouter hook={hook}>
+        <AppRouter />
+      </WouterRouter>,
+    );
+
+    expect(markup).toContain("Acerca");
+    expect(markup).toContain("de Ruitzo.");
+    expect(markup).toContain('id="acerca-main"');
+  });
 });

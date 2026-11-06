@@ -29,7 +29,7 @@ const asset = {
 
 export const primaryNavLinks = [
   { label: "Archivo", href: "#archivo" },
-  { label: "Sobre Ruitzo", href: "#sobre" },
+  { label: "Sobre Ruitzo", href: "/acercaderuitzo" },
   { label: "Media", href: "/media" },
   { label: "Listening", href: "/ruitzolistening" },
   { label: "Playlists", href: "/playlistbyruitzomusic" },
@@ -231,12 +231,6 @@ export default function Home() {
             <a className="button button--lime" href="#archivo">Explorar el archivo <ArrowUpRight size={18} /></a>
           </div>
           <div className="hero__aside"><span>NO CONTEXTO</span><span>NO PROMESAS</span><span>SOLO CLIPS</span></div>
-        </section>
-
-        <section className="intro-strip" id="sobre">
-          <div className="intro-strip__label">01 / MANIFIESTO</div>
-          <p>Un lugar para guardar lo que el algoritmo quiso esconder: momentos fuera de contexto, videos perdidos y pequeñas pruebas de que internet sigue siendo raro.</p>
-          <div className="intro-strip__mark">RZ<span>✳</span></div>
         </section>
 
         <div className="content-layout" id="archivo">

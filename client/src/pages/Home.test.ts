@@ -10,6 +10,7 @@ describe("Home mobile navigation", () => {
   it("includes Redes and Estado exactly once", () => {
     expect(primaryNavLinks.filter(link => link.href === "/redes")).toHaveLength(1);
     expect(primaryNavLinks.filter(link => link.href === "/estado")).toHaveLength(1);
+    expect(primaryNavLinks.find(link => link.label === "Sobre Ruitzo")?.href).toBe("/acercaderuitzo");
     expect(primaryNavLinks.map(link => link.label)).toEqual([
       "Archivo",
       "Sobre Ruitzo",
@@ -34,6 +35,7 @@ describe("Home mobile navigation", () => {
     expect(homeSource).toContain("> Ver media <");
     expect(homeSource).toContain("Explora lo último de cada plataforma.");
     expect(homeSource).not.toContain("Esta puerta abre pronto.");
+    expect(homeSource).not.toContain('id="sobre"');
   });
 
   it("keeps the highlighted hero word intact at every viewport", () => {
