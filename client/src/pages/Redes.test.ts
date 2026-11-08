@@ -19,6 +19,11 @@ describe("Redes directory", () => {
     ]);
     expect(networkOptions.find(option => option.recommended)?.name).toBe("guns.lol");
   });
+
+  it("assigns official network marks to Beacons and Carrd", () => {
+    expect(networkOptions.find(option => option.name === "Beacons")?.networkLogo).toBe("Beacons");
+    expect(networkOptions.find(option => option.name === "Carrd")?.networkLogo).toBe("Carrd");
+  });
 });
 
 describe("Social counters", () => {

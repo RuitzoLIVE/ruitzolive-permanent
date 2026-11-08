@@ -46,6 +46,7 @@ button { cursor: pointer; }
 .section-kicker { display:flex; align-items:center; gap:9px; color:var(--lime); font-size:12px; letter-spacing:.17em; text-transform:uppercase; }
 .official-brand-icon { display:block; flex:0 0 auto; color:currentColor; }
 .guns-lol-logo { display:block; flex:0 0 auto; width:auto; height:auto; object-fit:contain; }
+.official-network-logo { display:block; flex:0 0 auto; color:currentColor; object-fit:contain; }
 .network-card__title h3 { display:flex; align-items:center; gap:9px; }
 .register-dot { display:inline-block; width:9px; height:9px; background:var(--lime); border-radius:50%; box-shadow: 3px 3px 0 var(--paper); }
 .hero h1 { max-width:100%; margin: 18px 0 24px; font-family:var(--display); font-size:clamp(3.2rem, 9vw, 8.4rem); line-height:.88; letter-spacing:-.085em; text-transform:uppercase; overflow-wrap:normal; word-break:normal; hyphens:none; }
