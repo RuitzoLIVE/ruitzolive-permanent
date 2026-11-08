@@ -45,5 +45,7 @@ describe("SiteFooter social links", () => {
     const featured = socialLinks.find(link => link.featured);
     expect(featured?.label).toBe("guns.lol");
     expect(featured?.href).toBe("https://guns.lol/ruitzolive");
+    expect(featured?.gunsLogo).toBe(true);
+    expect(renderToStaticMarkup(<SiteFooter />)).toContain("/manus-storage/guns-favicon_69e6887c.png");
   });
 });

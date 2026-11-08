@@ -2,6 +2,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SocialCounters from "@/components/SocialCounters";
 import BrandMark from "@/components/BrandMark";
 import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
+import GunsLolLogo from "@/components/GunsLolLogo";
 import { ArrowUpRight, Check, ExternalLink, Link2 } from "lucide-react";
 import { useEffect } from "react";
 
@@ -11,6 +12,7 @@ export const networkOptions = [
     name: "guns.lol",
     url: "https://guns.lol/ruitzolive",
     description: "La opción principal para encontrar todos mis enlaces en un solo perfil.",
+    gunsLogo: true,
     recommended: true,
   },
   {
@@ -98,7 +100,7 @@ export default function Redes() {
               <a className={`network-card network-card--${option.name.toLowerCase()} ${option.recommended ? "network-card--recommended" : ""}`} href={option.url} target="_blank" rel="noreferrer" key={option.name}>
                 <span className="network-card__number">{option.number}</span>
                 <div className="network-card__body">
-                  <div className="network-card__title"><h3>{option.brand && <OfficialBrandIcon brand={option.brand} size={18} />}{option.name}</h3>{option.recommended && <span className="network-card__badge"><Check size={12} /> Recomendado</span>}</div>
+                  <div className="network-card__title"><h3>{option.gunsLogo ? <GunsLolLogo size={18} /> : option.brand ? <OfficialBrandIcon brand={option.brand} size={18} /> : null}{option.name}</h3>{option.recommended && <span className="network-card__badge"><Check size={12} /> Recomendado</span>}</div>
                   <p>{option.description}</p>
                   <span className="network-card__action">Visitar opción <ExternalLink size={14} /></span>
                 </div>

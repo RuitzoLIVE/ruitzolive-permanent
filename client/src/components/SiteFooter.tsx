@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Crosshair, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import BrandMark from "@/components/BrandMark";
 import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
+import GunsLolLogo from "@/components/GunsLolLogo";
 
 export const getCopyrightYear = (date = new Date()) => date.getFullYear();
 export const retroCounterClassName = "footer__visit-digits footer__visit-digits--retro";
@@ -14,7 +15,7 @@ type SiteFooterProps = {
 };
 
 export const socialLinks = [
-  { label: "guns.lol", href: "https://guns.lol/ruitzolive", icon: Crosshair, featured: true },
+  { label: "guns.lol", href: "https://guns.lol/ruitzolive", gunsLogo: true, featured: true },
   { label: "Instagram", href: "https://instagram.com/ruitzolive", brand: "Instagram" as OfficialBrand, featured: false },
   { label: "YouTube", href: "https://youtube.com/channel/UCKSRe8PvUZ0Q4zbV-CgrExQ", brand: "YouTube" as OfficialBrand, featured: false },
   { label: "Twitch", href: "https://twitch.tv/ruitzolive", brand: "Twitch" as OfficialBrand, featured: false },
@@ -59,9 +60,9 @@ export default function SiteFooter({
       <div className="footer__connectivity">
         <span className="footer__connectivity-label">Conecta con el archivo</span>
         <nav className="footer__socials" aria-label="Enlaces sociales">
-          {socialLinks.map(({ label, href, icon: Icon, brand, featured }) => (
+          {socialLinks.map(({ label, href, brand, gunsLogo, featured }) => (
             <a key={label} className={featured ? "is-featured" : undefined} href={href} target="_blank" rel="noreferrer" aria-label={label} title={featured ? `${label} — recomendado` : label}>
-              {brand ? <OfficialBrandIcon brand={brand} size={15} /> : Icon ? <Icon size={15} aria-hidden="true" /> : null}
+              {gunsLogo ? <GunsLolLogo size={15} /> : brand ? <OfficialBrandIcon brand={brand} size={15} /> : null}
               <span>{label}</span>
             </a>
           ))}
