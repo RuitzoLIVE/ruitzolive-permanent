@@ -18,7 +18,7 @@ describe("alertas Discord sanitizadas", () => {
     const send = createDiscordAlertDispatcher({ webhookUrl: () => "https://discord.com/api/webhooks/invalid", ownerNotifier: notifyOwner });
 
     await expect(send({ source: "server", kind: "server_unhandled_rejection", pathname: "/playlistbyruitzomusic" })).resolves.toBe(true);
-    expect(notifyOwner).toHaveBeenCalledWith(expect.objectContaining({ title: "Alerta crítica · Rechazo no controlado" }));
+    expect(notifyOwner).toHaveBeenCalledWith(expect.objectContaining({ title: "Alerta crítica · El sitio encontró un problema inesperado" }));
     expect(notifyOwner.mock.calls[0][0].content).toContain("/playlistbyruitzomusic");
   });
 
@@ -81,7 +81,7 @@ describe("alertas Discord sanitizadas", () => {
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
     expect(body.content).toBeUndefined();
     expect(body.embeds).toHaveLength(1);
-    expect(body.embeds[0].title).toBe("Issue · MEDIA");
+    expect(body.embeds[0].title).toBe("Problema · MEDIA");
     expect(JSON.stringify(body)).toContain("/cuenta");
     expect(JSON.stringify(body)).not.toContain("private@example.com");
     expect(JSON.stringify(body)).not.toContain("token-value");
@@ -141,7 +141,7 @@ describe("alertas Discord sanitizadas", () => {
     await send({ source: "server", kind: "server_unhandled_rejection", pathname: "/" });
 
     const criticalBody = JSON.parse(fetchImpl.mock.calls[2][1].body);
-    expect(criticalBody.embeds[0].title).toBe("Issue · CRÍTICA");
+    expect(criticalBody.embeds[0].title).toBe("Problema · CRÍTICA");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 

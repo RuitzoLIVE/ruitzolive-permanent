@@ -15,6 +15,9 @@ vi.mock("./db", () => ({
   getSiteVisitCount: visitMocks.getSiteVisitCount,
   recordSiteVisit: visitMocks.recordSiteVisit,
 }));
+vi.mock("./providerHealth", () => ({
+  getProviderHealth: vi.fn(async () => []),
+}));
 
 import { appRouter, getAuthenticationStatus, shouldCountVisit, VISIT_DEDUP_COOKIE } from "./routers";
 

@@ -6,8 +6,9 @@ import { trpc } from "@/lib/trpc";
 
 const statusLabels = {
   operational: "Operativo",
-  degraded: "Degradado",
-  unknown: "Sin verificar",
+  degraded: "Con algunas fallas",
+  unavailable: "No disponible",
+  unknown: "No comprobado",
 } as const;
 
 export type SitePage = {
@@ -195,8 +196,8 @@ export default function Status() {
   const filteredIncidents = filterIncidents(incidents, incidentFilter);
   const filteredStatusReport = filterStatusReport(statusReportItems, reportCategoryFilter, reportStateFilter);
   const isAuthenticated = Boolean(auth.data);
-  const hasIncident = components.some(component => component.status === "degraded");
-  const overallLabel = status.isLoading ? "Comprobando" : hasIncident ? "Incidencia detectada" : "Todos los sistemas operativos";
+  const hasIncident = components.some(component => component.status === "degraded" || component.status === "unavailable");
+  const overallLabel = status.isLoading ? "Comprobando" : hasIncident ? "Hay un problema" : "Todo funciona correctamente";
   const pageStatus = status.data && !status.isError ? "operational" : "unknown";
 
   return (
@@ -218,7 +219,7 @@ export default function Status() {
           <div>
             <p className="section-kicker"><span className="register-dot" /> RUITZO / SEÑAL PÚBLICA</p>
             <h1 id="status-title">Estado del sitio.</h1>
-            <p>Una lectura transparente de los componentes que mantienen vivo el archivo. Esta página se actualiza automáticamente cada 30 segundos.</p>
+            <p>Una revisión sencilla de los servicios que mantienen vivo el archivo. Esta página se actualiza automáticamente cada 30 segundos.</p>
           </div>
           <div className={`status-hero__signal ${hasIncident ? "is-degraded" : ""}`}>
             {hasIncident ? <TriangleAlert size={28} /> : <CheckCircle2 size={28} />}
@@ -228,9 +229,9 @@ export default function Status() {
         </section>
 
         <section className="status-section" aria-labelledby="components-title">
-          <div className="section-kicker"><span className="register-dot" /> 01 / COMPONENTES</div>
-          <div className="status-section__heading"><h2 id="components-title">Pulso del sistema</h2><span className="status-refresh"><Clock3 size={14} /> Cada 30 s</span></div>
-          {status.isLoading ? <div className="status-empty">Comprobando componentes…</div> : status.isError ? <div className="status-empty status-empty--error">No se pudo obtener el estado en este momento.</div> : <><div className="status-components">{components.map(component => <article className="status-component" key={component.id}><div className={`status-component__dot status-component__dot--${component.status}`} /><div><h3>{component.name}</h3><p>{component.detail}</p></div><strong>{statusLabels[component.status]}</strong></article>)}</div><p className="status-components__note">Autenticación verifica la configuración local necesaria para los accesos públicos. No consulta, muestra ni transmite datos de las cuentas.</p></>}
+          <div className="section-kicker"><span className="register-dot" /> 01 / SERVICIOS</div>
+          <div className="status-section__heading"><h2 id="components-title">Disponibilidad</h2><span className="status-refresh"><Clock3 size={14} /> Se actualiza cada 30 s</span></div>
+          {status.isLoading ? <div className="status-empty">Comprobando servicios…</div> : status.isError ? <div className="status-empty status-empty--error">No se pudo obtener el estado en este momento.</div> : <><div className="status-components">{components.map(component => <article className="status-component" key={component.id}><div className={`status-component__dot status-component__dot--${component.status}`} /><div><h3>{component.name}</h3><p>{component.detail}</p></div><strong>{statusLabels[component.status]}</strong></article>)}</div><p className="status-components__note">Solo mostramos si un servicio está disponible o presenta problemas. No consultamos, mostramos ni transmitimos datos de las cuentas.</p></>}
         </section>
 
         <section className="status-pages" aria-labelledby="pages-title">
@@ -239,7 +240,7 @@ export default function Status() {
           <div className="status-page-grid" role="list">
             {publicPages.map(page => { const currentPageStatus = pageStatuses[page.path] ?? pageStatus; const href = getPageHref(page, isAuthenticated); const accountRequiresLogin = page.requiresSession && !isAuthenticated; return <a className="status-page-row" href={href} key={page.path} role="listitem" aria-label={accountRequiresLogin ? "Cuenta — iniciar sesión para acceder" : undefined}><span className="status-page-row__index">{String(publicPages.indexOf(page) + 1).padStart(2, "0")}</span><span className="status-page-row__name"><strong>{page.name}</strong><small>{accountRequiresLogin ? "Inicia sesión para administrar el perfil" : page.description}</small></span><span className={`status-page-row__state status-page-row__state--${currentPageStatus}`}><span className={`status-component__dot status-component__dot--${currentPageStatus}`} />{statusLabels[currentPageStatus]}</span><ArrowUpRight size={16} /></a>; })}
           </div>
-          <p className="status-pages__note">Cada celda enlaza con su ruta correspondiente. Cuenta es una sección protegida: abre el perfil con sesión activa y dirige a Inicio de sesión en caso contrario. Las rutas se comprueban por separado cada 30 segundos; si no puede verificarse, se muestra “Sin verificar”.</p>
+          <p className="status-pages__note">Cada celda enlaza con su ruta correspondiente. Cuenta es una sección protegida: abre el perfil con sesión activa y dirige a Inicio de sesión en caso contrario. Las rutas se revisan por separado cada 30 segundos; si no puede comprobarse una, se muestra “No comprobado”.</p>
         </section>
 
         <section className="status-news status-section" aria-labelledby="news-title">

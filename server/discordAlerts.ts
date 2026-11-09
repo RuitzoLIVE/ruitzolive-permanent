@@ -58,7 +58,7 @@ const SEVERITY_POLICIES: Record<AlertSeverity, SeverityPolicy> = {
   critical: { label: "CRÍTICA", priority: "Atención inmediata", dedupWindowMs: 2 * 60 * 1000, maxPerMinute: 3 },
   high: { label: "ALTA", priority: "Revisión prioritaria", dedupWindowMs: 5 * 60 * 1000, maxPerMinute: 4 },
   medium: { label: "MEDIA", priority: "Investigar si persiste", dedupWindowMs: 15 * 60 * 1000, maxPerMinute: 2 },
-  info: { label: "INFORMATIVA", priority: "Registro técnico", dedupWindowMs: 60 * 60 * 1000, maxPerMinute: 1 },
+  info: { label: "INFORMATIVA", priority: "Solo para seguimiento", dedupWindowMs: 60 * 60 * 1000, maxPerMinute: 1 },
 };
 
 const UPDATE_POLICY: DeliveryPolicy = { dedupWindowMs: 24 * 60 * 60 * 1000, maxPerMinute: 3 };
@@ -73,15 +73,15 @@ const EMBED_COLORS = {
 } as const;
 
 const EVENT_LABELS: Record<AlertKind, string> = {
-  client_render_error: "Fallo de renderizado",
-  client_runtime_error: "Fallo de ejecución",
-  client_resource_error: "Recurso no disponible",
-  client_trpc_error: "Error de operación",
-  server_trpc_error: "Error de operación del servidor",
-  server_runtime_error: "Fallo de ejecución del servidor",
-  server_unhandled_rejection: "Rechazo no controlado",
-  server_startup_error: "Fallo de inicio",
-  webhook_verification: "Verificación de webhook",
+  client_render_error: "La página no se mostró correctamente",
+  client_runtime_error: "La página encontró un error",
+  client_resource_error: "Contenido externo no disponible",
+  client_trpc_error: "Una acción no pudo completarse",
+  server_trpc_error: "Una acción del sitio no pudo completarse",
+  server_runtime_error: "El sitio encontró un error",
+  server_unhandled_rejection: "El sitio encontró un problema inesperado",
+  server_startup_error: "El sitio no pudo iniciar",
+  webhook_verification: "Comprobación de avisos",
 };
 
 export const SAFE_PATHS = new Set([
@@ -151,13 +151,13 @@ function buildIssueEmbed(input: AlertInput, timestamp: Date): DispatchMetadata {
   const safePath = sanitizeAlertPath(input.pathname);
   return {
     embed: {
-      title: `Issue · ${policy.label}`,
+      title: `Problema · ${policy.label}`,
       color: EMBED_COLORS[severity],
       fields: [
-        { name: "Origen", value: input.source === "client" ? "Navegador" : "Servidor", inline: true },
+        { name: "Dónde ocurrió", value: input.source === "client" ? "Sitio web" : "Servicio del sitio", inline: true },
         { name: "Evento", value: EVENT_LABELS[input.kind], inline: true },
         { name: "Prioridad", value: policy.priority, inline: true },
-        { name: "Ruta", value: safePath, inline: true },
+        { name: "Sección", value: safePath === "/otra" ? "Sección no identificada" : safePath, inline: true },
       ],
       footer: { text: "RuitzoLIVE · Datos sensibles y detalles de excepción omitidos" },
       timestamp: timestamp.toISOString(),
@@ -217,7 +217,7 @@ export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
     try {
       const accepted = await ownerNotifier({
         title: `Alerta crítica · ${EVENT_LABELS[input.kind]}`,
-        content: `Discord no pudo entregar una alerta crítica (${reason}). Origen: ${input.source === "client" ? "Navegador" : "Servidor"}. Ruta: ${sanitizeAlertPath(input.pathname)}. Se omitieron detalles sensibles.`,
+        content: `No se pudo enviar un aviso importante al canal de Discord. Ocurrió en ${input.source === "client" ? "el sitio web" : "un servicio del sitio"}, en la sección ${sanitizeAlertPath(input.pathname) === "/otra" ? "no identificada" : sanitizeAlertPath(input.pathname)}. Se omitieron detalles privados. Motivo general: ${reason === "error de red" ? "problema de conexión" : "Discord no está disponible temporalmente"}.`,
       });
       if (!accepted) return false;
       fallbackDelivered.set(metadata.fingerprint, timestamp.getTime());
@@ -259,7 +259,7 @@ export function createDiscordAlertDispatcher(options: AlertDispatcherOptions) {
       }
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) disabled = true;
-        return !isSiteUpdate(input) && await sendCriticalFallback(input, metadata, timestamp, response.status === 429 ? "límite temporal de Discord" : `HTTP ${response.status}`);
+        return !isSiteUpdate(input) && await sendCriticalFallback(input, metadata, timestamp, response.status === 429 ? "límite temporal de Discord" : "Discord rechazó temporalmente el aviso");
       }
       delivered.set(metadata.fingerprint, timestamp.getTime());
       recent.push(timestamp.getTime());

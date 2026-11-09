@@ -10,6 +10,7 @@ import { storagePut } from "./storage";
 import { notifyDiscordAlert } from "./discordAlerts";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
+import { getProviderHealth } from "./providerHealth";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -263,15 +264,18 @@ const siteRouter = router({
   }),
   status: publicProcedure.query(async () => {
     const checkedAt = new Date().toISOString();
-    const authentication = getAuthenticationStatus([
-      Boolean(ENV.googleOAuthClientId && ENV.googleOAuthClientSecret),
-      Boolean(ENV.discordOAuthClientId && ENV.discordOAuthClientSecret),
-      Boolean(ENV.twitchOAuthClientId && ENV.twitchOAuthClientSecret),
-    ]);
+    const providers = await getProviderHealth();
+    const authenticationProviders = providers.filter(provider => ["google", "discord", "twitch"].includes(provider.id));
+    const authentication = authenticationProviders.every(provider => provider.status === "operational")
+      ? "operational" as const
+      : authenticationProviders.some(provider => provider.status === "unavailable")
+        ? "unavailable" as const
+        : "degraded" as const;
     let database = "unknown" as "operational" | "degraded" | "unknown";
+    let totalVisits: number | null = null;
     try {
-      const count = await getSiteVisitCount();
-      database = count === null ? "unknown" : "operational";
+      totalVisits = await getSiteVisitCount();
+      database = totalVisits === null ? "unknown" : "operational";
     } catch (error) {
       console.warn("[Status] Database check failed:", error);
       database = "degraded";
@@ -280,13 +284,13 @@ const siteRouter = router({
     return {
       checkedAt,
       components: [
-        { id: "application", name: "Aplicación web", status: "operational" as const, detail: "Respondiendo desde el servidor." },
+        { id: "application", name: "Aplicación web", status: "operational" as const, detail: "La solicitud de estado llegó al servidor." },
         { id: "database", name: "Base de datos", status: database, detail: database === "operational" ? "Consulta verificada." : "No se pudo verificar la conexión." },
-        { id: "authentication", name: "Autenticación", status: authentication, detail: authentication === "operational" ? "Configuración de Google, Discord y Twitch verificada." : "La configuración de acceso público requiere atención." },
-        { id: "storage", name: "Archivos multimedia", status: "operational" as const, detail: "Servicio de archivos configurado." },
+        { id: "authentication", name: "Autenticación", status: authentication, detail: authentication === "operational" ? "Google, Discord y Twitch respondieron correctamente." : "Al menos un proveedor de acceso requiere atención." },
+        ...providers,
       ],
       incidents: await getSiteIncidents(),
-      totalVisits: await getSiteVisitCount(),
+      totalVisits,
     };
   }),
 });
