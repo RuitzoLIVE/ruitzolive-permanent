@@ -35,9 +35,38 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.disable("x-powered-by");
+  const isDevelopment = process.env.NODE_ENV === "development";
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader(
+      "Content-Security-Policy",
+      [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "frame-ancestors 'self'",
+        "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://accounts.spotify.com",
+        `script-src 'self'${isDevelopment ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob: https:",
+        "media-src 'self' blob: https:",
+        `connect-src 'self' https: wss:${isDevelopment ? " ws:" : ""}`,
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://livecounts.nl https://livecounts.io https://open.spotify.com",
+      ].join("; "),
+    );
+    if (process.env.NODE_ENV === "production") {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    next();
+  });
+  // Profile images arrive as base64 JSON; keep a bounded parser instead of a global 50 MB limit.
+  app.use(express.json({ limit: "4mb" }));
+  app.use(express.urlencoded({ limit: "256kb", extended: false }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerDomainVerificationRoutes(app);

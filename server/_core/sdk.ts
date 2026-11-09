@@ -1,7 +1,8 @@
-import { AXIOS_TIMEOUT_MS, COOKIE_NAME, ONE_YEAR_MS, decodeOAuthState } from "@shared/const";
+import { AXIOS_TIMEOUT_MS, COOKIE_NAME, SESSION_MAX_AGE_MS, decodeOAuthState } from "@shared/const";
 import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
 import { parse as parseCookieHeader } from "cookie";
+import { randomUUID } from "node:crypto";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
@@ -171,7 +172,7 @@ class SDKServer {
       {
         openId,
         appId: ENV.appId,
-        name: options.name || "",
+        name: options.name || openId,
       },
       options
     );
@@ -182,18 +183,29 @@ class SDKServer {
     options: { expiresInMs?: number } = {}
   ): Promise<string> {
     const issuedAt = Date.now();
-    const expiresInMs = options.expiresInMs ?? ONE_YEAR_MS;
+    const expiresInMs = options.expiresInMs ?? SESSION_MAX_AGE_MS;
     const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
+    const jti = randomUUID();
     const secretKey = this.getSessionSecret();
 
-    return new SignJWT({
+    const token = await new SignJWT({
       openId: payload.openId,
       appId: payload.appId,
       name: payload.name,
+      jti,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setIssuedAt(Math.floor(issuedAt / 1000))
+      .setIssuer(ENV.appId)
+      .setAudience(ENV.appId)
       .setExpirationTime(expirationSeconds)
       .sign(secretKey);
+    await db.createAuthSession({
+      jti,
+      userOpenId: payload.openId,
+      expiresAt: new Date(expirationSeconds * 1000),
+    });
+    return token;
   }
 
   async verifySession(
@@ -208,15 +220,23 @@ class SDKServer {
       const secretKey = this.getSessionSecret();
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
+        issuer: ENV.appId,
+        audience: ENV.appId,
       });
-      const { openId, appId, name } = payload as Record<string, unknown>;
+      const { openId, appId, name, jti } = payload as Record<string, unknown>;
 
       if (
         !isNonEmptyString(openId) ||
-        !isNonEmptyString(appId) ||
-        !isNonEmptyString(name)
+        appId !== ENV.appId ||
+        !isNonEmptyString(name) ||
+        !isNonEmptyString(jti)
       ) {
         console.warn("[Auth] Session payload missing required fields");
+        return null;
+      }
+
+      if (!openId.startsWith(CRON_OPEN_ID_PREFIX) && !(await db.isAuthSessionActive(jti, openId))) {
+        console.warn("[Auth] Session is revoked or expired in the session registry");
         return null;
       }
 
@@ -228,6 +248,28 @@ class SDKServer {
     } catch (error) {
       console.warn("[Auth] Session verification failed", String(error));
       return null;
+    }
+  }
+
+  async revokeSessionFromRequest(req: Request): Promise<void> {
+    const cookies = this.parseCookies(req.headers.cookie);
+    let sessionToken = cookies.get(COOKIE_NAME);
+    if (!sessionToken) {
+      const authHeader = req.headers.authorization;
+      if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+        sessionToken = authHeader.slice(7);
+      }
+    }
+    if (!sessionToken) return;
+    try {
+      const { payload } = await jwtVerify(sessionToken, this.getSessionSecret(), {
+        algorithms: ["HS256"],
+        issuer: ENV.appId,
+        audience: ENV.appId,
+      });
+      if (isNonEmptyString(payload.jti)) await db.revokeAuthSession(payload.jti);
+    } catch {
+      // Logout is idempotent: expired or malformed tokens need no action.
     }
   }
 

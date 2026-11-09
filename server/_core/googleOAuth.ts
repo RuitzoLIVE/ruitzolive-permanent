@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { jwtVerify, createRemoteJWKSet } from "jose";
 import { parse as parseCookieHeader } from "cookie";
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { COOKIE_NAME, SESSION_MAX_AGE_MS } from "@shared/const";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
@@ -191,11 +191,11 @@ export function registerGoogleOAuthRoutes(app: Express) {
       }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.name ?? identity.email ?? "Google user",
-        expiresInMs: ONE_YEAR_MS,
+        expiresInMs: SESSION_MAX_AGE_MS,
       });
       res.cookie(COOKIE_NAME, sessionToken, {
         ...getSessionCookieOptions(req),
-        maxAge: ONE_YEAR_MS,
+        maxAge: SESSION_MAX_AGE_MS,
       });
       res.redirect(302, "/cuenta");
     } catch (callbackError) {

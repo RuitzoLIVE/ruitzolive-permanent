@@ -5,10 +5,11 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, unlinkAccountIdentity, updateAccountProfile } from "./db";
+import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
 import { notifyDiscordAlert } from "./discordAlerts";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
+import { sdk } from "./_core/sdk";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -358,7 +359,8 @@ export const appRouter = router({
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),
-    logout: publicProcedure.mutation(({ ctx }) => {
+    logout: publicProcedure.mutation(async ({ ctx }) => {
+      await sdk.revokeSessionFromRequest(ctx.req);
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return {
@@ -367,6 +369,7 @@ export const appRouter = router({
     }),
     deleteAccount: protectedProcedure.input(z.object({ confirmation: z.literal("ELIMINAR MI CUENTA") })).mutation(async ({ ctx, input: _input }) => {
       if (ctx.user.loginMethod === "manus" || ctx.user.role === "admin") throw new Error("ADMIN_ACCOUNT_PROTECTED");
+      await revokeAuthSessionsForUser(ctx.user.openId);
       await deletePublicAccount(ctx.user.openId);
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

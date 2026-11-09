@@ -25,6 +25,16 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+/** Server-side session registry used to revoke otherwise valid JWTs. */
+export const authSessions = mysqlTable("auth_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  jti: varchar("jti", { length: 128 }).notNull().unique(),
+  userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  revokedAt: timestamp("revokedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 /** External identities attached to one canonical local profile. */
 export const accountIdentities = mysqlTable("account_identities", {
   id: int("id").autoincrement().primaryKey(),
@@ -130,6 +140,8 @@ export const spotifyPublicPlaylistCache = mysqlTable("spotify_public_playlist_ca
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+export type AuthSession = typeof authSessions.$inferSelect;
+export type InsertAuthSession = typeof authSessions.$inferInsert;
 export type AccountIdentity = typeof accountIdentities.$inferSelect;
 export type InsertAccountIdentity = typeof accountIdentities.$inferInsert;
 export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;

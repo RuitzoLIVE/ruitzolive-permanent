@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Express, Request, Response as ExpressResponse } from "express";
 import { parse as parseCookieHeader } from "cookie";
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { COOKIE_NAME, SESSION_MAX_AGE_MS } from "@shared/const";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
@@ -306,9 +306,9 @@ export function registerXOAuthRoutes(app: Express) {
       }
       const sessionToken = await sdk.createSessionToken(canonicalOpenId, {
         name: identity.name ?? identity.username ?? "X user",
-        expiresInMs: ONE_YEAR_MS,
+        expiresInMs: SESSION_MAX_AGE_MS,
       });
-      res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: ONE_YEAR_MS });
+      res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: SESSION_MAX_AGE_MS });
       res.redirect(302, "/cuenta");
     } catch (callbackError) {
       console.error("[X OAuth] callback failure", {

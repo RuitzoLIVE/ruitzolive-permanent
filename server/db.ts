@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, InsertUser, accountIdentities, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, authSessions, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -121,6 +121,43 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createAuthSession(input: { jti: string; userOpenId: string; expiresAt: Date }): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.insert(authSessions).values(input);
+}
+
+export async function isAuthSessionActive(jti: string, userOpenId: string, now = new Date()): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const rows = await db.select({ jti: authSessions.jti })
+    .from(authSessions)
+    .where(and(
+      eq(authSessions.jti, jti),
+      eq(authSessions.userOpenId, userOpenId),
+      isNull(authSessions.revokedAt),
+      sql`${authSessions.expiresAt} > ${now}`,
+    ))
+    .limit(1);
+  return rows.length > 0;
+}
+
+export async function revokeAuthSessionsForUser(userOpenId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(authSessions)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(authSessions.userOpenId, userOpenId), isNull(authSessions.revokedAt)));
+}
+
+export async function revokeAuthSession(jti: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(authSessions)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(authSessions.jti, jti), isNull(authSessions.revokedAt)));
 }
 
 export async function getAccountIdentities(userOpenId: string): Promise<AccountIdentity[]> {

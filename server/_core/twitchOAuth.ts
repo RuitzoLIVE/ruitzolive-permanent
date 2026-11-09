@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { parse as parseCookieHeader } from "cookie";
 import { randomBytes } from "crypto";
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { COOKIE_NAME, SESSION_MAX_AGE_MS } from "@shared/const";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
@@ -206,11 +206,11 @@ export function registerTwitchOAuthRoutes(app: Express) {
       }
       const sessionToken = await sdk.createSessionToken(openId, {
         name: identity.display_name ?? identity.login ?? "Twitch user",
-        expiresInMs: ONE_YEAR_MS,
+        expiresInMs: SESSION_MAX_AGE_MS,
       });
       res.cookie(COOKIE_NAME, sessionToken, {
         ...getSessionCookieOptions(req),
-        maxAge: ONE_YEAR_MS,
+        maxAge: SESSION_MAX_AGE_MS,
       });
       res.redirect(302, "/cuenta");
     } catch (callbackError) {
