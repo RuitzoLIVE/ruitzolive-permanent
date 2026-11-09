@@ -17,9 +17,11 @@ vi.mock("./db", () => ({
 }));
 vi.mock("./providerHealth", () => ({
   getProviderHealth: vi.fn(async () => []),
+  PROVIDER_HEALTH_MANUAL_MIN_AGE_MS: 10_000,
 }));
 
 import { appRouter, getAuthenticationStatus, shouldCountVisit, VISIT_DEDUP_COOKIE } from "./routers";
+import { getProviderHealth } from "./providerHealth";
 
 function createContext(cookie?: string) {
   return {
@@ -58,6 +60,17 @@ describe("organic site visits", () => {
     expect(systemStatus.components).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "authentication", name: "Autenticación" }),
     ]));
+    expect(getProviderHealth).toHaveBeenCalledWith({});
+  });
+
+  it("lets visitors refresh the public status manually with the minimum interval", async () => {
+    const refreshed = await appRouter.createCaller(createContext()).site.refreshStatus();
+    expect(refreshed.checkedAt).toEqual(expect.any(String));
+    expect(refreshed.components).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "application" }),
+      expect.objectContaining({ id: "authentication" }),
+    ]));
+    expect(getProviderHealth).toHaveBeenCalledWith({ maxAgeMs: 10_000 });
   });
 
   it("counts the first footer mount and ignores the repeated mount", async () => {

@@ -10,7 +10,7 @@ import { storagePut } from "./storage";
 import { notifyDiscordAlert } from "./discordAlerts";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
-import { getProviderHealth } from "./providerHealth";
+import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -243,6 +243,38 @@ const lastfmRouter = router({
 });
 
 
+async function buildSiteStatus(providerOptions: { maxAgeMs?: number } = {}) {
+  const checkedAt = new Date().toISOString();
+  const providers = await getProviderHealth(providerOptions);
+  const authenticationProviders = providers.filter(provider => ["google", "discord", "twitch"].includes(provider.id));
+  const authentication = authenticationProviders.every(provider => provider.status === "operational")
+    ? "operational" as const
+    : authenticationProviders.some(provider => provider.status === "unavailable")
+      ? "unavailable" as const
+      : "degraded" as const;
+  let database = "unknown" as "operational" | "degraded" | "unknown";
+  let totalVisits: number | null = null;
+  try {
+    totalVisits = await getSiteVisitCount();
+    database = totalVisits === null ? "unknown" : "operational";
+  } catch (error) {
+    console.warn("[Status] Database check failed:", error);
+    database = "degraded";
+  }
+
+  return {
+    checkedAt,
+    components: [
+      { id: "application", name: "Aplicación web", status: "operational" as const, detail: "La solicitud de estado llegó al servidor." },
+      { id: "database", name: "Base de datos", status: database, detail: database === "operational" ? "Consulta verificada." : "No se pudo verificar la conexión." },
+      { id: "authentication", name: "Autenticación", status: authentication, detail: authentication === "operational" ? "Google, Discord y Twitch respondieron correctamente." : "Al menos un proveedor de acceso requiere atención." },
+      ...providers,
+    ],
+    incidents: await getSiteIncidents(),
+    totalVisits,
+  };
+}
+
 const siteRouter = router({
   registerVisit: publicProcedure.mutation(async ({ ctx }) => {
     const alreadyCounted = !shouldCountVisit(ctx.req.headers.cookie);
@@ -262,37 +294,9 @@ const siteRouter = router({
       counted: !alreadyCounted && totalVisits !== null,
     };
   }),
-  status: publicProcedure.query(async () => {
-    const checkedAt = new Date().toISOString();
-    const providers = await getProviderHealth();
-    const authenticationProviders = providers.filter(provider => ["google", "discord", "twitch"].includes(provider.id));
-    const authentication = authenticationProviders.every(provider => provider.status === "operational")
-      ? "operational" as const
-      : authenticationProviders.some(provider => provider.status === "unavailable")
-        ? "unavailable" as const
-        : "degraded" as const;
-    let database = "unknown" as "operational" | "degraded" | "unknown";
-    let totalVisits: number | null = null;
-    try {
-      totalVisits = await getSiteVisitCount();
-      database = totalVisits === null ? "unknown" : "operational";
-    } catch (error) {
-      console.warn("[Status] Database check failed:", error);
-      database = "degraded";
-    }
-
-    return {
-      checkedAt,
-      components: [
-        { id: "application", name: "Aplicación web", status: "operational" as const, detail: "La solicitud de estado llegó al servidor." },
-        { id: "database", name: "Base de datos", status: database, detail: database === "operational" ? "Consulta verificada." : "No se pudo verificar la conexión." },
-        { id: "authentication", name: "Autenticación", status: authentication, detail: authentication === "operational" ? "Google, Discord y Twitch respondieron correctamente." : "Al menos un proveedor de acceso requiere atención." },
-        ...providers,
-      ],
-      incidents: await getSiteIncidents(),
-      totalVisits,
-    };
-  }),
+  status: publicProcedure.query(() => buildSiteStatus()),
+  /** Actualización manual: fuerza una comprobación nueva respetando el intervalo mínimo por proveedor. */
+  refreshStatus: publicProcedure.mutation(() => buildSiteStatus({ maxAgeMs: PROVIDER_HEALTH_MANUAL_MIN_AGE_MS })),
 });
 
 const spotifyRouter = router({

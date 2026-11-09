@@ -15,11 +15,19 @@ type ProviderDefinition = {
   url?: string;
   configured?: boolean;
   unavailableDetail?: string;
+  /**
+   * La URL base no es un endpoint de salud: cualquier respuesta HTTP inferior a
+   * 500 demuestra que el servicio está en línea (p. ej. 404 en la raíz de una API).
+   */
+  reachabilityOnly?: boolean;
 };
 
 const CHECK_TIMEOUT_MS = 5_000;
 const CACHE_TTL_MS = 30_000;
-const cache = new Map<string, { expiresAt: number; value: ProviderHealth }>();
+/** Edad mínima de un resultado antes de que una actualización manual vuelva a consultar al proveedor. */
+export const PROVIDER_HEALTH_MANUAL_MIN_AGE_MS = 10_000;
+const cache = new Map<string, { checkedAt: number; value: ProviderHealth }>();
+const inflight = new Map<string, Promise<ProviderHealth>>();
 
 function statusForResponse(status: number): ProviderStatus {
   if (status >= 200 && status < 400) return "operational";
@@ -54,6 +62,9 @@ async function checkDefinition(definition: ProviderDefinition): Promise<Provider
       headers: { Accept: "application/json, text/html;q=0.9, */*;q=0.1", "User-Agent": "RuitzoLIVE-status/1.0" },
       signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
     });
+    if (definition.reachabilityOnly && response.status < 500) {
+      return { id: definition.id, name: definition.name, status: "operational", detail: "Disponible en este momento.", checkedAt };
+    }
     return {
       id: definition.id,
       name: definition.name,
@@ -93,7 +104,7 @@ function definitions(): ProviderDefinition[] {
       id: "twitch",
       name: "Acceso con Twitch",
       configured: Boolean(ENV.twitchOAuthClientId && ENV.twitchOAuthClientSecret),
-      url: "https://id.twitch.tv/oauth2/authorize",
+      url: "https://id.twitch.tv/oauth2/.well-known/openid-configuration",
       unavailableDetail: "Faltan los datos de acceso de Twitch.",
     },
     {
@@ -149,24 +160,34 @@ function definitions(): ProviderDefinition[] {
       name: "Almacenamiento multimedia",
       configured: Boolean(ENV.forgeApiUrl && ENV.forgeApiKey),
       url: ENV.forgeApiUrl || undefined,
+      reachabilityOnly: true,
       unavailableDetail: "El servicio de archivos no está configurado.",
     },
   ];
 }
 
-export async function getProviderHealth(): Promise<ProviderHealth[]> {
+export async function getProviderHealth(options: { maxAgeMs?: number } = {}): Promise<ProviderHealth[]> {
+  // Nunca se consulta a un proveedor más de una vez cada 10 s, aunque muchas
+  // personas pulsen "Actualizar" al mismo tiempo.
+  const maxAgeMs = Math.min(CACHE_TTL_MS, Math.max(PROVIDER_HEALTH_MANUAL_MIN_AGE_MS, options.maxAgeMs ?? CACHE_TTL_MS));
   const now = Date.now();
-  const providerDefinitions = definitions();
-  const results = await Promise.all(providerDefinitions.map(async definition => {
+  return Promise.all(definitions().map(definition => {
     const cached = cache.get(definition.id);
-    if (cached && cached.expiresAt > now) return cached.value;
-    const value = await checkDefinition(definition);
-    cache.set(definition.id, { expiresAt: Date.now() + CACHE_TTL_MS, value });
-    return value;
+    if (cached && now - cached.checkedAt < maxAgeMs) return cached.value;
+    const pending = inflight.get(definition.id);
+    if (pending) return pending;
+    const request = checkDefinition(definition)
+      .then(value => {
+        cache.set(definition.id, { checkedAt: Date.now(), value });
+        return value;
+      })
+      .finally(() => inflight.delete(definition.id));
+    inflight.set(definition.id, request);
+    return request;
   }));
-  return results;
 }
 
 export function clearProviderHealthCache() {
   cache.clear();
+  inflight.clear();
 }

@@ -1,7 +1,7 @@
 import SiteFooter from "@/components/SiteFooter";
-import { ArrowUpRight, CheckCircle2, Clock3, History, ListFilter, SlidersHorizontal, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, History, ListFilter, RefreshCw, SlidersHorizontal, Sparkles, TriangleAlert } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
-import { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 const statusLabels = {
@@ -113,6 +113,15 @@ export function filterStatusReport<T extends Pick<StatusReportItem, "category" |
   return items.filter(item => (category === "all" || item.category === category) && (state === "all" || item.state === state));
 }
 
+export type ManualRefreshState = "idle" | "refreshing" | "done" | "error";
+
+export function getManualRefreshMessage(state: ManualRefreshState) {
+  if (state === "refreshing") return "Comprobando todos los servicios…";
+  if (state === "done") return "Información actualizada.";
+  if (state === "error") return "No se pudo actualizar. Inténtalo de nuevo en unos segundos.";
+  return "";
+}
+
 export function getPageHref(page: SitePage, isAuthenticated: boolean) {
   return page.requiresSession && !isAuthenticated ? "/login" : page.path;
 }
@@ -163,7 +172,11 @@ export default function Status() {
     refetchIntervalInBackground: true,
   });
   const auth = trpc.auth.me.useQuery();
+  const utils = trpc.useUtils();
+  const refreshStatus = trpc.site.refreshStatus.useMutation();
   const [pageStatuses, setPageStatuses] = useState<Record<string, PageStatus>>({});
+  const [manualRefresh, setManualRefresh] = useState<ManualRefreshState>("idle");
+  const mountedRef = useRef(true);
   const [incidentFilter, setIncidentFilter] = useState<IncidentFilter>("all");
   const [reportCategoryFilter, setReportCategoryFilter] = useState<ReportFilter<ReportCategory>>("all");
   const [reportStateFilter, setReportStateFilter] = useState<ReportFilter<ReportState>>("all");
@@ -172,24 +185,44 @@ export default function Status() {
     document.title = "Estado del sitio — RuitzoLIVE";
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const checkPages = async () => {
-      const results = await Promise.all(publicPages.map(async page => {
-        try {
-          const response = await fetch(page.path, { method: "GET", cache: "no-store", headers: { Accept: "text/html" }, signal: controller.signal });
-          return [page.path, getPageStatus(response.status, response.ok)] as const;
-        } catch {
-          return [page.path, "unknown"] as const;
-        }
-      }));
-      if (active) setPageStatuses(Object.fromEntries(results));
-    };
-    void checkPages();
-    const interval = window.setInterval(checkPages, 30_000);
-    return () => { active = false; controller.abort(); window.clearInterval(interval); };
+  const checkPages = useCallback(async (signal?: AbortSignal) => {
+    const results = await Promise.all(publicPages.map(async page => {
+      try {
+        const response = await fetch(page.path, { method: "GET", cache: "no-store", headers: { Accept: "text/html" }, signal });
+        return [page.path, getPageStatus(response.status, response.ok)] as const;
+      } catch {
+        return [page.path, "unknown"] as const;
+      }
+    }));
+    if (mountedRef.current && !signal?.aborted) setPageStatuses(Object.fromEntries(results));
   }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const controller = new AbortController();
+    void checkPages(controller.signal);
+    const interval = window.setInterval(() => void checkPages(controller.signal), 30_000);
+    return () => { mountedRef.current = false; controller.abort(); window.clearInterval(interval); };
+  }, [checkPages]);
+
+  useEffect(() => {
+    if (manualRefresh !== "done" && manualRefresh !== "error") return;
+    const timeout = window.setTimeout(() => setManualRefresh("idle"), 4_000);
+    return () => window.clearTimeout(timeout);
+  }, [manualRefresh]);
+
+  const handleManualRefresh = async () => {
+    if (manualRefresh === "refreshing") return;
+    setManualRefresh("refreshing");
+    try {
+      const [fresh] = await Promise.all([refreshStatus.mutateAsync(), checkPages()]);
+      utils.site.status.setData(undefined, fresh);
+      if (mountedRef.current) setManualRefresh("done");
+    } catch {
+      if (mountedRef.current) setManualRefresh("error");
+    }
+  };
+  const isRefreshing = manualRefresh === "refreshing";
 
   const components = status.data?.components ?? [];
   const incidents = status.data?.incidents ?? [];
@@ -230,7 +263,7 @@ export default function Status() {
 
         <section className="status-section" aria-labelledby="components-title">
           <div className="section-kicker"><span className="register-dot" /> 01 / SERVICIOS</div>
-          <div className="status-section__heading"><h2 id="components-title">Disponibilidad</h2><span className="status-refresh"><Clock3 size={14} /> Se actualiza cada 30 s</span></div>
+          <div className="status-section__heading"><h2 id="components-title">Disponibilidad</h2><div className="status-refresh-group"><span className="status-refresh"><Clock3 size={14} /> Se actualiza cada 30 s</span><button type="button" className={`status-refresh-button${isRefreshing ? " is-refreshing" : ""}`} onClick={handleManualRefresh} disabled={isRefreshing} aria-busy={isRefreshing} aria-describedby="status-refresh-feedback"><RefreshCw size={15} aria-hidden="true" />{isRefreshing ? "Actualizando…" : "Actualizar ahora"}</button></div></div><p id="status-refresh-feedback" className={`status-refresh-feedback status-refresh-feedback--${manualRefresh}`} role="status" aria-live="polite">{getManualRefreshMessage(manualRefresh)}</p>
           {status.isLoading ? <div className="status-empty">Comprobando servicios…</div> : status.isError ? <div className="status-empty status-empty--error">No se pudo obtener el estado en este momento.</div> : <><div className="status-components">{components.map(component => <article className="status-component" key={component.id}><div className={`status-component__dot status-component__dot--${component.status}`} /><div><h3>{component.name}</h3><p>{component.detail}</p></div><strong>{statusLabels[component.status]}</strong></article>)}</div><p className="status-components__note">Solo mostramos si un servicio está disponible o presenta problemas. No consultamos, mostramos ni transmitimos datos de las cuentas.</p></>}
         </section>
 
