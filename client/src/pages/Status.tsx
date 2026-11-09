@@ -31,7 +31,8 @@ export const publicPages: readonly SitePage[] = [
 
 export const siteNews = [
   { title: "Registro público de Spotify", description: "Playlist by Ruitzo conserva el perfil exacto y registra únicamente playlists marcadas como públicas. Si Spotify falla temporalmente, usa el último registro público verificado sin mezclar datos privados o colaborativos." },
-  { title: "Avisos Discord estructurados", description: "Las alertas operativas de Discord ahora se presentan en embeds separados para incidencias, novedades y correcciones, con campos legibles y menciones desactivadas." },
+  { title: "Avisos de Discord renovados", description: "Los avisos del sitio en Discord muestran un icono según el tipo de problema, textos más cortos y una mención a @ruitzolive para que la notificación llegue al momento." },
+  { title: "Avisos Discord estructurados", description: "Las alertas de Discord se separan en problemas, novedades y correcciones, con información fácil de leer." },
   { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
   { title: "Acceso con Twitch", description: "Twitch se integra junto con Google y Discord como método público de inicio de sesión y vinculación de cuenta." },
@@ -86,7 +87,7 @@ export type StatusReportItem = {
 
 export const statusReportItems: readonly StatusReportItem[] = [
   { id: "spotify-playlists", title: "Playlists públicas de Spotify", description: "La página conserva el perfil objetivo y registra exclusivamente playlists con public=true. El catálogo se pagina y guarda un respaldo público verificado para degradaciones temporales de Spotify; no se muestran datos privados ni colaborativos.", category: "media", state: "limited" },
-  { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Issue, Novedad y Corrección se envían como embeds sanitizados. Las actualizaciones usan claves de versión persistentes y una comprobación programada autenticada para evitar duplicados sin utilizar procesos residentes.", category: "reliability", state: "available" },
+  { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Problemas, novedades y correcciones llegan a Discord con su propio icono y una mención a @ruitzolive. Cada novedad se anuncia una sola vez, aunque el sitio se reinicie.", category: "reliability", state: "available" },
   { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },
   { id: "routes-and-footer", title: "Rutas y footer consolidados", description: "Las rutas públicas, los textos legales, el footer global, los enlaces sociales y el contador retro quedaron integrados con salidas claras desde cada sección.", category: "structure", state: "available" },
   { id: "status-observability", title: "Estado y mapa de rutas", description: "La página Estado comprueba componentes y rutas públicas, conserva un historial de incidencias y muestra el resultado sin exponer datos de cuentas.", category: "reliability", state: "available" },

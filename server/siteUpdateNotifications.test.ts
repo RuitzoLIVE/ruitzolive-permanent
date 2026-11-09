@@ -89,8 +89,12 @@ describe("automatización de actualizaciones Discord", () => {
     mockedNotifyUpdate.mockResolvedValue(true);
     mockedMarkDelivered.mockResolvedValue();
 
-    await expect(deliverConfiguredSiteUpdates()).resolves.toBe(2);
-    expect(mockedNotifyUpdate).toHaveBeenCalledTimes(2);
+    await expect(deliverConfiguredSiteUpdates()).resolves.toBe(3);
+    expect(mockedNotifyUpdate).toHaveBeenCalledTimes(3);
+    expect(mockedNotifyUpdate).toHaveBeenCalledWith({
+      category: "news",
+      update: SITE_UPDATE_CATALOG.discord_alerts_visual_redesign,
+    });
   });
 
   it("rechaza una llamada programada que no tenga identidad cron", async () => {

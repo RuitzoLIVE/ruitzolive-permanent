@@ -174,6 +174,21 @@ export async function getIdentityByProviderAccount(provider: string, providerAcc
 }
 
 /**
+ * Devuelve la cuenta de Discord vinculada a un handle público para que los
+ * avisos puedan mencionarla. Solo lee identidades ya vinculadas en el sitio.
+ */
+export async function findDiscordAccountIdByHandle(handle: string): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db
+    .select({ providerAccountId: accountIdentities.providerAccountId })
+    .from(accountIdentities)
+    .where(and(eq(accountIdentities.provider, "discord"), sql`LOWER(${accountIdentities.providerUsername}) = ${handle.toLowerCase()}`))
+    .limit(1);
+  return rows[0]?.providerAccountId ?? null;
+}
+
+/**
  * Public OAuth must never reuse the private Manus owner profile as its session
  * principal. A linked social identity is canonical only when its owning user
  * is itself a public provider account.

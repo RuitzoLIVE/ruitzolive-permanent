@@ -40,6 +40,18 @@ export const SITE_UPDATE_CATALOG = {
       "Los fallos del webhook continúan aislados y no interrumpen la respuesta del sitio.",
     ],
   },
+  discord_alerts_visual_redesign: {
+    key: "discord_alerts_visual_redesign",
+    releaseKey: "2026-11-09-discord-alerts-visual",
+    category: "news",
+    title: "Avisos de Discord renovados",
+    area: "Avisos",
+    summary: [
+      "Cada aviso muestra un icono según el tipo de problema y el logo de RuitzoLIVE.",
+      "Los mensajes son más cortos y fáciles de entender.",
+      "Cada aviso menciona a @ruitzolive para que llegue la notificación al momento.",
+    ],
+  },
 } as const satisfies Record<string, SiteUpdateDefinition>;
 
 export type SiteUpdateKey = keyof typeof SITE_UPDATE_CATALOG;
@@ -48,4 +60,5 @@ export type SiteUpdateKey = keyof typeof SITE_UPDATE_CATALOG;
 export const ACTIVE_SITE_UPDATE_KEYS: readonly SiteUpdateKey[] = [
   "discord_embeds_and_categories",
   "discord_delivery_automation",
+  "discord_alerts_visual_redesign",
 ];
