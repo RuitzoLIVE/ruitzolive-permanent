@@ -6,6 +6,7 @@ describe("Status public page inventory", () => {
     expect(publicPages.map(page => page.path)).toEqual([
       "/",
       "/acercaderuitzo",
+      "/blog",
       "/ruitzolistening",
       "/playlistbyruitzomusic",
       "/media",

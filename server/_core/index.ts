@@ -12,6 +12,7 @@ import { registerDomainVerificationRoutes } from "../domainVerification";
 import { notifyDiscordAlert } from "../discordAlerts";
 import { deliverConfiguredSiteUpdates, discordHealthHeartbeatHandler } from "../siteUpdateNotifications";
 import { nowPlayingRouter } from "../lastfmNowPlaying";
+import { registerBloggerFeedRoutes } from "../bloggerFeed";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -75,6 +76,7 @@ async function startServer() {
   app.get("/api/auth/x/start", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   app.get("/api/auth/x/callback", (_req, res) => res.status(410).json({ error: "x_oauth_disabled" }));
   app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
+  registerBloggerFeedRoutes(app);
   app.use("/api/now-playing", nowPlayingRouter);
   app.post("/api/scheduled/discord-health", discordHealthHeartbeatHandler);
   // tRPC API

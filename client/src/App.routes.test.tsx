@@ -8,7 +8,7 @@ vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
 vi.mock("@/lib/trpc", () => ({
-  trpc: { spotify: { playlists: { useQuery: () => ({ isLoading: false, data: { available: false, playlists: [], profileId: "dlf3vrcxkqrlue59wqhw3hp4e", reason: "test" } }) } } },
+  trpc: { spotify: { playlists: { useQuery: () => ({ isLoading: false, data: { available: false, playlists: [], profileId: "dlf3vrcxkqrlue59wqhw3hp4e", reason: "test" } }) } }, blogger: { posts: { useQuery: () => ({ isLoading: false, isError: false, data: { posts: [], source: "test", fetchedAt: "2026-01-01T00:00:00.000Z" } }) } } },
 }));
 
 describe("public legal route integration", () => {
@@ -51,5 +51,18 @@ describe("public legal route integration", () => {
     expect(markup).toContain("Acerca");
     expect(markup).toContain("de Ruitzo.");
     expect(markup).toContain('id="acerca-main"');
+  });
+
+  it("renders the dedicated Blogger blog route", () => {
+    const hook = () => ["/blog", () => null] as [string, (nextPath: string) => void];
+    const markup = renderToStaticMarkup(
+      <WouterRouter hook={hook}>
+        <AppRouter />
+      </WouterRouter>,
+    );
+
+    expect(markup).toContain("El blog");
+    expect(markup).toContain("PUBLICACIONES DESDE BLOGGER");
+    expect(markup).toContain('href="/feeds/posts/default"');
   });
 });

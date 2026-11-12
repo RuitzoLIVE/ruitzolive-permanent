@@ -11,6 +11,7 @@ import { notifyDiscordAlert } from "./discordAlerts";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
 import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
+import { getBloggerPosts } from "./bloggerFeed";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -309,6 +310,9 @@ export const appRouter = router({
   lastfm: lastfmRouter,
   site: siteRouter,
   spotify: spotifyRouter,
+  blogger: router({
+    posts: publicProcedure.query(({ ctx }) => getBloggerPosts(ctx.req)),
+  }),
   monitoring: router({
     reportClientIssue: publicProcedure.input(clientAlertInput).mutation(async ({ input }) => {
       await notifyDiscordAlert({ source: "client", kind: input.kind, pathname: input.pathname });

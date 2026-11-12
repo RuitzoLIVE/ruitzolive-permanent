@@ -21,6 +21,7 @@ export type SitePage = {
 export const publicPages: readonly SitePage[] = [
   { name: "Archivo", path: "/", description: "Portada y archivo editorial" },
   { name: "Sobre Ruitzo", path: "/acercaderuitzo", description: "Manifiesto y contexto del archivo" },
+  { name: "Blog", path: "/blog", description: "Publicaciones públicas de Blogger" },
   { name: "Listening", path: "/ruitzolistening", description: "Lo que Ruitzo escucha" },
   { name: "Playlists", path: "/playlistbyruitzomusic", description: "Curaduría musical de Spotify" },
   { name: "Media", path: "/media", description: "Contenido en construcción" },
@@ -30,6 +31,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Blog público de Blogger", description: "Se añadió una página exclusiva para las publicaciones públicas de RuitzoLIVE en Blogger, conservando el enlace original de cada entrada y un feed Atom compatible." },
   { title: "Registro público de Spotify", description: "Playlist by Ruitzo conserva el perfil exacto y registra únicamente playlists marcadas como públicas. Si Spotify falla temporalmente, usa el último registro público verificado sin mezclar datos privados o colaborativos." },
   { title: "Avisos de Discord renovados", description: "Los avisos del sitio en Discord muestran un icono según el tipo de problema, textos más cortos y una mención a @ruitzolive para que la notificación llegue al momento." },
   { title: "Avisos Discord estructurados", description: "Las alertas de Discord se separan en problemas, novedades y correcciones, con información fácil de leer." },
@@ -86,6 +88,7 @@ export type StatusReportItem = {
 };
 
 export const statusReportItems: readonly StatusReportItem[] = [
+  { id: "blogger-archive", title: "Blog y feed Atom de Blogger", description: "La ruta /blog muestra únicamente publicaciones públicas del feed oficial de Blogger. /feeds/posts/default y /atom.xml mantienen compatibilidad con lectores Atom antiguos.", category: "media", state: "available" },
   { id: "spotify-playlists", title: "Playlists públicas de Spotify", description: "La página conserva el perfil objetivo y registra exclusivamente playlists con public=true. El catálogo se pagina y guarda un respaldo público verificado para degradaciones temporales de Spotify; no se muestran datos privados ni colaborativos.", category: "media", state: "limited" },
   { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Problemas, novedades y correcciones llegan a Discord con su propio icono y una mención a @ruitzolive. Cada novedad se anuncia una sola vez, aunque el sitio se reinicie.", category: "reliability", state: "available" },
   { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },

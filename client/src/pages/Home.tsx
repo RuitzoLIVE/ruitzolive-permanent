@@ -30,6 +30,7 @@ const asset = {
 export const primaryNavLinks = [
   { label: "Archivo", href: "#archivo" },
   { label: "Sobre Ruitzo", href: "/acercaderuitzo" },
+  { label: "Blog", href: "/blog" },
   { label: "Media", href: "/media" },
   { label: "Listening", href: "/ruitzolistening" },
   { label: "Playlists", href: "/playlistbyruitzomusic" },

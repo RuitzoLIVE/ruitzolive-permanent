@@ -14,6 +14,7 @@ describe("Home mobile navigation", () => {
     expect(primaryNavLinks.map(link => link.label)).toEqual([
       "Archivo",
       "Sobre Ruitzo",
+      "Blog",
       "Media",
       "Listening",
       "Playlists",
