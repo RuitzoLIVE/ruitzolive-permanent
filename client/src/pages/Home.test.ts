@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { primaryNavLinks, socialLinks } from "./Home";
+import { homeStructuredData, primaryNavLinks, serializeJsonLd, socialLinks } from "./Home";
 
 const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
@@ -45,6 +45,20 @@ describe("Home mobile navigation", () => {
     expect(homeSource).toContain('<h2 id="feed-title">El archivo reciente</h2>');
     expect(homeSource).toContain('<h3>{post.title}</h3>');
     expect(homeSource).not.toContain('<h2>{post.title}</h2>');
+  });
+
+  it("publishes structured data for the recent article archive", () => {
+    const graph = homeStructuredData["@graph"];
+    const website = graph.find((entry) => entry["@type"] === "WebSite");
+    const list = graph.find((entry) => entry["@type"] === "ItemList");
+
+    expect(homeSource).toContain('type="application/ld+json"');
+    expect(website).toMatchObject({ "@type": "WebSite", inLanguage: "es-MX" });
+    expect(list).toMatchObject({ "@type": "ItemList", numberOfItems: 5 });
+    expect(list?.itemListElement).toHaveLength(5);
+    expect(list?.itemListElement.every((item) => item.item["@type"] === "BlogPosting")).toBe(true);
+    expect(list?.itemListElement.every((item) => item.item.datePublished && item.item.headline && item.item.url)).toBe(true);
+    expect(() => JSON.parse(serializeJsonLd(homeStructuredData))).not.toThrow();
   });
 
   it("keeps the highlighted hero word intact at every viewport", () => {

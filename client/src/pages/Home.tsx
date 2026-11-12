@@ -47,6 +47,7 @@ export const socialLinks = [
 const posts = [
   {
     date: "29 MAR 2026",
+    datePublished: "2026-03-29",
     title: ":v",
     kicker: "Foto de perfil",
     tags: ["Instagram", "Post", "Ruitzo"],
@@ -58,6 +59,7 @@ const posts = [
   },
   {
     date: "03 FEB 2026",
+    datePublished: "2026-02-03",
     title: "Brayan Fuera de Contexto",
     kicker: "Clip de Instagram",
     tags: ["Clips", "Instagram Reels", "Videos Random"],
@@ -69,6 +71,7 @@ const posts = [
   },
   {
     date: "17 JAN 2026",
+    datePublished: "2026-01-17",
     title: "GRANDOTEEEEEEEEE",
     kicker: "Archivo de clips",
     tags: ["Random", "Videos Random"],
@@ -80,6 +83,7 @@ const posts = [
   },
   {
     date: "20 DIC 2025",
+    datePublished: "2025-12-20",
     title: "El Video Perdido de Brayan 2001",
     kicker: "Lost media",
     tags: ["Lost Media", "Random", "YouTube"],
@@ -91,6 +95,7 @@ const posts = [
   },
   {
     date: "30 NOV 2025",
+    datePublished: "2025-11-30",
     title: "Nueva Foto De Perfil",
     kicker: "Redes y rarezas",
     tags: ["Facebook", "Instagram", "Twitch"],
@@ -101,6 +106,50 @@ const posts = [
     crop: "right bottom",
   },
 ];
+
+const SITE_ORIGIN = "https://ruitzolive-3udqnblu.manus.space";
+
+export const homeStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}/#website`,
+      url: `${SITE_ORIGIN}/`,
+      name: "RuitzoLIVE",
+      description: "Archivo de clips, reels, videos y hallazgos de internet.",
+      inLanguage: "es-MX",
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${SITE_ORIGIN}/#articulos-recientes`,
+      name: "Artículos recientes de RuitzoLIVE",
+      numberOfItems: posts.length,
+      itemListElement: posts.map((post, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "BlogPosting",
+          "@id": `${post.href}#article`,
+          url: post.href,
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.datePublished,
+          dateModified: post.datePublished,
+          author: { "@type": "Person", name: "Ruitzo" },
+          publisher: { "@type": "Organization", name: "RuitzoLIVE" },
+          articleSection: post.kicker,
+          keywords: post.tags.join(", "),
+          isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        },
+      })),
+    },
+  ],
+} as const;
+
+export function serializeJsonLd(value: unknown) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
 
 const tags = ["Todos", ...Array.from(new Set(posts.flatMap((post) => post.tags)))];
 const latestPost = posts[0];
@@ -199,6 +248,7 @@ export default function Home() {
 
   return (
     <div className="site-shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeStructuredData) }} />
       <a className="skip-link" href="#archivo">Saltar al archivo</a>
       <header className="masthead">
         <div className="masthead__utility"><span>RUITZO LIVE / ARCHIVO 001</span><span>VARIEDAD Y REELS / DESDE INTERNET</span></div>
