@@ -153,7 +153,7 @@ function PostCard({ post, index }: { post: (typeof posts)[number]; index: number
       <div className="post-card__body">
         <div className="post-card__copy">
           <div className="post-card__eyebrow"><span className="register-dot" /> EN EL ARCHIVO</div>
-          <h2>{post.title}</h2>
+          <h3>{post.title}</h3>
           <p>{post.excerpt}</p>
           <div className="tag-row">
             {post.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
@@ -234,8 +234,8 @@ export default function Home() {
         </section>
 
         <div className="content-layout" id="archivo">
-          <aside className="social-rail" id="social">
-            <div className="social-rail__heading"><span>02</span><strong>MEDIA</strong><span className="social-rail__line" /></div>
+          <aside className="social-rail" id="social" aria-labelledby="media-rail-title">
+            <div className="social-rail__heading"><span>02</span><h2 id="media-rail-title">MEDIA</h2><span className="social-rail__line" /></div>
             <p>Reels, TikToks y videos recientes, organizados por plataforma para encontrarlos sin perder el hilo.</p>
             <div className="social-links">
               <a href="/media"><Sparkles size={16} /> Ver media <ArrowUpRight size={13} /></a>

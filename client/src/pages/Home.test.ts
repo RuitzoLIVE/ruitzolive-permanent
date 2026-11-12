@@ -38,6 +38,15 @@ describe("Home mobile navigation", () => {
     expect(homeSource).not.toContain('id="sobre"');
   });
 
+  it("keeps a logical heading hierarchy for search engines and assistive technology", () => {
+    expect(homeSource).toContain('<h1 id="hero-title">');
+    expect(homeSource).toContain('aria-labelledby="media-rail-title"');
+    expect(homeSource).toContain('<h2 id="media-rail-title">MEDIA</h2>');
+    expect(homeSource).toContain('<h2 id="feed-title">El archivo reciente</h2>');
+    expect(homeSource).toContain('<h3>{post.title}</h3>');
+    expect(homeSource).not.toContain('<h2>{post.title}</h2>');
+  });
+
   it("keeps the highlighted hero word intact at every viewport", () => {
     expect(styles).toContain(".hero h1 em { color:var(--lime); font-style:normal; white-space:nowrap;");
     expect(styles).toContain("overflow-wrap:normal; word-break:normal; hyphens:none;");

@@ -1,6 +1,7 @@
 import React from "react";
 
-export const CARRD_ICON_URL = "/manus-storage/carrd-icon-official_86ebaa5d.svg";
+/** Trazado del icono oficial publicado en el centro de recursos de marca de Carrd. */
+const CARRD_ICON_PATH = "M661.2,613.1L401.1,738c-1.6,0.8-3.4,1.2-5.2,1.2c-2.2,0-4.4-0.6-6.4-1.8c-3.5-2.2-5.6-6-5.6-10.2V603.5 l-140.5-58.8c-4.5-1.9-7.4-6.2-7.4-11.1V208.8c0-4.1,2.1-8,5.6-10.2c3.5-2.2,7.9-2.4,11.6-0.7l270.4,129.8l127.3-61.1 c3.7-1.8,8.1-1.5,11.6,0.7c3.5,2.2,5.6,6,5.6,10.2v324.8C668,606.9,665.4,611.1,661.2,613.1z M260,227.9v297.7l123.9,51.9v-59.8 L306,486.3c-6.1-2.5-9.1-9.5-6.7-15.6c2.5-6.2,9.5-9.1,15.6-6.7l69,27.8v-49.1L306,411.3c-6.1-2.5-9.1-9.5-6.7-15.6 c2.5-6.2,9.5-9.1,15.6-6.7l69,27.8v-14.3c0-4.6,2.6-8.8,6.8-10.8l17.8-8.6l-103.1-46.9c-6-2.7-8.7-9.9-6-15.9s9.9-8.7,15.9-6 l121.3,55.3l59.1-28.4L260,227.9z M644,296.6L407.9,410v24.3c0,0,0,0,0,0.1v74.9c0,0,0,0,0,0.1v198.8L644,594.7V296.6z M453,451.8 l135.3-65.4c6-2.9,13.1-0.4,16,5.6s0.4,13.2-5.6,16l-135.3,65.4c-1.7,0.8-3.5,1.2-5.2,1.2c-4.5,0-8.7-2.5-10.8-6.8 C444.6,461.9,447.1,454.7,453,451.8z M453,526.8l135.3-65.4c6-2.9,13.1-0.4,16,5.6s0.4,13.2-5.6,16l-135.3,65.4 c-1.7,0.8-3.5,1.2-5.2,1.2c-4.5,0-8.7-2.5-10.8-6.8C444.6,536.8,447.1,529.7,453,526.8z M453,601.7l135.3-65.4 c6-2.9,13.1-0.4,16,5.6s0.4,13.2-5.6,16l-135.3,65.4c-1.7,0.8-3.5,1.2-5.2,1.2c-4.5,0-8.7-2.5-10.8-6.8 C444.6,611.8,447.1,604.6,453,601.7z M448,881.3c-239.4,0-433.4-194-433.4-433.3S208.6,14.7,448,14.7s433.4,194,433.4,433.3S687.4,881.3,448,881.3z";
 
 export type OfficialNetwork = "Beacons" | "Carrd";
 
@@ -12,13 +13,18 @@ type OfficialNetworkLogoProps = {
 
 /**
  * Símbolos oficiales: Beacons se toma del SVG inline de su web oficial y
- * Carrd usa el SVG publicado en su centro oficial de recursos de marca.
+ * Carrd usa el SVG publicado en su centro oficial de recursos de marca. Ambos
+ * van dentro del código para que nunca dependan de una descarga.
  */
 export default function OfficialNetworkLogo({ network, size = 18, className }: OfficialNetworkLogoProps) {
   const classes = ["official-network-logo", `official-network-logo--${network.toLowerCase()}`, className].filter(Boolean).join(" ");
 
   if (network === "Carrd") {
-    return <img className={classes} src={CARRD_ICON_URL} alt="" aria-hidden="true" width={size} height={size} style={{ width: size, height: size }} loading="eager" decoding="async" />;
+    return (
+      <svg className={classes} width={size} height={size} viewBox="0 0 896 896" role="img" aria-label="Carrd" focusable="false">
+        <path d={CARRD_ICON_PATH} fill="currentColor" fillRule="evenodd" />
+      </svg>
+    );
   }
 
   return (
