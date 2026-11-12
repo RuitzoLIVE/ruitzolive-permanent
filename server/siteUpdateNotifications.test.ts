@@ -89,8 +89,8 @@ describe("automatización de actualizaciones Discord", () => {
     mockedNotifyUpdate.mockResolvedValue(true);
     mockedMarkDelivered.mockResolvedValue();
 
-    await expect(deliverConfiguredSiteUpdates()).resolves.toBe(3);
-    expect(mockedNotifyUpdate).toHaveBeenCalledTimes(3);
+    await expect(deliverConfiguredSiteUpdates()).resolves.toBe(4);
+    expect(mockedNotifyUpdate).toHaveBeenCalledTimes(4);
     expect(mockedNotifyUpdate).toHaveBeenCalledWith({
       category: "news",
       update: SITE_UPDATE_CATALOG.discord_alerts_visual_redesign,

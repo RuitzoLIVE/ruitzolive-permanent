@@ -60,6 +60,7 @@ describe("alertas Discord sanitizadas", () => {
       "/ruitzolistening",
       "/playlistbyruitzomusic",
       "/acercaderuitzo",
+      "/blog",
       "/terminos-de-servicio",
       "/politica-de-Privacidad",
       "/politica-de-privacidad",
