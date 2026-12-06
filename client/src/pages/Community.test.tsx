@@ -153,6 +153,15 @@ describe("Community page", () => {
     expect(screen.getByTitle("Emote 7TV: KEKW")).toBeTruthy();
   });
 
+  it("renderiza marcas locales estables para 7TV, BetterTTV y FrankerFaceZ", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    render(<Community />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Emotes" }));
+    expect(document.querySelectorAll(".community-provider-mark")).toHaveLength(3);
+    expect(document.body.innerHTML).not.toContain("favicon.ico");
+  });
+
   it("guarda los emotes usados y los muestra en la pestaña Recientes", () => {
     communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
     render(<Community />);
