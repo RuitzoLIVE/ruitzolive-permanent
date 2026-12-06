@@ -89,4 +89,25 @@ describe("Community page", () => {
     expect(markup).toContain('aria-label="1 respuesta"');
     expect(markup).toContain("1 respuesta");
   });
+
+  it("expands and collapses replies independently for each thread", () => {
+    communityState.auth = { user: null, loading: false, isAuthenticated: false };
+    communityState.comments = [
+      { id: 7, parentId: null, body: "Comentario principal", createdAt: new Date(), isOwner: false, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } },
+      { id: 8, parentId: 7, body: "Respuesta anidada", createdAt: new Date(), isOwner: false, author: { displayName: "Otra persona", nickname: null, name: null, avatarUrl: null } },
+    ];
+    render(<Community />);
+
+    expect(screen.getByText("Respuesta anidada")).toBeTruthy();
+    const collapseButton = screen.getByRole("button", { name: "Ocultar respuestas" });
+    expect(collapseButton.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(collapseButton);
+    expect(screen.queryByText("Respuesta anidada")).toBeNull();
+    const expandButton = screen.getByRole("button", { name: "Mostrar respuestas" });
+    expect(expandButton.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(expandButton);
+    expect(screen.getByText("Respuesta anidada")).toBeTruthy();
+  });
 });

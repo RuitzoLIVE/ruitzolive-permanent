@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Check, MessageCircle, MoreHorizontal, Pencil, Reply, Send, Trash2, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ChevronUp, MessageCircle, MoreHorizontal, Pencil, Reply, Send, Trash2, UserRound, X } from "lucide-react";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
@@ -68,6 +68,7 @@ export default function Community() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingBody, setEditingBody] = useState("");
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [collapsedThreadIds, setCollapsedThreadIds] = useState<Set<number>>(() => new Set());
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -126,6 +127,15 @@ export default function Community() {
     if (replyingTo === null || !replyBody.trim()) return;
     setFeedback(null);
     replyComment.mutate({ parentId: replyingTo, body: replyBody });
+  };
+
+  const toggleThread = (id: number) => {
+    setCollapsedThreadIds(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   return (
@@ -188,7 +198,7 @@ export default function Community() {
                               <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
                             </form>
                           ) : <p>{current.body}</p>}
-                          {isAuthenticated && editingId !== current.id && <div className="community-comment__thread-actions"><button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>{replies.length > 0 && <span className="community-comment__reply-count" aria-label={`${replies.length} ${replies.length === 1 ? "respuesta" : "respuestas"}`}>{replies.length} {replies.length === 1 ? "respuesta" : "respuestas"}</span>}</div>}
+                          {editingId !== current.id && (isAuthenticated || replies.length > 0) && <div className="community-comment__thread-actions">{isAuthenticated && <button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>}{replies.length > 0 && <><span className="community-comment__reply-count" aria-label={`${replies.length} ${replies.length === 1 ? "respuesta" : "respuestas"}`}>{replies.length} {replies.length === 1 ? "respuesta" : "respuestas"}</span><button className="community-comment__thread-toggle" type="button" aria-expanded={!collapsedThreadIds.has(current.id)} onClick={() => toggleThread(current.id)}>{collapsedThreadIds.has(current.id) ? <><ChevronDown size={14} /> Mostrar respuestas</> : <><ChevronUp size={14} /> Ocultar respuestas</>}</button></>}</div>}
                           {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
                             <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
                             <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required />
@@ -196,7 +206,7 @@ export default function Community() {
                           </form>}
                         </div>
                       </article>
-                      {replies.length > 0 && <div className="community-comment__replies">{replies.map(reply => renderComment(reply, depth + 1))}</div>}
+                      {replies.length > 0 && !collapsedThreadIds.has(current.id) && <div className="community-comment__replies">{replies.map(reply => renderComment(reply, depth + 1))}</div>}
                     </React.Fragment>
                   );
                 };
