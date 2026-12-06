@@ -1468,3 +1468,5 @@ button { cursor: pointer; }
 .community-media-picker__progress progress::-moz-progress-bar { background:var(--lime); }
 .community-media-picker__status strong { color:var(--ink); font-variant-numeric:tabular-nums; }
 @media (prefers-reduced-motion:reduce) { .community-media-picker__progress progress::-webkit-progress-value { transition:none; } }
+
+.community-media-picker__help { max-width:460px; margin:0; color:var(--reverse-muted); font-size:.7rem; line-height:1.4; }
