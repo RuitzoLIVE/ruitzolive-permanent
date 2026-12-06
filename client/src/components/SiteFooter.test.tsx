@@ -51,4 +51,16 @@ describe("SiteFooter social links", () => {
     expect(markup).toContain('src="data:image/png;base64,iVBORw0KGgo');
     expect(markup).not.toContain("/manus-storage/guns-favicon");
   });
+
+  it("incluye el perfil de Mastodon con rel me y su icono oficial", () => {
+    const mastodon = socialLinks.find(link => link.label === "Mastodon");
+    expect(mastodon?.href).toBe("https://mastodon.social/@Ruitzo");
+    expect(mastodon?.rel).toBe("me");
+    expect(mastodon?.brand).toBe("Mastodon");
+
+    const markup = renderToStaticMarkup(<SiteFooter />);
+    expect(markup).toContain('href="https://mastodon.social/@Ruitzo"');
+    expect(markup).toContain('rel="me"');
+    expect(markup).toContain('aria-label="Mastodon"');
+  });
 });

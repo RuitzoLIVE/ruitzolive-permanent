@@ -22,6 +22,7 @@ export const socialLinks = [
   { label: "Discord", href: "https://discord.gg/NcMvcN3j9T", brand: "Discord" as OfficialBrand, featured: false },
   { label: "Spotify", href: "https://open.spotify.com/user/dlf3vrcxkqrlue59wqhw3hp4e", brand: "Spotify" as OfficialBrand, featured: false },
   { label: "Playlists", href: "/playlistbyruitzomusic", brand: "Spotify" as OfficialBrand, featured: false },
+  { label: "Mastodon", href: "https://mastodon.social/@Ruitzo", rel: "me", brand: "Mastodon" as OfficialBrand, featured: false },
 ];
 
 const formatCounter = (value: number | null) => {
@@ -60,8 +61,8 @@ export default function SiteFooter({
       <div className="footer__connectivity">
         <span className="footer__connectivity-label">Conecta con el archivo</span>
         <nav className="footer__socials" aria-label="Enlaces sociales">
-          {socialLinks.map(({ label, href, brand, gunsLogo, featured }) => (
-            <a key={label} className={featured ? "is-featured" : undefined} href={href} target="_blank" rel="noreferrer" aria-label={label} title={featured ? `${label} — recomendado` : label}>
+          {socialLinks.map(({ label, href, rel, brand, gunsLogo, featured }) => (
+            <a key={label} className={featured ? "is-featured" : undefined} href={href} target="_blank" rel={rel ?? "noreferrer"} aria-label={label} title={featured ? `${label} — recomendado` : label}>
               {gunsLogo ? <GunsLolLogo size={15} /> : brand ? <OfficialBrandIcon brand={brand} size={15} /> : null}
               <span>{label}</span>
             </a>
