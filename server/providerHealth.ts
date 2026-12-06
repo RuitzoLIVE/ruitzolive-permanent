@@ -108,6 +108,13 @@ function definitions(): ProviderDefinition[] {
       unavailableDetail: "Faltan los datos de acceso de Twitch.",
     },
     {
+      id: "kick",
+      name: "Acceso con Kick",
+      configured: Boolean(ENV.kickOAuthClientId && ENV.kickOAuthClientSecret),
+      url: "https://api.kick.com/public/v1/users",
+      unavailableDetail: "Faltan los datos de acceso de Kick.",
+    },
+    {
       id: "spotify",
       name: "Spotify",
       configured: Boolean(ENV.spotifyClientId && ENV.spotifyClientSecret),

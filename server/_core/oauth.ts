@@ -7,6 +7,7 @@ import { sdk } from "./sdk";
 import { registerGoogleOAuthRoutes } from "./googleOAuth";
 import { registerDiscordOAuthRoutes } from "./discordOAuth";
 import { registerTwitchOAuthRoutes } from "./twitchOAuth";
+import { registerKickOAuthRoutes } from "./kickOAuth";
 import { registerSpotifyOAuthRoutes } from "../spotifyOAuth";
 import { ENV } from "./env";
 
@@ -38,6 +39,7 @@ export function registerOAuthRoutes(app: Express) {
   registerGoogleOAuthRoutes(app);
   registerDiscordOAuthRoutes(app);
   registerTwitchOAuthRoutes(app);
+  registerKickOAuthRoutes(app);
   registerSpotifyOAuthRoutes(app);
   app.get("/api/oauth/callback", async (req: Request, res: Response) => {
     const code = getQueryParam(req, "code");

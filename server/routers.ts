@@ -58,11 +58,11 @@ const profileImageInput = z.object({
   kind: z.enum(["avatar", "banner"]),
   dataUrl: z.string().min(32).max(3_000_000),
 });
-const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "twitch", "gravatar", "custom"]) });
+const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "twitch", "kick", "gravatar", "custom"]) });
 const profileSaveInput = z.object({
   displayName: z.string().trim().max(100).optional(),
   nickname: z.string().trim().max(60).optional(),
-  avatarSource: z.enum(["google", "discord", "twitch", "gravatar", "custom"]).nullable().optional(),
+  avatarSource: z.enum(["google", "discord", "twitch", "kick", "gravatar", "custom"]).nullable().optional(),
   discordAvatarDecorationEnabled: z.boolean().optional(),
 });
 function decodeProfileImage(dataUrl: string) {
@@ -241,7 +241,7 @@ const lastfmRouter = router({
 async function buildSiteStatus(providerOptions: { maxAgeMs?: number } = {}) {
   const checkedAt = new Date().toISOString();
   const providers = await getProviderHealth(providerOptions);
-  const authenticationProviders = providers.filter(provider => ["google", "discord", "twitch"].includes(provider.id));
+  const authenticationProviders = providers.filter(provider => ["google", "discord", "twitch", "kick"].includes(provider.id));
   const authentication = authenticationProviders.every(provider => provider.status === "operational")
     ? "operational" as const
     : authenticationProviders.some(provider => provider.status === "unavailable")
@@ -355,7 +355,7 @@ export const appRouter = router({
       await assertAvatarSourceAvailable(profile, input.source);
       return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
     }),
-    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch", "spotify"]) })).mutation(async ({ ctx, input }) => {
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch", "kick", "spotify"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),

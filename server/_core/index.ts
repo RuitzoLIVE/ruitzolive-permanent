@@ -48,7 +48,7 @@ async function startServer() {
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'self'",
-        "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://accounts.spotify.com",
+        "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://id.kick.com https://accounts.spotify.com",
         `script-src 'self'${isDevelopment ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",

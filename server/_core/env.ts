@@ -14,6 +14,8 @@ export const ENV = {
   discordOAuthClientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET ?? "",
   twitchOAuthClientId: process.env.TWITCH_OAUTH_CLIENT_ID ?? "",
   twitchOAuthClientSecret: process.env.TWITCH_OAUTH_CLIENT_SECRET ?? "",
+  kickOAuthClientId: process.env.KICK_OAUTH_CLIENT_ID ?? "",
+  kickOAuthClientSecret: process.env.KICK_OAUTH_CLIENT_SECRET ?? "",
   xOAuthClientId: process.env.X_OAUTH_CLIENT_ID ?? "",
   xOAuthClientSecret: process.env.X_OAUTH_CLIENT_SECRET ?? "",
   spotifyClientId: process.env.SPOTIFY_CLIENT_ID ?? "",

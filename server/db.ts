@@ -233,7 +233,7 @@ export async function getAccountProfile(userOpenId: string) {
   if (!user) return undefined;
   const identities = await getAccountIdentities(userOpenId);
   const providerAvatarUrl = identities.find(identity => Boolean(identity.providerAvatarUrl))?.providerAvatarUrl ?? null;
-  const selectedProviderIdentity = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch"
+  const selectedProviderIdentity = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch" || user.avatarSource === "kick"
     ? identities.find(identity => identity.provider === user.avatarSource) ?? null
     : null;
   const selectedProviderAvatar = selectedProviderIdentity?.providerAvatarUrl ?? null;
@@ -264,11 +264,11 @@ export async function getAccountProfile(userOpenId: string) {
     avatarSource,
     avatarDecorationUrl,
     availableAvatarSources: identities
-      .filter(identity => (identity.provider === "google" || identity.provider === "discord" || identity.provider === "twitch")
+      .filter(identity => (identity.provider === "google" || identity.provider === "discord" || identity.provider === "twitch" || identity.provider === "kick")
         && (Boolean(identity.providerAvatarUrl) || identity.provider === "discord"))
       .map(identity => ({
         provider: identity.provider,
-        label: identity.provider === "google" ? "Google" : identity.provider === "discord" ? "Discord" : "Twitch",
+        label: identity.provider === "google" ? "Google" : identity.provider === "discord" ? "Discord" : identity.provider === "twitch" ? "Twitch" : "Kick",
         avatarUrl: identity.providerAvatarUrl ?? null,
         avatarDecorationUrl: identity.provider === "discord" ? identity.providerAvatarDecorationUrl : null,
         needsAvatarRefresh: identity.provider === "discord" && !identity.providerAvatarUrl,

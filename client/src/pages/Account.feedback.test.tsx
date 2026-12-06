@@ -96,7 +96,7 @@ describe("confirmación temporal de guardado de perfil", () => {
 
     expect(screen.getByText("Vinculada")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desvincular cuenta de Google" })).toBeTruthy();
-    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(3);
+    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(4);
   });
 
   it("muestra una alerta visual de éxito después de vincular Spotify", () => {
