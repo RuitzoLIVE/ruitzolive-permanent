@@ -8,6 +8,10 @@ function asString(value: unknown) {
   return typeof value === "string" ? value : "";
 }
 
+function mediaUrl(value: unknown) {
+  return typeof value === "object" && value !== null && "url" in value ? asString((value as { url?: unknown }).url) : asString(value);
+}
+
 function allowedUrl(value: unknown, hosts: string[]) {
   const candidate = asString(value);
   try {
@@ -57,11 +61,11 @@ async function searchKlipy(query: string): Promise<GifItem[]> {
   if (payload.result !== true) throw new Error("KLIPY no devolvió resultados válidos.");
   const data = Array.isArray((payload.data as any)?.data) ? (payload.data as any).data : [];
   return data.flatMap((item: any) => {
-    const previewUrl = allowedUrl(item?.file?.sm?.webp ?? item?.file?.sm?.gif ?? item?.file?.xs?.webp, ["klipy.com"]);
-    const mediaUrl = allowedUrl(item?.file?.md?.webp ?? item?.file?.md?.gif ?? item?.file?.sm?.webp, ["klipy.com"]);
+    const previewUrl = allowedUrl(mediaUrl(item?.file?.sm?.webp) || mediaUrl(item?.file?.sm?.gif) || mediaUrl(item?.file?.xs?.webp), ["klipy.com"]);
+    const fullMediaUrl = allowedUrl(mediaUrl(item?.file?.md?.webp) || mediaUrl(item?.file?.md?.gif) || mediaUrl(item?.file?.sm?.webp), ["klipy.com"]);
     const id = asString(item?.slug) || (item?.id !== undefined ? String(item.id) : "");
-    if (!id || !previewUrl || !mediaUrl) return [];
-    return [{ id, provider: "klipy" as const, title: asString(item?.title) || "GIF de KLIPY", previewUrl, mediaUrl, attributionUrl: `https://klipy.com/gifs/${encodeURIComponent(asString(item?.slug) || id)}` }];
+    if (!id || !previewUrl || !fullMediaUrl) return [];
+    return [{ id, provider: "klipy" as const, title: asString(item?.title) || "GIF de KLIPY", previewUrl, mediaUrl: fullMediaUrl, attributionUrl: `https://klipy.com/gifs/${encodeURIComponent(asString(item?.slug) || id)}` }];
   });
 }
 
