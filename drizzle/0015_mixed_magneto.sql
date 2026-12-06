@@ -1,0 +1,1 @@
+ALTER TABLE `community_comments` ADD `parentId` int;

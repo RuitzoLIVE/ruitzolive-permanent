@@ -301,9 +301,15 @@ const spotifyRouter = router({
 const communityRouter = router({
   comments: publicProcedure.query(({ ctx }) => getCommunityComments(ctx.user?.openId)),
   addComment: protectedProcedure
-    .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres.") }))
+    .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional() }))
     .mutation(async ({ ctx, input }) => {
-      await createCommunityComment(ctx.user.openId, input.body);
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId);
+      return { success: true } as const;
+    }),
+  replyComment: protectedProcedure
+    .input(z.object({ parentId: z.number().int().positive(), body: z.string().trim().min(1, "Escribe una respuesta.").max(1000, "La respuesta no puede superar 1000 caracteres.") }))
+    .mutation(async ({ ctx, input }) => {
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId);
       return { success: true } as const;
     }),
   updateComment: protectedProcedure

@@ -62,6 +62,7 @@ export const siteVisitCounter = mysqlTable("site_visit_counter", {
 export const communityComments = mysqlTable("community_comments", {
   id: int("id").autoincrement().primaryKey(),
   authorOpenId: varchar("authorOpenId", { length: 64 }).notNull(),
+  parentId: int("parentId"),
   body: varchar("body", { length: 1000 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

@@ -129,6 +129,7 @@ export async function getCommunityComments(viewerOpenId?: string) {
   const rows = await db.select({
     id: communityComments.id,
     authorOpenId: communityComments.authorOpenId,
+    parentId: communityComments.parentId,
     body: communityComments.body,
     createdAt: communityComments.createdAt,
     author: {
@@ -145,10 +146,14 @@ export async function getCommunityComments(viewerOpenId?: string) {
   return rows.map(({ authorOpenId, ...comment }) => ({ ...comment, isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId) }));
 }
 
-export async function createCommunityComment(authorOpenId: string, body: string) {
+export async function createCommunityComment(authorOpenId: string, body: string, parentId?: number) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
-  await db.insert(communityComments).values({ authorOpenId, body });
+  if (parentId) {
+    const parent = await db.select({ id: communityComments.id }).from(communityComments).where(eq(communityComments.id, parentId)).limit(1);
+    if (!parent[0]) throw new Error("COMMENT_PARENT_NOT_FOUND");
+  }
+  await db.insert(communityComments).values({ authorOpenId, body, parentId: parentId ?? null });
 }
 
 export async function updateCommunityComment(id: number, authorOpenId: string, body: string): Promise<boolean> {
@@ -163,9 +168,16 @@ export async function updateCommunityComment(id: number, authorOpenId: string, b
 export async function deleteCommunityComment(id: number, authorOpenId: string): Promise<boolean> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
-  const result = await db.delete(communityComments)
-    .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
-  return result[0]?.affectedRows > 0;
+  return db.transaction(async tx => {
+    const ownedComment = await tx.select({ id: communityComments.id })
+      .from(communityComments)
+      .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)))
+      .limit(1);
+    if (!ownedComment[0]) return false;
+    await tx.update(communityComments).set({ parentId: null }).where(eq(communityComments.parentId, id));
+    const result = await tx.delete(communityComments).where(eq(communityComments.id, id));
+    return result[0]?.affectedRows > 0;
+  });
 }
 
 export async function createAuthSession(input: { jti: string; userOpenId: string; expiresAt: Date }): Promise<void> {

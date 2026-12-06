@@ -40,6 +40,7 @@ describe("Status public page inventory", () => {
     expect(titles).toContain("Mensajes de autenticación claros");
     expect(new Set(titles).size).toBe(titles.length);
     expect(siteNews.map(item => item.title)).toContain("Acceso público con Kick");
+    expect(siteNews.map(item => item.title)).toContain("Hilos de conversación en Comunidad");
     expect(siteNews.map(item => item.title)).toContain("Gestión de comentarios propios");
     expect(siteNews.map(item => item.title)).not.toContain("Avisos Discord estructurados");
     expect(siteNews.map(item => item.title)).toContain("Cuentas vinculadas más claras");

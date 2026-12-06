@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Check, MessageCircle, Pencil, Send, Trash2, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle, MoreHorizontal, Pencil, Reply, Send, Trash2, UserRound, X } from "lucide-react";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
@@ -16,6 +16,15 @@ function getAuthorName(author: { displayName: string | null; nickname: string | 
   return author.nickname || author.displayName || author.name || "Miembro de la comunidad";
 }
 
+type CommunityComment = {
+  id: number;
+  parentId: number | null;
+  body: string;
+  createdAt: Date | string;
+  isOwner: boolean;
+  author: { displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
+};
+
 export default function Community() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const comments = trpc.community.comments.useQuery();
@@ -27,6 +36,15 @@ export default function Community() {
       await utils.community.comments.invalidate();
     },
     onError: error => setFeedback({ type: "error", text: error.message || "No se pudo publicar el comentario." }),
+  });
+  const replyComment = trpc.community.replyComment.useMutation({
+    onSuccess: async () => {
+      setReplyingTo(null);
+      setReplyBody("");
+      setFeedback({ type: "success", text: "Respuesta publicada en el hilo." });
+      await utils.community.comments.invalidate();
+    },
+    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo publicar la respuesta." }),
   });
   const updateComment = trpc.community.updateComment.useMutation({
     onSuccess: async () => {
@@ -45,8 +63,11 @@ export default function Community() {
     onError: error => setFeedback({ type: "error", text: error.message || "No se pudo eliminar el comentario." }),
   });
   const [body, setBody] = useState("");
+  const [replyingTo, setReplyingTo] = useState<number | null>(null);
+  const [replyBody, setReplyBody] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingBody, setEditingBody] = useState("");
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -61,6 +82,8 @@ export default function Community() {
 
   const beginEditing = (id: number, currentBody: string) => {
     setFeedback(null);
+    setOpenMenuId(null);
+    setReplyingTo(null);
     setEditingId(id);
     setEditingBody(currentBody);
   };
@@ -79,8 +102,30 @@ export default function Community() {
 
   const confirmDelete = (id: number) => {
     if (!window.confirm("¿Eliminar este comentario? Esta acción no se puede deshacer.")) return;
+    setOpenMenuId(null);
     setFeedback(null);
     deleteComment.mutate({ id });
+  };
+
+  const beginReply = (id: number) => {
+    setFeedback(null);
+    setOpenMenuId(null);
+    setEditingId(null);
+    setEditingBody("");
+    setReplyingTo(id);
+    setReplyBody("");
+  };
+
+  const cancelReply = () => {
+    setReplyingTo(null);
+    setReplyBody("");
+  };
+
+  const submitReply = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (replyingTo === null || !replyBody.trim()) return;
+    setFeedback(null);
+    replyComment.mutate({ parentId: replyingTo, body: replyBody });
   };
 
   return (
@@ -118,28 +163,45 @@ export default function Community() {
           {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}
           {comments.data && comments.data.length > 0 && (
             <div className="community-list">
-              {comments.data.map(comment => (
-                <article className="community-comment" key={comment.id}>
-                  <div className="community-comment__avatar">
-                    {comment.author.avatarUrl ? <img src={comment.author.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}
-                  </div>
-                  <div className="community-comment__body">
-                    <div className="community-comment__meta"><strong>{getAuthorName(comment.author)}</strong><time dateTime={new Date(comment.createdAt).toISOString()}>{formatCommentDate(comment.createdAt)}</time></div>
-                    {editingId === comment.id ? (
-                      <form className="community-comment__edit" onSubmit={submitEdit}>
-                        <label className="sr-only" htmlFor={`community-edit-${comment.id}`}>Editar comentario</label>
-                        <textarea id={`community-edit-${comment.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required />
-                        <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
-                      </form>
-                    ) : (
-                      <>
-                        <p>{comment.body}</p>
-                        {isAuthenticated && comment.isOwner && <div className="community-comment__actions"><button className="community-comment__action" type="button" onClick={() => beginEditing(comment.id, comment.body)}><Pencil size={14} /> Editar</button><button className="community-comment__action community-comment__action--danger" type="button" onClick={() => confirmDelete(comment.id)} disabled={deleteComment.isPending}><Trash2 size={14} /> {deleteComment.isPending ? "Eliminando…" : "Eliminar"}</button></div>}
-                      </>
-                    )}
-                  </div>
-                </article>
-              ))}
+              {(comments.data as CommunityComment[]).filter(comment => comment.parentId === null).map(comment => {
+                const renderComment = (current: CommunityComment, depth = 0): React.ReactNode => {
+                  const replies = (comments.data as CommunityComment[]).filter(reply => reply.parentId === current.id);
+                  return (
+                    <React.Fragment key={current.id}>
+                      <article className={`community-comment${depth > 0 ? " community-comment--reply" : ""}`}>
+                        <div className="community-comment__avatar">
+                          {current.author.avatarUrl ? <img src={current.author.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}
+                        </div>
+                        <div className="community-comment__body">
+                          <div className="community-comment__meta"><strong>{getAuthorName(current.author)}</strong><time dateTime={new Date(current.createdAt).toISOString()}>{formatCommentDate(current.createdAt)}</time></div>
+                          {isAuthenticated && <div className="community-comment__menu-wrap">
+                            <button className="community-comment__menu-trigger" type="button" aria-label={`Opciones del comentario de ${getAuthorName(current.author)}`} aria-haspopup="menu" aria-expanded={openMenuId === current.id} onClick={() => setOpenMenuId(openMenuId === current.id ? null : current.id)}><MoreHorizontal size={20} /></button>
+                            {openMenuId === current.id && <div className="community-comment__menu" role="menu">
+                              <button type="button" role="menuitem" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>
+                              {current.isOwner && <button type="button" role="menuitem" onClick={() => beginEditing(current.id, current.body)}><Pencil size={14} /> Editar</button>}
+                              {current.isOwner && <button className="community-comment__menu-danger" type="button" role="menuitem" onClick={() => confirmDelete(current.id)} disabled={deleteComment.isPending}><Trash2 size={14} /> Eliminar</button>}
+                            </div>}
+                          </div>}
+                          {editingId === current.id ? (
+                            <form className="community-comment__edit" onSubmit={submitEdit}>
+                              <label className="sr-only" htmlFor={`community-edit-${current.id}`}>Editar comentario</label>
+                              <textarea id={`community-edit-${current.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required />
+                              <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
+                            </form>
+                          ) : <p>{current.body}</p>}
+                          {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
+                            <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
+                            <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required />
+                            <div className="community-comment__edit-footer"><span>{replyBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelReply} disabled={replyComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={replyComment.isPending || !replyBody.trim()}><Reply size={14} /> {replyComment.isPending ? "Publicando…" : "Responder"}</button></div></div>
+                          </form>}
+                        </div>
+                      </article>
+                      {replies.length > 0 && <div className="community-comment__replies">{replies.map(reply => renderComment(reply, depth + 1))}</div>}
+                    </React.Fragment>
+                  );
+                };
+                return renderComment(comment);
+              })}
             </div>
           )}
         </section>

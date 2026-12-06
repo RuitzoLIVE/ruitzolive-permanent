@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@/const", () => ({ startLogin: vi.fn() }));
 const communityState = vi.hoisted(() => ({
@@ -17,6 +19,7 @@ vi.mock("@/lib/trpc", () => ({
     community: {
       comments: { useQuery: () => ({ data: communityState.comments, isLoading: false, isError: false }) },
       addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      replyComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       updateComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       deleteComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
@@ -26,6 +29,12 @@ vi.mock("@/lib/trpc", () => ({
 import Community from "./Community";
 
 describe("Community page", () => {
+  afterEach(() => {
+    cleanup();
+    communityState.auth = { user: null, loading: false, isAuthenticated: false };
+    communityState.comments = [];
+  });
+
   it("renders a public conversation and asks visitors to authenticate before commenting", () => {
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
@@ -41,6 +50,7 @@ describe("Community page", () => {
     communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
     communityState.comments = [{
       id: 7,
+      parentId: null,
       body: "Mi comentario",
       createdAt: new Date("2026-12-06T10:00:00.000Z"),
       isOwner: true,
@@ -48,8 +58,31 @@ describe("Community page", () => {
     }];
     const markup = renderToStaticMarkup(<Community />);
 
-    expect(markup).toContain("Editar");
-    expect(markup).toContain("Eliminar");
+    expect(markup).toContain('aria-label="Opciones del comentario de Ruitzo"');
     expect(markup).toContain("Mi comentario");
+  });
+
+  it("opens the floating menu with reply and owner actions", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.comments = [{ id: 7, parentId: null, body: "Mi comentario", createdAt: new Date(), isOwner: true, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];
+    render(<Community />);
+
+    fireEvent.click(screen.getByRole("button", { name: /opciones del comentario/i }));
+    expect(screen.getByRole("menuitem", { name: "Responder" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Editar" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeTruthy();
+  });
+
+  it("renders replies inside their parent thread", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.comments = [
+      { id: 7, parentId: null, body: "Comentario principal", createdAt: new Date(), isOwner: true, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } },
+      { id: 8, parentId: 7, body: "Respuesta anidada", createdAt: new Date(), isOwner: false, author: { displayName: "Otra persona", nickname: null, name: null, avatarUrl: null } },
+    ];
+    const markup = renderToStaticMarkup(<Community />);
+
+    expect(markup).toContain("Comentario principal");
+    expect(markup).toContain("Respuesta anidada");
+    expect(markup).toContain("community-comment--reply");
   });
 });
