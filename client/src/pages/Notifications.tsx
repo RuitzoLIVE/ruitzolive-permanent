@@ -5,7 +5,6 @@ import { Link } from "wouter";
 import BrandMark from "@/components/BrandMark";
 import SiteFooter from "@/components/SiteFooter";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
 
 type NotificationFilter = "all" | "unread" | "reply" | "mention";

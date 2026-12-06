@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/const", () => ({ startLogin: vi.fn() }));
 const communityState = vi.hoisted(() => ({
   auth: { user: null as unknown, loading: false, isAuthenticated: false },
   comments: [] as Array<any>,
@@ -71,6 +70,7 @@ describe("Community page", () => {
     expect(markup).toContain('id="community-main"');
     expect(markup).toContain("Todavía no hay comentarios");
     expect(markup).toContain("Inicia sesión con cualquiera de los métodos disponibles");
+    expect(markup).toContain('href="/login"');
     expect(markup).not.toContain('id="community-comment"');
   });
 
