@@ -15,7 +15,7 @@ describe("Home mobile navigation", () => {
     window.sessionStorage.clear();
   });
 
-  it("opens the mobile menu and keeps the exclusive notification access next to it", () => {
+  it("opens the mobile menu y mantiene el acceso al blog", () => {
     render(<ThemeProvider><Home /></ThemeProvider>);
     const navigation = screen.getByRole("navigation", { name: "Navegación principal" });
     const menuButton = screen.getByRole("button", { name: /menú/i });
@@ -27,21 +27,15 @@ describe("Home mobile navigation", () => {
     expect(navigation.classList.contains("is-open")).toBe(true);
     expect(screen.getByRole("link", { name: "Abrir inicio de sesión" }).getAttribute("href")).toBe("/login");
     expect(screen.getByRole("button", { name: /apariencia/i })).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Abrir notificaciones de contenido" }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getAllByRole("link", { name: "Blog" }).some(link => link.getAttribute("href") === "/blog")).toBe(true);
     expect(navigation.querySelector('a[href="/api/auth/google/start"]')).toBeNull();
     expect(navigation.querySelector('a[href="/api/auth/discord/start"]')).toBeNull();
   });
 
-  it("opens the actual latest-content notice from the dedicated button", () => {
+  it("no muestra un panel separado para contenido nuevo", () => {
     render(<ThemeProvider><Home /></ThemeProvider>);
-
-    const notificationsButton = screen.getByRole("button", { name: "Abrir notificaciones de contenido" });
-    fireEvent.click(notificationsButton);
-
-    expect(notificationsButton.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("dialog", { name: "Notificaciones" })).not.toBeNull();
-    expect(screen.getByText("CONTENIDO NUEVO")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Ver" }).getAttribute("href")).toContain("NuevoFotodePerfildeIG");
+    expect(screen.queryByRole("button", { name: "Abrir notificaciones de contenido" })).toBeNull();
+    expect(screen.queryByText("CONTENIDO NUEVO")).toBeNull();
   });
 
   it("updates the profile toggle immediately when the saved avatar and decoration change", () => {

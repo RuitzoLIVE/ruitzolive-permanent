@@ -15,18 +15,16 @@ vi.mock("wouter", () => ({
 describe("exclusive content notifications", () => {
   afterEach(() => cleanup());
 
-  it("keeps the horizontal content notice out of the archive header", () => {
+  it("retira el aviso público de contenido nuevo del archivo", () => {
     render(<Home />);
     expect(screen.queryByText("CONTENIDO NUEVO EN EL ARCHIVO")).toBeNull();
+    expect(screen.queryByText("CONTENIDO NUEVO")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("exposes the real latest archive notice only through the bell control", () => {
+  it("mantiene el blog como destino de las publicaciones", () => {
     render(<Home />);
-    fireEvent.click(screen.getByRole("button", { name: "Abrir notificaciones de contenido" }));
-    const panel = screen.getByRole("dialog", { name: "Notificaciones" });
-    expect(panel.textContent).toContain("CONTENIDO NUEVO");
-    expect(panel.textContent).toContain(":v");
-    expect(panel.querySelector('a[href="https://ruitzolive.blogspot.com/2026/03/NuevoFotodePerfildeIG.html"]')).not.toBeNull();
+    expect(screen.getAllByRole("link", { name: "Blog" }).some(link => link.getAttribute("href") === "/blog")).toBe(true);
+    expect(screen.queryByRole("button", { name: "Abrir notificaciones de contenido" })).toBeNull();
   });
 });
