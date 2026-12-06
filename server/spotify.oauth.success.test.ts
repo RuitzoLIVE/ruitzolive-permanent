@@ -155,7 +155,7 @@ describe("Spotify OAuth callback", () => {
 
     const location = new URL(res.redirectLocation!);
     expect(location.hostname).toBe("accounts.spotify.com");
-    expect(location.searchParams.get("scope")).toBe("playlist-read-private user-read-private");
+    expect(location.searchParams.get("scope")).toBe("playlist-read-private user-read-private user-read-currently-playing user-read-recently-played");
   });
 
   it("does not replace the catalog token when the authorized Spotify profile is different", async () => {

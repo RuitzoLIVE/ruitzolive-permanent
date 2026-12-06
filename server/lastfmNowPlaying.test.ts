@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getNowPlaying, normaliseNowPlayingPayload } from "./lastfmNowPlaying";
+import { getNowPlaying, normaliseNowPlayingPayload, normaliseSpotifyPayload } from "./lastfmNowPlaying";
 
 describe("Last.fm Now Playing", () => {
   it("normaliza una pista activa y conserva solo enlaces HTTPS", () => {
@@ -56,5 +56,22 @@ describe("Last.fm Now Playing", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("normaliza Spotify y no repite la pista activa en recientes", () => {
+    const result = normaliseSpotifyPayload(
+      { item: { name: "Signal", artists: [{ name: "Ruitzo", external_urls: { spotify: "https://open.spotify.com/artist/artist" } }], album: { name: "Night Drive", images: [{ url: "https://i.scdn.co/image/cover" }] }, external_urls: { spotify: "https://open.spotify.com/track/active" } } },
+      { items: [
+        { played_at: "2026-12-06T16:00:00.000Z", track: { name: "Signal", artists: [{ name: "Ruitzo" }], album: { name: "Night Drive" } } },
+        { played_at: "2026-12-06T15:00:00.000Z", track: { name: "Older", artists: [{ name: "Artist" }], album: { name: "Album" }, external_urls: { spotify: "https://open.spotify.com/track/older" } } },
+      ] },
+    );
+    expect(result).toMatchObject({ status: "playing", source: "spotify", track: { title: "Signal", artist: "Ruitzo" } });
+    expect(result.recentTracks.map(track => track.title)).toEqual(["Older"]);
+  });
+
+  it("rechaza enlaces que no sean del dominio público de Spotify", () => {
+    const result = normaliseSpotifyPayload(null, { items: [{ track: { name: "Safe", artists: [{ name: "Artist" }], external_urls: { spotify: "https://evil.example/track" } } }] });
+    expect(result.recentTracks[0]?.trackUrl).toBeUndefined();
   });
 });

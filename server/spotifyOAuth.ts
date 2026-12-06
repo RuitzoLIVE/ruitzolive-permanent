@@ -14,7 +14,7 @@ const CALLBACK_PATH = "/api/auth/spotify/callback";
 const LINK_MODE = "link";
 const LOGIN_MODE = "login";
 const LINK_SCOPES = "user-read-private user-read-email";
-const CATALOG_SCOPES = "playlist-read-private user-read-private";
+const CATALOG_SCOPES = "playlist-read-private user-read-private user-read-currently-playing user-read-recently-played";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const AUTH_URL = "https://accounts.spotify.com/authorize";
 

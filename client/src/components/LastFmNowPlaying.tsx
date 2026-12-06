@@ -4,8 +4,8 @@ import { AlertTriangle, CalendarDays, Disc3, ExternalLink, Radio, RefreshCw, Sig
 type Track = { title: string; artist: string; album?: string; artworkUrl?: string; trackUrl?: string; artistUrl?: string };
 type RecentTrack = Track & { playedAt?: string; isNowPlaying?: boolean };
 type PanelState =
-  | { status: "playing"; track: Track; recentTracks: RecentTrack[]; checkedAt: string }
-  | { status: "idle"; recentTracks: RecentTrack[]; checkedAt: string }
+  | { status: "playing"; track: Track; recentTracks: RecentTrack[]; checkedAt: string; source?: "spotify" | "lastfm" }
+  | { status: "idle"; recentTracks: RecentTrack[]; checkedAt: string; source?: "spotify" | "lastfm" }
   | { status: "error"; message: string };
 
 type Props = { endpoint?: string; username?: string; tagUrl?: string; refreshMs?: number };
@@ -63,6 +63,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
   const track = state?.status === "playing" ? state.track : undefined;
   const recentTracks = state && state.status !== "error" ? state.recentTracks.filter(item => !item.isNowPlaying) : [];
   const error = state?.status === "error";
+  const sourceLabel = state?.status !== "error" && state?.source === "spotify" ? "SPOTIFY" : "LAST.FM";
 
   useEffect(() => {
     const keys = recentTracks.map(recentTrackKey);
@@ -76,7 +77,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
       <div className="lastfm-now-playing__ambient" aria-hidden="true" />
       <section className="lastfm-now-playing__frame" aria-label="Reproductor de Last.fm">
         <header className="lastfm-now-playing__header">
-          <span className="lastfm-now-playing__terminal">[ LAST.FM // {username.toUpperCase()} ]</span>
+          <span className="lastfm-now-playing__terminal">[ {sourceLabel} // {username.toUpperCase()} ]</span>
           <span className="lastfm-now-playing__status"><i className={refreshing ? "is-refreshing" : ""} /> {refreshing ? "SINCRONIZANDO" : "SEÑAL EN LÍNEA"} <b>//</b> {Math.round(refreshMs / 1000)}S</span>
         </header>
         <div className="lastfm-now-playing__rule" aria-hidden="true" />
@@ -126,7 +127,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
           )}
         </section>
 
-        <footer className="lastfm-now-playing__footer"><a href={tagUrl} target="_blank" rel="noreferrer">[ Explorar Ruitzo-approved <ExternalLink size={14} /> ]</a><p><AlertTriangle size={11} /> DATOS DE ESCUCHA: LAST.FM / {username.toUpperCase()}</p></footer>
+        <footer className="lastfm-now-playing__footer"><a href={tagUrl} target="_blank" rel="noreferrer">[ Explorar Ruitzo-approved <ExternalLink size={14} /> ]</a><p><AlertTriangle size={11} /> DATOS DE ESCUCHA: {sourceLabel} / {username.toUpperCase()}</p></footer>
       </section>
     </div>
   );

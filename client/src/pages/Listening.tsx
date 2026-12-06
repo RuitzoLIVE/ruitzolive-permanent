@@ -57,7 +57,7 @@ export default function Listening() {
           <div className="listening-stage__intro">
             <div className="section-kicker"><span className="register-dot" /> 01 / SEÑAL ABIERTA</div>
             <h2 id="recent-title">Reproducción reciente</h2>
-            <p>El widget conserva el usuario de Last.fm <strong>Ruitzo</strong> y se actualiza desde su servicio público de actividad reciente.</p>
+            <p>La señal prioriza Spotify para <strong>Ruitzo</strong> y conserva Last.fm como respaldo público cuando Spotify no confirma actividad.</p>
           </div>
 
           <LastFmNowPlaying endpoint="/api/now-playing" username="Ruitzo" tagUrl={tagUrl} refreshMs={30_000} />
@@ -138,7 +138,7 @@ export default function Listening() {
 
         <section className="listening-note" aria-label="Nota de integración">
           <span className="listening-note__number">03</span>
-          <p>La integración usa la API oficial de Last.fm desde el servidor. La API key permanece privada y los periodos corresponden a semana (7 días), mes (1 mes) y año (12 meses).</p>
+          <p>La señal musical se consulta desde el servidor: Spotify tiene prioridad y Last.fm funciona como respaldo. Los tokens y claves permanecen privados; las estadísticas corresponden a Last.fm.</p>
         </section>
       </main>
 
