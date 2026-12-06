@@ -174,4 +174,23 @@ describe("Community page", () => {
     expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText(/Disqus está listo para configurarse|Cargando comentarios de Disqus/)).toBeTruthy();
   });
+
+  it("can switch to Remark42 without showing the site composer and persists the choice", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    render(<Community />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remark42" }));
+    expect(screen.getByRole("button", { name: "Remark42" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByLabelText("Comentario")).toBeNull();
+    expect(screen.getByText(/Remark42 está preparado para conectarse|Cargando comentarios de Remark42/)).toBeTruthy();
+    expect(localStorage.getItem("ruitzo-community-comment-mode")).toBe("remark42");
+  });
+
+  it("restores Remark42 as the persisted provider", () => {
+    localStorage.setItem("ruitzo-community-comment-mode", "remark42");
+    render(<Community />);
+
+    expect(screen.getByRole("button", { name: "Remark42" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(/Remark42 está preparado para conectarse|Cargando comentarios de Remark42/)).toBeTruthy();
+  });
 });

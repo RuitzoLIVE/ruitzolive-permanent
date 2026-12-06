@@ -12,6 +12,17 @@ import { registerDomainVerificationRoutes } from "../domainVerification";
 import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
 
+const remark42Origin = (() => {
+  const configured = process.env.VITE_REMARK42_HOST?.trim();
+  if (!configured) return "";
+  try {
+    const parsed = new URL(configured);
+    return parsed.protocol === "https:" && parsed.pathname === "" && !parsed.search && !parsed.hash ? parsed.origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
@@ -50,13 +61,13 @@ async function startServer() {
         "object-src 'none'",
         ...(isWebdevPreview ? [] : ["frame-ancestors 'self'"]),
         "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://id.kick.com https://accounts.spotify.com",
-        `script-src 'self' https://*.disqus.com${isDevelopment ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
+        `script-src 'self' https://*.disqus.com${remark42Origin ? ` ${remark42Origin}` : ""}${isDevelopment ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: blob: https:",
         "media-src 'self' blob: https:",
         `connect-src 'self' https: wss:${isDevelopment ? " ws:" : ""}`,
-        "frame-src 'self' https://*.disqus.com https://*.disquscdn.com https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://livecounts.nl https://livecounts.io https://open.spotify.com",
+        `frame-src 'self' https://*.disqus.com https://*.disquscdn.com${remark42Origin ? ` ${remark42Origin}` : ""} https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://livecounts.nl https://livecounts.io https://open.spotify.com`,
       ].join("; "),
     );
     if (process.env.NODE_ENV === "production") {

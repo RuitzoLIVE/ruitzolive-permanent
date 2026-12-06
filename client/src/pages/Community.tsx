@@ -4,6 +4,7 @@ import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
 import DisqusComments from "@/components/DisqusComments";
+import Remark42Comments from "@/components/Remark42Comments";
 import SiteFooter from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 
@@ -147,8 +148,11 @@ export default function Community() {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [collapsedThreadIds, setCollapsedThreadIds] = useState<Set<number>>(() => new Set());
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [commentMode, setCommentMode] = useState<"site" | "disqus">(() => {
-    try { return localStorage.getItem("ruitzo-community-comment-mode") === "disqus" ? "disqus" : "site"; }
+  const [commentMode, setCommentMode] = useState<"site" | "disqus" | "remark42">(() => {
+    try {
+      const stored = localStorage.getItem("ruitzo-community-comment-mode");
+      return stored === "disqus" || stored === "remark42" ? stored : "site";
+    }
     catch { return "site"; }
   });
 
@@ -273,10 +277,11 @@ export default function Community() {
             <div className="community-comment-mode__options">
               <button type="button" className={commentMode === "site" ? "is-active" : ""} aria-pressed={commentMode === "site"} onClick={() => setCommentMode("site")}>Comentarios del sitio</button>
               <button type="button" className={commentMode === "disqus" ? "is-active" : ""} aria-pressed={commentMode === "disqus"} onClick={() => setCommentMode("disqus")}>Disqus</button>
+              <button type="button" className={commentMode === "remark42" ? "is-active" : ""} aria-pressed={commentMode === "remark42"} onClick={() => setCommentMode("remark42")}>Remark42</button>
             </div>
           </div>
 
-          {commentMode === "disqus" ? <DisqusComments identifier="ruitzolive-comunidad" title="Comunidad — RuitzoLIVE" /> : <>
+          {commentMode === "disqus" ? <DisqusComments identifier="ruitzolive-comunidad" title="Comunidad — RuitzoLIVE" /> : commentMode === "remark42" ? <Remark42Comments identifier="ruitzolive-comunidad" /> : <>
             {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
             {comments.isError && <div className="community-state community-state--error" role="alert">No se pudo cargar la conversación. Inténtalo de nuevo más tarde.</div>}
             {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}
