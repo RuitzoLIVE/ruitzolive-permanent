@@ -3,10 +3,11 @@ import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
 import { parse as parseCookieHeader } from "cookie";
 import { randomUUID } from "node:crypto";
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
+import { getSessionCookieOptions } from "./cookies";
 import { ENV } from "./env";
 import type {
   ExchangeTokenRequest,
@@ -24,6 +25,15 @@ export type SessionPayload = {
   appId: string;
   name: string;
 };
+
+export class LegacySessionError extends Error {
+  readonly code = "LEGACY_SESSION";
+
+  constructor() {
+    super("Legacy session token requires migration");
+    this.name = "LegacySessionError";
+  }
+}
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
@@ -159,6 +169,23 @@ class SDKServer {
     return new TextEncoder().encode(secret);
   }
 
+  private isMissingIssuerError(error: unknown): boolean {
+    if (!error || typeof error !== "object") return false;
+
+    const candidate = error as {
+      code?: unknown;
+      claim?: unknown;
+      message?: unknown;
+    };
+
+    return (
+      candidate.code === "ERR_JWT_CLAIM_VALIDATION_FAILED" &&
+      candidate.claim === "iss" &&
+      typeof candidate.message === "string" &&
+      candidate.message.includes('missing required "iss" claim')
+    );
+  }
+
   /**
    * Create a session token for a Manus user openId
    * @example
@@ -246,9 +273,23 @@ class SDKServer {
         name,
       };
     } catch (error) {
+      if (this.isMissingIssuerError(error)) {
+        throw new LegacySessionError();
+      }
+
       console.warn("[Auth] Session verification failed", String(error));
       return null;
     }
+  }
+
+  private clearSessionCookie(res: Response | undefined, req: Request) {
+    if (!res) return;
+
+    res.clearCookie(COOKIE_NAME, {
+      ...getSessionCookieOptions(req),
+      maxAge: -1,
+    });
+    res.setHeader("X-Session-Migration", "clear-client-session");
   }
 
   async revokeSessionFromRequest(req: Request): Promise<void> {
@@ -297,7 +338,10 @@ class SDKServer {
     } as GetUserInfoWithJwtResponse;
   }
 
-  async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
+  async authenticateRequest(
+    req: Request,
+    res?: Response
+  ): Promise<AuthenticatedUser> {
     // 1. Prefer the session cookie (regular OAuth login).
     const cookies = this.parseCookies(req.headers.cookie);
     let sessionToken = cookies.get(COOKIE_NAME);
@@ -312,7 +356,17 @@ class SDKServer {
       }
     }
 
-    const session = await this.verifySession(sessionToken);
+    let session;
+    try {
+      session = await this.verifySession(sessionToken);
+    } catch (error) {
+      if (error instanceof LegacySessionError) {
+        this.clearSessionCookie(res, req);
+        console.info("[Auth] Legacy session rejected and cleared");
+        throw ForbiddenError("Legacy session requires reauthentication");
+      }
+      throw error;
+    }
 
     if (!session) {
       throw ForbiddenError("Invalid session cookie");

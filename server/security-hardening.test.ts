@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { decodeJwt } from "jose";
-import { SESSION_MAX_AGE_MS } from "../shared/const";
+import { decodeJwt, SignJWT } from "jose";
+import { COOKIE_NAME, SESSION_MAX_AGE_MS } from "../shared/const";
 import * as db from "./db";
-import { sdk } from "./_core/sdk";
+import { LegacySessionError, sdk } from "./_core/sdk";
 import { ENV } from "./_core/env";
 
 describe("local session hardening", () => {
@@ -36,5 +36,61 @@ describe("local session hardening", () => {
     const token = await sdk.createSessionToken("google:revoked", { name: "Revoked User" });
 
     await expect(sdk.verifySession(token)).resolves.toBeNull();
+  });
+
+  it("classifies correctly signed legacy JWTs without iss for migration", async () => {
+    const secret = new TextEncoder().encode(ENV.cookieSecret);
+    const legacyToken = await new SignJWT({
+      openId: "google:legacy-user",
+      appId: ENV.appId,
+      name: "Legacy User",
+    })
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setAudience(ENV.appId)
+      .setExpirationTime("1h")
+      .sign(secret);
+
+    await expect(sdk.verifySession(legacyToken)).rejects.toBeInstanceOf(
+      LegacySessionError
+    );
+  });
+
+  it("clears the legacy cookie and signals the client during request authentication", async () => {
+    const secret = new TextEncoder().encode(ENV.cookieSecret);
+    const legacyToken = await new SignJWT({
+      openId: "google:legacy-request",
+      appId: ENV.appId,
+      name: "Legacy Request",
+    })
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setAudience(ENV.appId)
+      .setExpirationTime("1h")
+      .sign(secret);
+
+    const clearedCookies: Array<{ name: string; options: Record<string, unknown> }> = [];
+    const headers = new Map<string, string>();
+    const req = {
+      protocol: "https",
+      headers: { cookie: `${COOKIE_NAME}=${legacyToken}` },
+    } as any;
+    const res = {
+      clearCookie(name: string, options: Record<string, unknown>) {
+        clearedCookies.push({ name, options });
+      },
+      setHeader(name: string, value: string) {
+        headers.set(name, value);
+      },
+    } as any;
+
+    await expect(sdk.authenticateRequest(req, res)).rejects.toMatchObject({
+      statusCode: 403,
+      message: "Legacy session requires reauthentication",
+    });
+    expect(clearedCookies).toHaveLength(1);
+    expect(clearedCookies[0]).toMatchObject({
+      name: COOKIE_NAME,
+      options: { maxAge: -1, path: "/", secure: true },
+    });
+    expect(headers.get("X-Session-Migration")).toBe("clear-client-session");
   });
 });

@@ -9,6 +9,7 @@ import { startLogin } from "./const";
 import "./index.css";
 
 const queryClient = new QueryClient();
+let loginRedirectInProgress = false;
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
@@ -16,8 +17,14 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   const isUnauthorized = error.message === UNAUTHED_ERR_MSG;
 
-  if (!isUnauthorized) return;
+  if (!isUnauthorized || loginRedirectInProgress) return;
 
+  loginRedirectInProgress = true;
+  try {
+    sessionStorage.removeItem("manus-cookie");
+  } catch {
+    // sessionStorage unavailable
+  }
   startLogin();
 };
 
@@ -66,6 +73,16 @@ const trpcClient = trpc.createClient({
         return globalThis.fetch(input, {
           ...(init ?? {}),
           credentials: "include",
+        }).then(response => {
+          if (response.headers.get("X-Session-Migration") === "clear-client-session") {
+            try {
+              sessionStorage.removeItem("manus-cookie");
+            } catch {
+              // sessionStorage unavailable
+            }
+          }
+
+          return response;
         });
       },
     }),
