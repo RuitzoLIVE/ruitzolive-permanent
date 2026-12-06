@@ -63,10 +63,14 @@ type SevenTvEmote = { name: string; url: string; animated: boolean; provider?: "
 const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"] as const;
 const RECENT_EMOTES_STORAGE_KEY = "ruitzo-community-recent-emotes";
 const MAX_RECENT_EMOTES = 24;
+const PROVIDER_LOGOS = {
+  "7tv": "/manus-storage/public/7tv_734d1bd8.svg",
+  bttv: "/manus-storage/public/bttv_79c68bd5.png",
+  ffz: "/manus-storage/public/ffz_f29d6afd.png",
+} as const;
 
 function ProviderMark({ provider }: { provider: "7tv" | "bttv" | "ffz" }) {
-  const label = provider === "7tv" ? "7" : provider === "bttv" ? "B" : "F";
-  return <span className={`community-provider-mark community-provider-mark--${provider}`} aria-hidden="true">{label}</span>;
+  return <img className={`community-provider-mark community-provider-mark--${provider}`} src={PROVIDER_LOGOS[provider]} alt="" width="18" height="18" loading="lazy" />;
 }
 
 function readRecentEmotes(): SevenTvEmote[] {

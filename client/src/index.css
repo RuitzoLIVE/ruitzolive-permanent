@@ -1384,10 +1384,7 @@ button { cursor: pointer; }
 .community-emote-provider-tabs button { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #b6b2a8; background:transparent; color:var(--ink); font:inherit; font-size:.7rem; cursor:pointer; }
 .community-emote-provider-tabs button:hover, .community-emote-provider-tabs button:focus-visible, .community-emote-provider-tabs button.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
 .community-emote-provider-tabs button:first-child { letter-spacing:.01em; }
-.community-provider-mark { display:inline-grid; width:18px; height:18px; place-items:center; border:1px solid currentColor; border-radius:4px; font-size:11px; font-weight:900; line-height:1; }
-.community-provider-mark--7tv { border-radius:50%; }
-.community-provider-mark--bttv { border-radius:3px; }
-.community-provider-mark--ffz { border-radius:50% 50% 3px 3px; }
+.community-provider-mark { display:block; width:18px; height:18px; flex:0 0 18px; object-fit:contain; border-radius:4px; background:var(--paper); }
 .community-emote-provider-list { display:flex; flex-wrap:wrap; gap:5px; width:100%; }
 .community-channel-emote-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .community-channel-emote-fields label { display:grid; gap:5px; color:#77746d; font-size:.72rem; }

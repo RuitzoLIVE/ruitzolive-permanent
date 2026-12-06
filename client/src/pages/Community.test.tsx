@@ -159,6 +159,9 @@ describe("Community page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Emotes" }));
     expect(document.querySelectorAll(".community-provider-mark")).toHaveLength(3);
+    expect(document.querySelector('img[src="/manus-storage/public/7tv_734d1bd8.svg"]')).toBeTruthy();
+    expect(document.querySelector('img[src="/manus-storage/public/bttv_79c68bd5.png"]')).toBeTruthy();
+    expect(document.querySelector('img[src="/manus-storage/public/ffz_f29d6afd.png"]')).toBeTruthy();
     expect(document.body.innerHTML).not.toContain("favicon.ico");
   });
 
