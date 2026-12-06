@@ -418,8 +418,8 @@ export default function Community() {
                           {editingId === current.id ? (
                             <form className="community-comment__edit" onSubmit={submitEdit}>
                               <label className="sr-only" htmlFor={`community-edit-${current.id}`}>Editar comentario</label>
-                              <textarea id={`community-edit-${current.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required={!editingGif && !editingMedia} />
                               <ComposerTools fieldId={`community-edit-${current.id}`} value={editingBody} onChange={setEditingBody} sevenTvEmotes={emoteCatalog} gif={editingGif} onGifChange={setEditingGif} media={editingMedia} onMediaChange={setEditingMedia} />
+                              <textarea id={`community-edit-${current.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required={!editingGif && !editingMedia} />
                               <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || (!editingBody.trim() && !editingGif && !editingMedia)}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
                             </form>
                           ) : <>{current.body && <p>{renderCommentBody(current.body)}</p>}{current.gif && <CommentGif gif={current.gif} />}{current.media && <CommentMedia media={current.media} />}</>}
@@ -433,8 +433,8 @@ export default function Community() {
                           {editingId !== current.id && (isAuthenticated || replies.length > 0) && <div className="community-comment__thread-actions">{isAuthenticated && <button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>}{replies.length > 0 && <><span className="community-comment__reply-count" aria-label={`${replies.length} ${replies.length === 1 ? "respuesta" : "respuestas"}`}>{replies.length} {replies.length === 1 ? "respuesta" : "respuestas"}</span><button className="community-comment__thread-toggle" type="button" aria-expanded={!collapsedThreadIds.has(current.id)} onClick={() => toggleThread(current.id)}>{collapsedThreadIds.has(current.id) ? <><ChevronDown size={14} /> Mostrar respuestas</> : <><ChevronUp size={14} /> Ocultar respuestas</>}</button></>}</div>}
                           {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
                             <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
-                            <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required={!replyGif && !replyMedia} />
                             <ComposerTools fieldId={`community-reply-${current.id}`} value={replyBody} onChange={setReplyBody} sevenTvEmotes={emoteCatalog} gif={replyGif} onGifChange={setReplyGif} media={replyMedia} onMediaChange={setReplyMedia} />
+                            <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required={!replyGif && !replyMedia} />
                             <div className="community-comment__edit-footer"><span>{replyBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelReply} disabled={replyComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={replyComment.isPending || (!replyBody.trim() && !replyGif && !replyMedia)}><Reply size={14} /> {replyComment.isPending ? "Publicando…" : "Responder"}</button></div></div>
                           </form>}
                         </div>
@@ -459,8 +459,8 @@ export default function Community() {
           {authLoading ? <div className="community-state" role="status">Comprobando tu sesión…</div> : isAuthenticated ? (
             <form className="community-form" onSubmit={submitComment}>
               <label htmlFor="community-comment">Comentario</label>
-              <textarea id="community-comment" value={body} onChange={event => setBody(event.target.value)} maxLength={1000} placeholder="¿Qué te dejó este archivo?" required={!bodyGif && !bodyMedia} />
               <ComposerTools fieldId="community-comment" value={body} onChange={setBody} sevenTvEmotes={emoteCatalog} gif={bodyGif} onGifChange={setBodyGif} media={bodyMedia} onMediaChange={setBodyMedia} />
+              <textarea id="community-comment" value={body} onChange={event => setBody(event.target.value)} maxLength={1000} placeholder="¿Qué te dejó este archivo?" required={!bodyGif && !bodyMedia} />
               <div className="community-form__footer"><span>{body.length}/1000</span><button className="button button--lime" type="submit" disabled={addComment.isPending || (!body.trim() && !bodyGif && !bodyMedia)}>{addComment.isPending ? "Publicando…" : "Publicar comentario"} <Send size={16} /></button></div>
               {feedback && <p className={`community-feedback community-feedback--${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
             </form>

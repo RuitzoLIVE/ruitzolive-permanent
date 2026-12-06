@@ -35,7 +35,7 @@ export default function CommunityMediaPicker({ media, onChange }: { media: Commu
   return <div className="community-media-picker">
     <input ref={inputRef} id={inputId} className="sr-only" type="file" accept={COMMUNITY_MEDIA_ACCEPT} onChange={event => { void chooseFile(event.target.files?.[0]); }} />
     <p className="community-media-picker__help">Máximo: 8 MB para imágenes y GIFs; 25 MB para videos. Formatos: PNG, JPG/JPEG, WebP, GIF, MP4 y WebM. Las imágenes estáticas se optimizan automáticamente antes de subirlas.</p>
-    {!media && <label className="community-media-picker__button" htmlFor={inputId}><ImagePlus size={15} /> Adjuntar multimedia</label>}
+    {!media && <label className="community-media-picker__button" htmlFor={inputId}><ImagePlus size={15} /> Subir archivo</label>}
     {compressing && <div className="community-media-picker__progress" role="status" aria-live="polite"><span className="community-media-picker__status"><Loader2 size={15} className="spin" /> Optimizando imagen…</span></div>}
     {uploading && <div className="community-media-picker__progress" role="status" aria-live="polite"><span className="community-media-picker__status"><Loader2 size={15} className="spin" /> Subiendo al CDN… <strong>{progress}%</strong></span><progress max={100} value={progress} aria-label={`Progreso de subida: ${progress}%`} /></div>}
     {media && <div className="community-media-picker__preview">

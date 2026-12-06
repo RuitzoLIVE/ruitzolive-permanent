@@ -74,6 +74,14 @@ describe("Community page", () => {
     expect(markup).not.toContain('id="community-comment"');
   });
 
+  it("muestra los controles de emotes y subida antes del campo de texto", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    const markup = renderToStaticMarkup(<Community />);
+
+    expect(markup.indexOf('class="community-composer-tools"')).toBeLessThan(markup.indexOf('id="community-comment"'));
+    expect(markup).toContain("Subir archivo");
+  });
+
   it("shows edit and delete controls only for the authenticated user's own comments", () => {
     communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
     communityState.comments = [{
