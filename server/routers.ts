@@ -7,7 +7,6 @@ import { ENV } from "./_core/env";
 import { z } from "zod";
 import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
-import { notifyDiscordAlert } from "./discordAlerts";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
 import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
@@ -66,11 +65,6 @@ const profileSaveInput = z.object({
   avatarSource: z.enum(["google", "discord", "twitch", "gravatar", "custom"]).nullable().optional(),
   discordAvatarDecorationEnabled: z.boolean().optional(),
 });
-const clientAlertInput = z.object({
-  kind: z.enum(["client_render_error", "client_runtime_error", "client_resource_error", "client_trpc_error"]),
-  pathname: z.string().max(240).optional(),
-});
-
 function decodeProfileImage(dataUrl: string) {
   const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!match) throw new Error("UNSUPPORTED_IMAGE");
@@ -312,12 +306,6 @@ export const appRouter = router({
   spotify: spotifyRouter,
   blogger: router({
     posts: publicProcedure.query(({ ctx }) => getBloggerPosts(ctx.req)),
-  }),
-  monitoring: router({
-    reportClientIssue: publicProcedure.input(clientAlertInput).mutation(async ({ input }) => {
-      await notifyDiscordAlert({ source: "client", kind: input.kind, pathname: input.pathname });
-      return { accepted: true as const };
-    }),
   }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),

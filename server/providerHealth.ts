@@ -149,13 +149,6 @@ function definitions(): ProviderDefinition[] {
       url: "https://livecounts.io",
     },
     {
-      id: "discord-webhook",
-      name: "Webhook de Discord",
-      configured: Boolean(ENV.discordAlertWebhookUrl),
-      url: ENV.discordAlertWebhookUrl || undefined,
-      unavailableDetail: "Los avisos automáticos de Discord no están configurados.",
-    },
-    {
       id: "storage",
       name: "Almacenamiento multimedia",
       configured: Boolean(ENV.forgeApiUrl && ENV.forgeApiKey),

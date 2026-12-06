@@ -9,8 +9,6 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { registerDomainVerificationRoutes } from "../domainVerification";
-import { notifyDiscordAlert } from "../discordAlerts";
-import { deliverConfiguredSiteUpdates, discordHealthHeartbeatHandler } from "../siteUpdateNotifications";
 import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
 
@@ -78,18 +76,12 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
   registerBloggerFeedRoutes(app);
   app.use("/api/now-playing", nowPlayingRouter);
-  app.post("/api/scheduled/discord-health", discordHealthHeartbeatHandler);
   // tRPC API
   app.use(
     "/api/trpc",
     createExpressMiddleware({
       router: appRouter,
       createContext,
-      onError({ error, path }) {
-        if (error.code === "INTERNAL_SERVER_ERROR") {
-          void notifyDiscordAlert({ source: "server", kind: "server_trpc_error", pathname: path ? `/api/trpc/${path}` : "/api/trpc" });
-        }
-      },
     })
   );
   // development mode uses Vite, production mode uses static files
@@ -107,18 +99,17 @@ async function startServer() {
   }
 
   app.use((_error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    void notifyDiscordAlert({ source: "server", kind: "server_runtime_error", pathname: "/api" });
     if (!res.headersSent) res.status(500).json({ error: "internal_error" });
   });
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
-    if (process.env.NODE_ENV === "production") {
-      void deliverConfiguredSiteUpdates();
-    }
   });
 }
 
-process.on("unhandledRejection", () => void notifyDiscordAlert({ source: "server", kind: "server_unhandled_rejection", pathname: "/" }));
-process.on("uncaughtException", () => void notifyDiscordAlert({ source: "server", kind: "server_runtime_error", pathname: "/" }));
-startServer().catch(() => void notifyDiscordAlert({ source: "server", kind: "server_startup_error", pathname: "/" }));
+process.on("unhandledRejection", reason => console.error("[Unhandled rejection]", reason));
+process.on("uncaughtException", error => console.error("[Uncaught exception]", error));
+startServer().catch(error => {
+  console.error("[Startup error]", error);
+  process.exitCode = 1;
+});
