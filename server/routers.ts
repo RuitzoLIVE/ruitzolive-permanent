@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, toggleCommunityReaction, setCommunityVote, getCommunityNotifications, markCommunityNotificationsRead, createCommunityReport, getCommunityReports, getPublicCommunityProfile, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
+import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, toggleCommunityReaction, setCommunityVote, getCommunityNotifications, markCommunityNotificationRead, markCommunityNotificationsRead, createCommunityReport, getCommunityReports, getPublicCommunityProfile, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
 import { storagePut } from "./storage";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
@@ -302,6 +302,7 @@ const spotifyRouter = router({
 const communityRouter = router({
   comments: publicProcedure.input(z.object({ sort: z.enum(["recent", "popular", "replies"]).default("recent") }).optional()).query(({ ctx, input }) => getCommunityComments(ctx.user?.openId, input?.sort ?? "recent")),
   notifications: protectedProcedure.query(({ ctx }) => getCommunityNotifications(ctx.user.openId)),
+  markNotificationRead: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => markCommunityNotificationRead(ctx.user.openId, input.id)),
   markNotificationsRead: protectedProcedure.mutation(({ ctx }) => markCommunityNotificationsRead(ctx.user.openId)),
   react: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), reaction: z.enum(["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"]) })).mutation(({ ctx, input }) => toggleCommunityReaction(input.commentId, ctx.user.openId, input.reaction)),
   vote: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), value: z.union([z.literal(1), z.literal(-1)]) })).mutation(({ ctx, input }) => setCommunityVote(input.commentId, ctx.user.openId, input.value)),

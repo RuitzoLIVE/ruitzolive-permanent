@@ -19,6 +19,7 @@ import Blog from "./pages/Blog";
 import Community from "./pages/Community";
 import UserProfile from "./pages/UserProfile";
 import Reports from "./pages/Reports";
+import Notifications from "./pages/Notifications";
 import MobileHomeBackButton from "./components/MobileHomeBackButton";
 export function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -30,6 +31,7 @@ export function Router() {
       <Route path="/comunidad" component={Community} />
       <Route path="/user/:handle" component={UserProfile} />
       <Route path="/reportes" component={Reports} />
+      <Route path="/notificaciones" component={Notifications} />
       <Route path="/ruitzolistening" component={Listening} />
       <Route path="/playlistbyruitzomusic" component={PlaylistByRuitzoMusic} />
       <Route path="/media" component={Media} />

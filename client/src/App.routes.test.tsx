@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { Router as AppRouter } from "./App";
 import { Router as WouterRouter } from "wouter";
 
+vi.mock("./pages/Notifications", () => ({ default: () => <main>Centro de notificaciones</main> }));
+
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
@@ -64,5 +66,16 @@ describe("public legal route integration", () => {
     expect(markup).toContain("El blog");
     expect(markup).toContain("PUBLICACIONES DESDE BLOGGER");
     expect(markup).toContain('href="/feeds/posts/default"');
+  });
+
+  it("renders the authenticated notifications route", () => {
+    const hook = () => ["/notificaciones", () => null] as [string, (nextPath: string) => void];
+    const markup = renderToStaticMarkup(
+      <WouterRouter hook={hook}>
+        <AppRouter />
+      </WouterRouter>,
+    );
+
+    expect(markup).toContain("Centro de notificaciones");
   });
 });

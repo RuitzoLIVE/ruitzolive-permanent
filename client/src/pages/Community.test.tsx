@@ -15,11 +15,12 @@ vi.mock("@/_core/hooks/useAuth", () => ({
 }));
 vi.mock("@/lib/trpc", () => ({
   trpc: {
-    useUtils: () => ({ community: { comments: { invalidate: vi.fn() } } }),
+    useUtils: () => ({ community: { comments: { invalidate: vi.fn() }, notifications: { invalidate: vi.fn() } } }),
     site: { registerVisit: { useMutation: () => ({ mutate: vi.fn() }) } },
     community: {
       comments: { useQuery: () => ({ data: communityState.comments, isLoading: false, isError: false }) },
       notifications: { useQuery: () => ({ data: [], isLoading: false, isError: false }) },
+      markNotificationRead: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       markNotificationsRead: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       react: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       vote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },

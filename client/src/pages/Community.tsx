@@ -165,7 +165,8 @@ export default function Community() {
   const utils = trpc.useUtils();
   const reactComment = trpc.community.react.useMutation({ onSuccess: () => utils.community.comments.invalidate(), onError: error => setFeedback({ type: "error", text: error.message }) });
   const voteComment = trpc.community.vote.useMutation({ onSuccess: () => utils.community.comments.invalidate(), onError: error => setFeedback({ type: "error", text: error.message }) });
-  const markNotificationsRead = trpc.community.markNotificationsRead.useMutation();
+  const markNotificationRead = trpc.community.markNotificationRead.useMutation({ onSuccess: () => utils.community.notifications.invalidate() });
+  const markNotificationsRead = trpc.community.markNotificationsRead.useMutation({ onSuccess: () => utils.community.notifications.invalidate() });
   const addComment = trpc.community.addComment.useMutation({
     onSuccess: async () => {
       setBody("");
@@ -329,9 +330,9 @@ export default function Community() {
             <select id="community-sort" value={sort} onChange={event => setSort(event.target.value as typeof sort)}>
               <option value="recent">Más recientes</option><option value="popular">Más populares</option><option value="replies">Más respuestas</option>
             </select>
-            {isAuthenticated && <button type="button" className="community-notification-button" onClick={() => markNotificationsRead.mutate()}><Bell size={15} /> Notificaciones {notifications.data?.filter(item => !item.readAt).length ? `(${notifications.data.filter(item => !item.readAt).length})` : ""}</button>}
+            {isAuthenticated && <><button type="button" className="community-notification-button" onClick={() => markNotificationsRead.mutate()} disabled={markNotificationsRead.isPending}><Check size={15} /> {markNotificationsRead.isPending ? "Marcando…" : "Marcar todas como leídas"} {notifications.data?.filter(item => !item.readAt).length ? `(${notifications.data.filter(item => !item.readAt).length})` : ""}</button><a className="community-notification-center-link" href="/notificaciones"><Bell size={15} /> Ver centro completo</a></>}
           </div>
-          {isAuthenticated && notifications.data?.length ? <div className="community-notifications" aria-label="Notificaciones de la comunidad">{notifications.data.slice(0, 3).map(item => <a href={`#comment-${item.commentId}`} key={item.id} onClick={() => markNotificationsRead.mutate()}><Bell size={14} /> {item.type === "reply" ? "Respondieron a tu comentario" : "Te mencionaron en un comentario"}</a>)}</div> : null}
+          {isAuthenticated && notifications.data?.length ? <div className="community-notifications" aria-label="Notificaciones de la comunidad">{notifications.data.slice(0, 3).map(item => <a href={`/comunidad#comment-${item.commentId}`} key={item.id} onClick={() => { if (!item.readAt) markNotificationRead.mutate({ id: item.id }); }}><Bell size={14} /> <span>{item.type === "reply" ? "Respondieron a tu comentario" : "Te mencionaron en un comentario"}{!item.readAt && <strong> · Nueva</strong>}</span></a>)}</div> : null}
           {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
             {comments.isError && <div className="community-state community-state--error" role="alert">No se pudo cargar la conversación. Inténtalo de nuevo más tarde.</div>}
             {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}

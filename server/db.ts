@@ -216,6 +216,18 @@ export async function markCommunityNotificationsRead(userOpenId: string) {
   return { success: true };
 }
 
+export async function markCommunityNotificationRead(userOpenId: string, notificationId: number) {
+  const db = await getDb(); if (!db) throw new Error("Database unavailable");
+  await db.update(communityNotifications)
+    .set({ readAt: new Date() })
+    .where(and(
+      eq(communityNotifications.id, notificationId),
+      eq(communityNotifications.recipientOpenId, userOpenId),
+      isNull(communityNotifications.readAt),
+    ));
+  return { success: true };
+}
+
 export async function createCommunityReport(input: { commentId: number; reporterOpenId: string; reason: "spam" | "harassment" | "hate" | "sexual" | "copyright" | "other"; details?: string }) {
   const db = await getDb(); if (!db) throw new Error("Database unavailable");
   const comment = await db.select({ id: communityComments.id }).from(communityComments).where(eq(communityComments.id, input.commentId)).limit(1);
