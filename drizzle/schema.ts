@@ -70,6 +70,12 @@ export const communityComments = mysqlTable("community_comments", {
   gifPreviewUrl: varchar("gifPreviewUrl", { length: 1000 }),
   gifMediaUrl: varchar("gifMediaUrl", { length: 1000 }),
   gifAttributionUrl: varchar("gifAttributionUrl", { length: 500 }),
+  mediaType: varchar("mediaType", { length: 16 }),
+  mediaKey: varchar("mediaKey", { length: 255 }),
+  mediaUrl: varchar("mediaUrl", { length: 1000 }),
+  mediaName: varchar("mediaName", { length: 255 }),
+  mediaMimeType: varchar("mediaMimeType", { length: 100 }),
+  mediaSize: int("mediaSize"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

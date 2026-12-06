@@ -1441,3 +1441,22 @@ button { cursor: pointer; }
   .community-notification-center-link { margin-left:0; }
 }
 @media (prefers-reduced-motion:reduce) { .notification-card { transition:none; } }
+
+/* Community-owned media: files are served only through the integrated CDN path. */
+.community-composer-tools__media-control { display:inline-flex; align-items:center; }
+.community-media-picker { display:grid; gap:7px; width:100%; }
+.community-media-picker__button, .community-media-picker__replace, .community-media-picker__preview button { display:inline-flex; align-items:center; gap:6px; width:max-content; padding:6px 9px; border:1px solid var(--reverse-line); background:transparent; color:inherit; font:inherit; font-size:.72rem; cursor:pointer; }
+.community-media-picker__button:hover, .community-media-picker__button:focus-visible, .community-media-picker__replace:hover, .community-media-picker__replace:focus-visible, .community-media-picker__preview button:hover, .community-media-picker__preview button:focus-visible { border-color:var(--ink); background:var(--ink); color:var(--lime); }
+.community-media-picker__status { display:inline-flex; align-items:center; gap:6px; color:var(--reverse-muted); font-size:.72rem; }
+.community-media-picker__preview { display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px; border:1px solid var(--reverse-line); background:var(--surface-light-muted); }
+.community-media-picker__preview img, .community-media-picker__preview video { width:72px; height:54px; object-fit:cover; background:#08090b; }
+.community-media-picker__preview div { display:grid; gap:3px; min-width:0; }
+.community-media-picker__preview div span { display:inline-flex; align-items:center; gap:4px; font-size:.72rem; font-weight:700; }
+.community-media-picker__preview small { overflow:hidden; color:var(--reverse-muted); text-overflow:ellipsis; white-space:nowrap; }
+.community-media-picker__replace { grid-column:2; justify-self:start; }
+.community-media-picker__error { margin:0; color:#8d2d22; font-size:.75rem; }
+.community-comment__media { max-width:min(100%,620px); margin:14px 0 0; border:1px solid var(--reverse-line); background:var(--surface-light-muted); }
+.community-comment__media img, .community-comment__media video { display:block; width:100%; max-height:480px; object-fit:contain; background:#08090b; }
+.community-comment__media figcaption { padding:7px 9px; color:var(--reverse-muted); font-size:.72rem; overflow-wrap:anywhere; }
+.community-comment__media--gif img { image-rendering:auto; }
+@media (max-width:560px) { .community-media-picker__preview { grid-template-columns:58px minmax(0,1fr); } .community-media-picker__preview img, .community-media-picker__preview video { width:58px; height:46px; } .community-media-picker__preview button { grid-column:2; justify-self:start; } .community-media-picker__replace { grid-column:2; } }

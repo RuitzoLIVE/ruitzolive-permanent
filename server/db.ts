@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
 import { AccountIdentity, InsertUser, accountIdentities, authSessions, communityComments, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users, communityCommentReactions, communityCommentVotes, communityReports, communityNotifications } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import { normalizeCommunityMedia, type CommunityMediaInput } from "./communityMedia";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -137,6 +138,12 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
     gifPreviewUrl: communityComments.gifPreviewUrl,
     gifMediaUrl: communityComments.gifMediaUrl,
     gifAttributionUrl: communityComments.gifAttributionUrl,
+    mediaType: communityComments.mediaType,
+    mediaKey: communityComments.mediaKey,
+    mediaUrl: communityComments.mediaUrl,
+    mediaName: communityComments.mediaName,
+    mediaMimeType: communityComments.mediaMimeType,
+    mediaSize: communityComments.mediaSize,
     createdAt: communityComments.createdAt,
     updatedAt: communityComments.updatedAt,
     authorId: users.id,
@@ -161,7 +168,15 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
       mediaUrl: comment.gifMediaUrl,
       attributionUrl: comment.gifAttributionUrl,
     } : null;
-    return { ...comment, gif, author: Object.assign({}, comment.author, { publicId: authorId }), isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
+    const media = comment.mediaType && comment.mediaKey && comment.mediaUrl && comment.mediaName && comment.mediaMimeType && comment.mediaSize ? {
+      type: comment.mediaType,
+      key: comment.mediaKey,
+      url: comment.mediaUrl,
+      name: comment.mediaName,
+      mimeType: comment.mediaMimeType,
+      size: comment.mediaSize,
+    } : null;
+    return { ...comment, gif, media, author: Object.assign({}, comment.author, { publicId: authorId }), isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
   });
   return result.sort((a, b) => sort === "popular" ? (b.voteScore + Object.values(b.reactionCounts).reduce((x, y) => x + y, 0)) - (a.voteScore + Object.values(a.reactionCounts).reduce((x, y) => x + y, 0)) || b.id - a.id : sort === "replies" ? b.replyCount - a.replyCount || b.id - a.id : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id);
 }
@@ -203,12 +218,14 @@ function normalizeGif(gif: CommunityGifInput | null | undefined): CommunityGifIn
   return { provider: gif.provider, id, title, previewUrl: gif.previewUrl, mediaUrl: gif.mediaUrl, attributionUrl: gif.attributionUrl };
 }
 
-export async function createCommunityComment(authorOpenId: string, body: string, parentId?: number, gif?: CommunityGifInput | null) {
+export async function createCommunityComment(authorOpenId: string, body: string, parentId?: number, gif?: CommunityGifInput | null, media?: CommunityMediaInput | null) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   const cleanBody = normalizeCommentBody(body);
   const cleanGif = normalizeGif(gif);
-  if (!cleanBody && !cleanGif) throw new Error("COMMENT_EMPTY");
+  const cleanMedia = normalizeCommunityMedia(media);
+  if (!cleanBody && !cleanGif && !cleanMedia) throw new Error("COMMENT_EMPTY");
+  if (cleanGif && cleanMedia) throw new Error("MEDIA_MULTIPLE_NOT_ALLOWED");
   const recent = await db.select({ body: communityComments.body, createdAt: communityComments.createdAt }).from(communityComments).where(eq(communityComments.authorOpenId, authorOpenId)).orderBy(desc(communityComments.createdAt)).limit(5);
   const now = Date.now();
   if (recent[0] && now - new Date(recent[0].createdAt).getTime() < COMMENT_MIN_INTERVAL_MS) throw new Error("COMMENT_RATE_LIMIT");
@@ -216,13 +233,13 @@ export async function createCommunityComment(authorOpenId: string, body: string,
   if (parentId) {
     const parent = await db.select({ id: communityComments.id, authorOpenId: communityComments.authorOpenId }).from(communityComments).where(eq(communityComments.id, parentId)).limit(1);
     if (!parent[0]) throw new Error("COMMENT_PARENT_NOT_FOUND");
-    const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null }).$returningId();
+    const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null, mediaType: cleanMedia?.type ?? null, mediaKey: cleanMedia?.key ?? null, mediaUrl: cleanMedia?.url ?? null, mediaName: cleanMedia?.name ?? null, mediaMimeType: cleanMedia?.mimeType ?? null, mediaSize: cleanMedia?.size ?? null }).$returningId();
     const commentId = Number(result[0]?.id);
     if (parent[0].authorOpenId !== authorOpenId) await db.insert(communityNotifications).values({ recipientOpenId: parent[0].authorOpenId, actorOpenId: authorOpenId, commentId, type: "reply", bodyPreview: cleanBody.slice(0, 180) });
     await createMentionNotifications(db, authorOpenId, commentId, cleanBody);
     return commentId;
   }
-  const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId: null, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null }).$returningId();
+  const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId: null, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null, mediaType: cleanMedia?.type ?? null, mediaKey: cleanMedia?.key ?? null, mediaUrl: cleanMedia?.url ?? null, mediaName: cleanMedia?.name ?? null, mediaMimeType: cleanMedia?.mimeType ?? null, mediaSize: cleanMedia?.size ?? null }).$returningId();
   const commentId = Number(result[0]?.id);
   await createMentionNotifications(db, authorOpenId, commentId, cleanBody);
   return commentId;
@@ -291,13 +308,15 @@ export async function getCommunityReports(reporterOpenId: string) {
   return db.select().from(communityReports).where(eq(communityReports.reporterOpenId, reporterOpenId)).orderBy(desc(communityReports.createdAt)).limit(50);
 }
 
-export async function updateCommunityComment(id: number, authorOpenId: string, body: string, gif?: CommunityGifInput | null): Promise<boolean> {
+export async function updateCommunityComment(id: number, authorOpenId: string, body: string, gif?: CommunityGifInput | null, media?: CommunityMediaInput | null): Promise<boolean> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   const cleanBody = normalizeCommentBody(body);
   const cleanGif = normalizeGif(gif);
-  if (!cleanBody && !cleanGif) throw new Error("COMMENT_EMPTY");
-  const result = await db.update(communityComments).set({ body: cleanBody, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null, updatedAt: new Date() }).where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
+  const cleanMedia = normalizeCommunityMedia(media);
+  if (!cleanBody && !cleanGif && !cleanMedia) throw new Error("COMMENT_EMPTY");
+  if (cleanGif && cleanMedia) throw new Error("MEDIA_MULTIPLE_NOT_ALLOWED");
+  const result = await db.update(communityComments).set({ body: cleanBody, gifProvider: cleanGif?.provider ?? null, gifId: cleanGif?.id ?? null, gifTitle: cleanGif?.title ?? null, gifPreviewUrl: cleanGif?.previewUrl ?? null, gifMediaUrl: cleanGif?.mediaUrl ?? null, gifAttributionUrl: cleanGif?.attributionUrl ?? null, mediaType: cleanMedia?.type ?? null, mediaKey: cleanMedia?.key ?? null, mediaUrl: cleanMedia?.url ?? null, mediaName: cleanMedia?.name ?? null, mediaMimeType: cleanMedia?.mimeType ?? null, mediaSize: cleanMedia?.size ?? null, updatedAt: new Date() }).where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
   return result[0]?.affectedRows > 0;
 }
 

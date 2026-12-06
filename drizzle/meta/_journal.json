@@ -127,6 +127,13 @@
       "when": 1796563842090,
       "tag": "0017_jazzy_gamma_corps",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1796564897639,
+      "tag": "0018_fearless_magma",
+      "breakpoints": true
     }
   ]
 }

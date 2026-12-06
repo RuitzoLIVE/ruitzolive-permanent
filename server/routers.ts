@@ -12,6 +12,7 @@ import { sdk } from "./_core/sdk";
 import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
 import { getBloggerPosts } from "./bloggerFeed";
 import { getSevenTvEmotes, getSevenTvSetForPlatform } from "./sevenTv";
+import type { CommunityMediaInput } from "./communityMedia";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -60,6 +61,14 @@ const profileImageInput = z.object({
   dataUrl: z.string().min(32).max(3_000_000),
 });
 const avatarSourceInput = z.object({ source: z.enum(["google", "discord", "twitch", "kick", "gravatar", "custom"]) });
+const communityMediaInput = z.object({
+  type: z.enum(["image", "gif", "video"]),
+  key: z.string().regex(/^community-media\/[A-Za-z0-9._-]{20,255}$/),
+  url: z.string().regex(/^\/manus-storage\/community-media\//),
+  name: z.string().trim().min(1).max(120),
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm"]),
+  size: z.number().int().positive().max(25 * 1024 * 1024),
+}).nullable().optional();
 const profileSaveInput = z.object({
   displayName: z.string().trim().max(100).optional(),
   nickname: z.string().trim().max(60).optional(),
@@ -327,21 +336,21 @@ const communityRouter = router({
     return { catalog: input.catalog, sourceProvider: input.provider, bttvChannelId: null, ffzChannel: channel };
   }),
   addComment: protectedProcedure
-    .input(z.object({ body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional(), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o selecciona un GIF." }); }))
+    .input(z.object({ body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional(), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional(), media: communityMediaInput }).superRefine((value, context) => { if (!value.body && !value.gif && !value.media) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o adjunta un archivo." }); }))
     .mutation(async ({ ctx, input }) => {
-      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined);
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined, input.media as CommunityMediaInput | null | undefined);
       return { success: true } as const;
     }),
   replyComment: protectedProcedure
-    .input(z.object({ parentId: z.number().int().positive(), body: z.string().trim().max(1000, "La respuesta no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe una respuesta o selecciona un GIF." }); }))
+    .input(z.object({ parentId: z.number().int().positive(), body: z.string().trim().max(1000, "La respuesta no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional(), media: communityMediaInput }).superRefine((value, context) => { if (!value.body && !value.gif && !value.media) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe una respuesta o adjunta un archivo." }); }))
     .mutation(async ({ ctx, input }) => {
-      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined);
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined, input.media as CommunityMediaInput | null | undefined);
       return { success: true } as const;
     }),
   updateComment: protectedProcedure
-    .input(z.object({ id: z.number().int().positive(), body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o selecciona un GIF." }); }))
+    .input(z.object({ id: z.number().int().positive(), body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional(), media: communityMediaInput }).superRefine((value, context) => { if (!value.body && !value.gif && !value.media) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o adjunta un archivo." }); }))
     .mutation(async ({ ctx, input }) => {
-      const updated = await updateCommunityComment(input.id, ctx.user.openId, input.body, input.gif as CommunityGifInput | null | undefined);
+      const updated = await updateCommunityComment(input.id, ctx.user.openId, input.body, input.gif as CommunityGifInput | null | undefined, input.media as CommunityMediaInput | null | undefined);
       if (!updated) throw new Error("COMMENT_NOT_FOUND_OR_FORBIDDEN");
       return { success: true } as const;
     }),

@@ -7,10 +7,12 @@ import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { sdk } from "./sdk";
 import { serveStatic, setupVite } from "./vite";
 import { registerDomainVerificationRoutes } from "../domainVerification";
 import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
+import { COMMUNITY_MEDIA_LIMITS, uploadCommunityMedia } from "../communityMedia";
 
 const remark42Origin = (() => {
   const configured = process.env.VITE_REMARK42_HOST?.trim();
@@ -74,6 +76,33 @@ async function startServer() {
       res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }
     next();
+  });
+  // Community media is sent as raw bytes so videos do not pass through a base64 JSON body.
+  // Authentication is checked before storagePut; the database receives only the CDN reference.
+  app.post("/api/community/media", express.raw({ limit: `${COMMUNITY_MEDIA_LIMITS.request}b`, type: () => true }), async (req, res) => {
+    try {
+      let user = null;
+      try {
+        user = await sdk.authenticateRequest(req);
+      } catch {
+        user = null;
+      }
+      if (!user) {
+        res.status(401).json({ error: "AUTHENTICATION_REQUIRED" });
+        return;
+      }
+      const contentType = String(req.headers["content-type"] ?? "").split(";", 1)[0].trim().toLowerCase();
+      const fileNameHeader = String(req.headers["x-file-name"] ?? "archivo");
+      const fileName = decodeURIComponent(fileNameHeader).slice(0, 160);
+      const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body ?? []);
+      const uploaded = await uploadCommunityMedia(bytes, contentType, fileName);
+      res.status(201).json(uploaded);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "MEDIA_UPLOAD_FAILED";
+      const status = code === "MEDIA_TYPE_NOT_ALLOWED" ? 415 : code === "MEDIA_TOO_LARGE" ? 413 : code === "MEDIA_SIGNATURE_INVALID" || code === "MEDIA_REFERENCE_INVALID" ? 422 : 500;
+      if (status === 500) console.error("[Community media] Upload failed", { code });
+      res.status(status).json({ error: code });
+    }
   });
   // Profile images arrive as base64 JSON; keep a bounded parser instead of a global 50 MB limit.
   app.use(express.json({ limit: "4mb" }));
