@@ -142,6 +142,7 @@ async function lastfm(method: string, period?: string): Promise<LastfmResponse> 
           Accept: "application/json",
           "User-Agent": "RuitzoLIVE/1.0 (+https://ruitzolive.blogspot.com)",
         },
+        signal: AbortSignal.timeout(8_000),
       });
       let payload: LastfmPayload = {};
       try {

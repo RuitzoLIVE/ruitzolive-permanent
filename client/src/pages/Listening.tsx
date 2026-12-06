@@ -124,13 +124,7 @@ export default function Listening() {
               <div>
                 <strong>La consulta directa está en modo diagnóstico.</strong>
                 <p>{stats.data?.reason ?? "No se pudo consultar Last.fm."}</p>
-                {stats.data?.diagnostic && (
-                  <small className="stats-diagnostic">
-                    Método: {stats.data.diagnostic.method} · HTTP: {stats.data.diagnostic.httpStatus ?? "sin respuesta"} · Código Last.fm: {stats.data.diagnostic.lastfmCode ?? "sin código"}
-                    {stats.data.diagnostic.hint ? ` · ${stats.data.diagnostic.hint}` : ""}
-                  </small>
-                )}
-                <p>No mostramos datos inventados. Si el dominio publicado obtiene acceso al servicio, aquí aparecerán tus artistas, scrobbles y álbumes reales.</p>
+                <p>No mostramos datos inventados. Cuando Last.fm vuelva a responder, aquí aparecerán tus artistas, scrobbles y álbumes reales.</p>
               </div>
             </div>
           )}

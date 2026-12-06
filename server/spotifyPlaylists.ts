@@ -30,8 +30,8 @@ export type SpotifyPlaylist = {
 };
 
 export type SpotifyPlaylistResult =
-  | { available: true; authorized: boolean; source: "live" | "cache"; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string; offset: number; limit: number; total: number; hasNext: boolean; hasPrevious: boolean }
-  | { available: false; authorized: boolean; profileId: string; playlists: []; reason: string; diagnostic?: { httpStatus: number | null; code: string | null } };
+  | { available: true; authorized: boolean; source: "live" | "cache"; profileId: string; playlists: SpotifyPlaylist[]; fetchedAt: string; offset: number; limit: number; total: number; hasNext: boolean; hasPrevious: boolean; requiresReauthorization?: boolean }
+  | { available: false; authorized: boolean; profileId: string; playlists: []; reason: string; requiresReauthorization?: boolean; diagnostic?: { httpStatus: number | null; code: string | null } };
 
 export function buildSpotifyPlaylistsUrl(input: { offset: number; limit: number }) {
   const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
@@ -77,7 +77,7 @@ function spotifyAvailabilityMessage(status: number) {
   return "Spotify no pudo actualizar el catálogo público en este momento.";
 }
 
-async function getCachedPublicResult(input: { offset: number; limit: number }, authorized: boolean): Promise<SpotifyPlaylistResult | null> {
+async function getCachedPublicResult(input: { offset: number; limit: number }, authorized: boolean, requiresReauthorization = false): Promise<SpotifyPlaylistResult | null> {
   try {
     const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
     const offset = Math.max(0, Math.floor(input.offset));
@@ -85,7 +85,7 @@ async function getCachedPublicResult(input: { offset: number; limit: number }, a
     if (!cached) return null;
     const playlists = JSON.parse(cached.playlistsJson) as SpotifyPlaylist[];
     if (!Array.isArray(playlists) || !playlists.every(playlist => playlist.public === true && playlist.collaborative === false)) return null;
-    return { available: true, authorized, source: "cache", profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: cached.fetchedAt.toISOString(), offset, limit, total: cached.total, hasNext: offset + limit < cached.total, hasPrevious: offset > 0 };
+    return { available: true, authorized, source: "cache", profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: cached.fetchedAt.toISOString(), offset, limit, total: cached.total, hasNext: offset + limit < cached.total, hasPrevious: offset > 0, ...(requiresReauthorization ? { requiresReauthorization: true } : {}) };
   } catch {
     return null;
   }
@@ -95,7 +95,7 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
   if (!ENV.spotifyClientId || !ENV.spotifyClientSecret) return (await getCachedPublicResult(input, false)) ?? { available: false, authorized: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "El catálogo público de Spotify no está configurado en el servidor." };
   let accessToken: string | null = null;
   try { accessToken = await getSpotifyAccessToken(); } catch { accessToken = null; }
-  if (!accessToken) return (await getCachedPublicResult(input, false)) ?? { available: false, authorized: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], reason: "No se pudo actualizar el catálogo público de Spotify en este momento." };
+  if (!accessToken) return (await getCachedPublicResult(input, false, true)) ?? { available: false, authorized: false, profileId: SPOTIFY_PROFILE_ID, playlists: [], requiresReauthorization: true, reason: "La conexión de Spotify necesita autorización del propietario para actualizarse." };
 
   try {
     const limit = Math.min(50, Math.max(1, Math.floor(input.limit)));
@@ -127,11 +127,12 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
       sourceOffset += 50;
     }
     if (lastError) {
-      return (await getCachedPublicResult(input, true)) ?? {
+      return (await getCachedPublicResult(input, true, lastError.httpStatus === 401 || lastError.httpStatus === 403)) ?? {
         available: false,
         authorized: true,
         profileId: SPOTIFY_PROFILE_ID,
         playlists: [],
+        ...(lastError.httpStatus === 401 || lastError.httpStatus === 403 ? { requiresReauthorization: true } : {}),
         reason: spotifyAvailabilityMessage(lastError.httpStatus),
         diagnostic: { httpStatus: lastError.httpStatus, code: lastError.code },
       };

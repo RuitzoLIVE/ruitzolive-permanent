@@ -57,6 +57,7 @@ export default function PlaylistByRuitzoMusic() {
   const playlistsQuery = trpc.spotify.playlists.useQuery(queryInput);
   const publicPlaylists = playlistsQuery.data?.available ? playlistsQuery.data.playlists : [];
   const totalPages = playlistsQuery.data?.available ? Math.max(1, Math.ceil(playlistsQuery.data.total / SPOTIFY_PAGE_SIZE)) : 0;
+  const requiresReauthorization = Boolean(playlistsQuery.data?.requiresReauthorization);
 
   useEffect(() => {
     document.title = "Playlist by Ruitzo — RuitzoLIVE";
@@ -102,7 +103,7 @@ export default function PlaylistByRuitzoMusic() {
         <section className="spotify-playlist-directory" aria-labelledby="playlist-directory-title">
           <div className="spotify-playlist-directory__heading">
             <div><p className="section-kicker"><span className="register-dot" /> 01 / PLAYLISTS</p><h2 id="playlist-directory-title">El archivo<br />suena así.</h2></div>
-            <div className="spotify-playlist-directory__tools"><span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.total} PLAYLISTS PÚBLICAS` : "REGISTRO PÚBLICO"}</span><button type="button" className="spotify-refresh-button" onClick={() => playlistsQuery.refetch()} disabled={playlistsQuery.isFetching}>{playlistsQuery.isFetching ? "Actualizando…" : "Actualizar registro"}</button></div>
+            <div className="spotify-playlist-directory__tools"><span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.total} PLAYLISTS PÚBLICAS` : "REGISTRO PÚBLICO"}</span><button type="button" className="spotify-refresh-button" onClick={() => playlistsQuery.refetch()} disabled={playlistsQuery.isFetching}>{playlistsQuery.isFetching ? "Actualizando…" : "Actualizar registro"}</button>{requiresReauthorization && <a className="spotify-refresh-button" href="/api/auth/spotify/start?mode=catalog">Reautorizar Spotify</a>}</div>
           </div>
           {spotifyNotice && <div className="spotify-playlist-notice" role="status"><span>{spotifyNotice}</span><button type="button" onClick={() => setSpotifyNotice(null)} aria-label="Cerrar aviso">×</button></div>}
           {playlistsQuery.error && <div className="spotify-playlist-error" role="alert"><span>No pudimos leer el registro de Spotify. Puedes reintentar sin perder el último estado verificado.</span><button type="button" onClick={() => playlistsQuery.refetch()} disabled={playlistsQuery.isFetching}>Reintentar</button></div>}
@@ -137,8 +138,8 @@ export default function PlaylistByRuitzoMusic() {
         </section>
 
         <section className="spotify-playlist-note" aria-label="Disponibilidad de la integración">
-          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DEL REGISTRO</span><h2>{playlistsQuery.data?.available ? "Catálogo público conectado." : "Registro público pendiente."}</h2></div>
-          <p>{playlistsQuery.data?.available ? `Se registran únicamente ${playlistsQuery.data.total} playlists públicas del perfil exacto. Fuente: ${playlistsQuery.data.source === "cache" ? "último registro público verificado" : "Spotify en vivo"}.` : (playlistsQuery.data?.reason ?? "No se pudo actualizar el registro público; no se muestran datos privados ni inventados.")}</p>
+          <div><span className="section-kicker"><LockKeyhole size={15} /> ESTADO DEL REGISTRO</span><h2>{requiresReauthorization ? "Reautoriza Spotify para actualizar." : playlistsQuery.data?.available ? "Catálogo público conectado." : "Registro público pendiente."}</h2></div>
+          <p>{playlistsQuery.data?.available ? `Se registran únicamente ${playlistsQuery.data.total} playlists públicas del perfil exacto. Fuente: ${playlistsQuery.data.source === "cache" ? "último registro público verificado" : "Spotify en vivo"}.${requiresReauthorization ? " La conexión necesita renovarse para recuperar los permisos actuales." : ""}` : (playlistsQuery.data?.reason ?? "No se pudo actualizar el registro público; no se muestran datos privados ni inventados.")}</p>
         </section>
       </main>
       <SiteFooter description="Un registro público de las playlists de Ruitzo en Spotify." />
