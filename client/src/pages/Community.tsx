@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Bell, Check, ChevronDown, ChevronUp, Flag as FlagIcon, Link2, MessageCircle, MoreHorizontal, Pencil, Reply, Send, ThumbsDown, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
+import { navigateToLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
 import SiteFooter from "@/components/SiteFooter";
@@ -464,7 +465,7 @@ export default function Community() {
               {feedback && <p className={`community-feedback community-feedback--${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
             </form>
           ) : (
-            <div className="community-login-prompt"><p>Inicia sesión con cualquiera de los métodos disponibles para participar.</p><a className="button button--lime" href="/login">Iniciar sesión <ArrowUpRight size={16} /></a></div>
+            <div className="community-login-prompt"><p>Inicia sesión con cualquiera de los métodos disponibles para participar.</p><a className="button button--lime" href="/login" onClick={event => { event.preventDefault(); navigateToLogin(); }}>Iniciar sesión <ArrowUpRight size={16} /></a></div>
           )}
         </section>
       </main>

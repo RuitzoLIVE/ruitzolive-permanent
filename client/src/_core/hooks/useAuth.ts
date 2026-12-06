@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { navigateToLogin } from "@/const";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo } from "react";
 
@@ -76,7 +77,9 @@ export function useAuth(options?: UseAuthOptions) {
     if (redirectPath && window.location.pathname === redirectPath) return;
 
     // Protected pages use the site's provider selector rather than opening Manus directly.
-    window.location.href = redirectPath ?? "/login";
+    navigateToLogin(path => {
+      window.location.href = redirectPath ?? path;
+    });
   }, [
     redirectOnUnauthenticated,
     redirectPath,

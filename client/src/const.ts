@@ -2,6 +2,18 @@ import { OAUTH_STATE_COOKIE, encodeOAuthState } from "@shared/const";
 
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
+const LOGIN_TRANSITION_MS = 180;
+
+export const navigateToLogin = (
+  navigate: (path: string) => void = path => {
+    window.location.href = path;
+  }
+) => {
+  document.documentElement.classList.add("is-login-transitioning");
+  const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  window.setTimeout(() => navigate("/login"), prefersReducedMotion ? 0 : LOGIN_TRANSITION_MS);
+};
+
 // Start the Manus OAuth login. Call this from an event handler or effect at the
 // moment you want to navigate, e.g. `onClick={() => startLogin()}`.
 //
