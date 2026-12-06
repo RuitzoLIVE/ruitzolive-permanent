@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/SiteFooter", () => ({
   default: () => <footer data-testid="site-footer" />,
 }));
 
-import Media, { instagramReels, tiktokVideos, youtubeLongForm, youtubeShorts } from "./Media";
+import Media, { EMBED_MAX_RETRIES, EMBED_TIMEOUT_MS, instagramReels, tiktokVideos, youtubeLongForm, youtubeShorts } from "./Media";
 
 afterEach(() => {
   cleanup();
@@ -76,13 +76,35 @@ describe("Archivo multimedia", () => {
     expect(screen.getAllByRole("status")[0].textContent).toContain("Reel 1 de RuitzoLIVE en Instagram cargado.");
   });
 
-  it("ofrece un acceso directo visible si TikTok no puede cargar su reproductor", () => {
+  it("ofrece recuperación accesible y enlace directo si TikTok supera el timeout", () => {
     vi.useFakeTimers();
     render(<Media />);
 
-    act(() => vi.advanceTimersByTime(12_000));
+    act(() => vi.advanceTimersByTime(EMBED_TIMEOUT_MS));
 
     expect(screen.getByText("Abrir TikTok 1 de RuitzoLIVE").closest("a")?.getAttribute("href")).toBe("https://www.tiktok.com/@ruitzolive/video/7444388130368539960");
-    expect(screen.getAllByText("Embed no disponible")).not.toHaveLength(0);
+    expect(screen.getAllByText("Contenido externo no disponible temporalmente")).not.toHaveLength(0);
+    expect(screen.getAllByText("Este proveedor está tardando más de lo esperado. El sitio sigue funcionando.")).not.toHaveLength(0);
+    expect(screen.getAllByRole("button", { name: `Reintentar (${EMBED_MAX_RETRIES})` })).not.toHaveLength(0);
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+  });
+
+  it("permite reintentos manuales limitados y conserva el acceso original", () => {
+    vi.useFakeTimers();
+    const { container } = render(<Media />);
+    const firstFrame = container.querySelector<HTMLElement>("[data-embed-provider='TikTok']");
+
+    act(() => vi.advanceTimersByTime(EMBED_TIMEOUT_MS));
+    fireEvent.click(within(firstFrame as HTMLElement).getByRole("button", { name: `Reintentar (${EMBED_MAX_RETRIES})` }));
+    expect(firstFrame?.getAttribute("data-embed-attempt")).toBe("2");
+    expect(firstFrame?.getAttribute("data-embed-state")).toBe("loading");
+
+    act(() => vi.advanceTimersByTime(EMBED_TIMEOUT_MS));
+    fireEvent.click(within(firstFrame as HTMLElement).getByRole("button", { name: "Reintentar (1)" }));
+    expect(firstFrame?.getAttribute("data-embed-attempt")).toBe("3");
+
+    act(() => vi.advanceTimersByTime(EMBED_TIMEOUT_MS));
+    expect(screen.queryByRole("button", { name: "Reintentar (0)" })).toBeNull();
+    expect(screen.getByText("Abrir TikTok 1 de RuitzoLIVE").closest("a")?.getAttribute("href")).toBe("https://www.tiktok.com/@ruitzolive/video/7444388130368539960");
   });
 });

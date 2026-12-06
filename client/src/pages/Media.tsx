@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
-import { ArrowLeft, ArrowUpRight, ExternalLink, Play } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink, Play, RefreshCw } from "lucide-react";
 
 type YouTubePublication = {
   id: string;
@@ -86,15 +86,32 @@ type MediaEmbedProps = React.ComponentPropsWithoutRef<"iframe"> & {
   fallbackLabel?: string;
 };
 
+export const EMBED_TIMEOUT_MS = 12_000;
+export const EMBED_MAX_RETRIES = 2;
+
+function reportEmbedTimeout(brand: OfficialBrand, attempt: number) {
+  if (typeof window === "undefined") return;
+
+  // Evento local y sin identificadores: permite instrumentar métricas sin
+  // enviar URLs, cookies, IDs de usuario ni contenido del proveedor.
+  window.dispatchEvent(new CustomEvent("ruitzolive:embed-timeout", {
+    detail: { provider: brand, durationMs: EMBED_TIMEOUT_MS, attempt },
+  }));
+}
+
 export function MediaEmbed({ frameClassName, statusLabel, brand, fallbackHref, fallbackLabel = "Abrir publicación original", onError, onLoad, ...iframeProps }: MediaEmbedProps) {
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "timeout">("loading");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (state !== "loading") return;
 
-    const timeoutId = window.setTimeout(() => setState("error"), 12_000);
+    const timeoutId = window.setTimeout(() => {
+      reportEmbedTimeout(brand, attempt);
+      setState("timeout");
+    }, EMBED_TIMEOUT_MS);
     return () => window.clearTimeout(timeoutId);
-  }, [state]);
+  }, [attempt, brand, state]);
 
   const handleLoad: React.ReactEventHandler<HTMLIFrameElement> = event => {
     setState("ready");
@@ -108,25 +125,38 @@ export function MediaEmbed({ frameClassName, statusLabel, brand, fallbackHref, f
     onError?.(event);
   };
 
+  const handleRetry = () => {
+    if (attempt >= EMBED_MAX_RETRIES) return;
+    setState("loading");
+    setAttempt(current => current + 1);
+  };
+
+  const hasRetriesRemaining = attempt < EMBED_MAX_RETRIES;
   const statusMessage = state === "ready"
     ? `${statusLabel} cargado.`
-    : state === "error"
-      ? `No se pudo cargar ${statusLabel}. Usa el enlace directo de la publicación.`
+    : state === "timeout"
+      ? `${statusLabel} está tardando demasiado en responder. Puedes reintentar o abrir el contenido original.`
       : `Cargando ${statusLabel}.`;
 
+  const embedState = state === "timeout" ? "error" : state;
+
   return (
-    <div className={`${frameClassName} media-post__frame--embed is-${state}`} data-embed-state={state} aria-busy={state === "loading"}>
-      <div className="media-embed-placeholder" aria-hidden={state !== "error"}>
+    <div className={`${frameClassName} media-post__frame--embed is-${embedState}`} data-embed-state={embedState} data-embed-provider={brand} data-embed-attempt={attempt + 1} aria-busy={state === "loading"}>
+      <div className="media-embed-placeholder" aria-hidden={state === "ready"}>
         <span className="media-embed-placeholder__shimmer" />
         <span className="media-embed-placeholder__brand" aria-hidden="true"><OfficialBrandIcon brand={brand} size={24} /></span>
         <span className="media-embed-placeholder__eyebrow">Archivo multimedia</span>
         <span className="media-embed-placeholder__line" />
         <span className="media-embed-placeholder__line media-embed-placeholder__line--short" />
-        <span className="media-embed-placeholder__label">{state === "error" ? "Embed no disponible" : "Cargando reproductor"}</span>
-        {state === "error" && fallbackHref ? <a className="media-embed-placeholder__recovery" href={fallbackHref} target="_blank" rel="noreferrer">{fallbackLabel} <ExternalLink size={14} /></a> : null}
+        <span className="media-embed-placeholder__label">{state === "timeout" ? "Contenido externo no disponible temporalmente" : "Cargando reproductor"}</span>
+        {state === "timeout" ? <p className="media-embed-placeholder__message" role="alert">Este proveedor está tardando más de lo esperado. El sitio sigue funcionando.</p> : null}
+        {state === "timeout" ? <div className="media-embed-placeholder__actions">
+          {hasRetriesRemaining ? <button type="button" className="media-embed-placeholder__recovery media-embed-placeholder__recovery--button" onClick={handleRetry}><RefreshCw size={14} /> Reintentar ({EMBED_MAX_RETRIES - attempt})</button> : null}
+          {fallbackHref ? <a className="media-embed-placeholder__recovery" href={fallbackHref} target="_blank" rel="noreferrer">{fallbackLabel} <ExternalLink size={14} /></a> : null}
+        </div> : null}
       </div>
-      <iframe {...iframeProps} onLoad={handleLoad} onError={handleError} />
-      <span className="sr-only" role="status" aria-live="polite">{statusMessage}</span>
+      <iframe key={attempt} {...iframeProps} onLoad={handleLoad} onError={handleError} />
+      <span className="sr-only" role={state === "timeout" ? "alert" : "status"} aria-live="polite">{statusMessage}</span>
     </div>
   );
 }

@@ -631,8 +631,12 @@ button { cursor: pointer; }
 .media-embed-placeholder__eyebrow, .media-embed-placeholder__label { position:relative; z-index:1; font-size:.61rem; font-weight:800; letter-spacing:.13em; line-height:1; text-transform:uppercase; }
 .media-embed-placeholder__eyebrow { color:var(--media-platform); }
 .media-embed-placeholder__label { color:color-mix(in srgb,var(--paper) 78%,transparent); }
-.media-embed-placeholder__recovery { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px; width:max-content; max-width:100%; margin-top:4px; padding:9px 10px; border:1px solid color-mix(in srgb,var(--paper) 38%,transparent); color:var(--paper); background:color-mix(in srgb,#000 36%,transparent); font-size:.66rem; font-weight:800; letter-spacing:.08em; line-height:1.15; text-transform:uppercase; transition:color 180ms ease,background 180ms ease; }
+.media-embed-placeholder__recovery { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px; width:max-content; max-width:100%; margin-top:4px; padding:9px 10px; border:1px solid color-mix(in srgb,var(--paper) 38%,transparent); color:var(--paper); background:color-mix(in srgb,#000 36%,transparent); font:inherit; font-size:.66rem; font-weight:800; letter-spacing:.08em; line-height:1.15; text-transform:uppercase; transition:color 180ms ease,background 180ms ease,transform 160ms ease; }
 .media-embed-placeholder__recovery:hover, .media-embed-placeholder__recovery:focus-visible { color:var(--ink); background:var(--media-platform); }
+.media-embed-placeholder__recovery:active { transform:scale(.97); }
+.media-embed-placeholder__recovery--button { cursor:pointer; }
+.media-embed-placeholder__message { position:relative; z-index:1; max-width:46ch; margin:0; color:color-mix(in srgb,var(--paper) 84%,transparent); font-size:.78rem; line-height:1.4; }
+.media-embed-placeholder__actions { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .media-embed-placeholder__line { position:relative; z-index:1; display:block; width:86%; height:8px; background:color-mix(in srgb,var(--paper) 16%,transparent); }
 .media-embed-placeholder__line--short { width:48%; }
 .media-post__frame--embed.is-ready .media-embed-placeholder { opacity:0; pointer-events:none; transition:opacity 180ms var(--ease-out, cubic-bezier(.23,1,.32,1)); }
