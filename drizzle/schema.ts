@@ -58,6 +58,15 @@ export const siteVisitCounter = mysqlTable("site_visit_counter", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+/** Public comments authored by authenticated community members. */
+export const communityComments = mysqlTable("community_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  authorOpenId: varchar("authorOpenId", { length: 64 }).notNull(),
+  body: varchar("body", { length: 1000 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export const bloggerPosts = mysqlTable("blogger_posts", {
   id: int("id").autoincrement().primaryKey(),
   bloggerId: varchar("bloggerId", { length: 191 }).notNull().unique(),
@@ -145,6 +154,7 @@ export type InsertAuthSession = typeof authSessions.$inferInsert;
 export type AccountIdentity = typeof accountIdentities.$inferSelect;
 export type InsertAccountIdentity = typeof accountIdentities.$inferInsert;
 export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;
+export type CommunityComment = typeof communityComments.$inferSelect;
 export type SiteIncident = typeof siteIncidents.$inferSelect;
 export type BloggerPost = typeof bloggerPosts.$inferSelect;
 export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;

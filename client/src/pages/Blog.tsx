@@ -25,7 +25,7 @@ export default function Blog() {
         <div className="masthead__main">
           <a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a>
           <nav className="masthead__nav masthead__nav--static" aria-label="Navegación principal">
-            <a href="/">Archivo</a><a className="is-active" href="/blog" aria-current="page">Blog</a><a href="/media">Media</a><a href="/redes">Redes</a>
+            <a href="/">Archivo</a><a className="is-active" href="/blog" aria-current="page">Blog</a><a href="/media">Media</a><a href="/redes">Redes</a><a href="/comunidad">Comunidad</a>
           </nav>
           <a className="masthead__cta" href="/">Volver al archivo <ArrowUpRight size={16} /></a>
         </div>

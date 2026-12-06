@@ -22,6 +22,7 @@ export const publicPages: readonly SitePage[] = [
   { name: "Archivo", path: "/", description: "Portada y archivo editorial" },
   { name: "Sobre Ruitzo", path: "/acercaderuitzo", description: "Manifiesto y contexto del archivo" },
   { name: "Blog", path: "/blog", description: "Publicaciones públicas de Blogger" },
+  { name: "Comunidad", path: "/comunidad", description: "Comentarios públicos de la comunidad" },
   { name: "Listening", path: "/ruitzolistening", description: "Lo que Ruitzo escucha" },
   { name: "Playlists", path: "/playlistbyruitzomusic", description: "Curaduría musical de Spotify" },
   { name: "Media", path: "/media", description: "Contenido en construcción" },
@@ -31,6 +32,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Comunidad de RuitzoLIVE", description: "Se añadió un espacio público para leer comentarios y participar con una cuenta autenticada. Las publicaciones muestran solo el nombre visible, avatar, texto y fecha, sin exponer datos privados." },
   { title: "Acceso público con Kick", description: "Kick ya está disponible para iniciar sesión y vincularse a una cuenta existente. El acceso usa la autorización oficial, solicita únicamente user:read y protege el intercambio con PKCE; no se piden permisos de chat, moderación ni retransmisión." },
   { title: "Blog público de Blogger", description: "Se añadió una página exclusiva para las publicaciones públicas de RuitzoLIVE en Blogger, conservando el enlace original de cada entrada y un feed Atom compatible." },
   { title: "Registro público de Spotify", description: "Playlist by Ruitzo conserva el perfil exacto y registra únicamente playlists marcadas como públicas. Si Spotify falla temporalmente, usa el último registro público verificado sin mezclar datos privados o colaborativos." },

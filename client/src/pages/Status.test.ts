@@ -7,6 +7,7 @@ describe("Status public page inventory", () => {
       "/",
       "/acercaderuitzo",
       "/blog",
+      "/comunidad",
       "/ruitzolistening",
       "/playlistbyruitzomusic",
       "/media",

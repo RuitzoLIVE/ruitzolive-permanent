@@ -19,6 +19,7 @@ describe("Home mobile navigation", () => {
       "Listening",
       "Playlists",
       "Redes",
+      "Comunidad",
       "Estado",
     ]);
   });

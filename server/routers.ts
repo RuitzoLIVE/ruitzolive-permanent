@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { deletePublicAccount, getAccountIdentities, getAccountProfile, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile } from "./db";
+import { createCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile } from "./db";
 import { storagePut } from "./storage";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
@@ -298,12 +298,23 @@ const spotifyRouter = router({
   playlists: publicProcedure.input(z.object({ offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) })).query(({ input }) => getSpotifyPlaylists(input)),
 });
 
+const communityRouter = router({
+  comments: publicProcedure.query(() => getCommunityComments()),
+  addComment: protectedProcedure
+    .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres.") }))
+    .mutation(async ({ ctx, input }) => {
+      await createCommunityComment(ctx.user.openId, input.body);
+      return { success: true } as const;
+    }),
+});
+
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   lastfm: lastfmRouter,
   site: siteRouter,
   spotify: spotifyRouter,
+  community: communityRouter,
   blogger: router({
     posts: publicProcedure.query(({ ctx }) => getBloggerPosts(ctx.req)),
   }),

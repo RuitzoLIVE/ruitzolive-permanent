@@ -35,6 +35,7 @@ export const primaryNavLinks = [
   { label: "Listening", href: "/ruitzolistening" },
   { label: "Playlists", href: "/playlistbyruitzomusic" },
   { label: "Redes", href: "/redes" },
+  { label: "Comunidad", href: "/comunidad" },
   { label: "Estado", href: "/estado" },
 ] as const;
 

@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, InsertUser, accountIdentities, authSessions, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, authSessions, communityComments, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -121,6 +121,32 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getCommunityComments() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({
+    id: communityComments.id,
+    body: communityComments.body,
+    createdAt: communityComments.createdAt,
+    author: {
+      displayName: users.displayName,
+      nickname: users.nickname,
+      name: users.name,
+      avatarUrl: users.avatarUrl,
+    },
+  })
+    .from(communityComments)
+    .innerJoin(users, eq(users.openId, communityComments.authorOpenId))
+    .orderBy(desc(communityComments.createdAt), desc(communityComments.id))
+    .limit(100);
+}
+
+export async function createCommunityComment(authorOpenId: string, body: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.insert(communityComments).values({ authorOpenId, body });
 }
 
 export async function createAuthSession(input: { jti: string; userOpenId: string; expiresAt: Date }): Promise<void> {
