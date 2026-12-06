@@ -94,9 +94,15 @@ describe("confirmación temporal de guardado de perfil", () => {
   it("identifica de forma visible y accesible el proveedor que ya está vinculado", () => {
     render(<Account />);
 
+    expect(screen.getByLabelText("Resumen de vinculaciones")).toBeTruthy();
+    expect(screen.getByText("MÉTODO PRINCIPAL", { exact: true })).toBeTruthy();
+    expect(screen.getByText("Principal")).toBeTruthy();
     expect(screen.getByText("Vinculada")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Desvincular cuenta de Google" })).toBeTruthy();
-    expect(screen.getAllByText("No vinculada a este perfil")).toHaveLength(4);
+    const unlinkButton = screen.getByRole("button", { name: "Desvincular cuenta de Google" });
+    expect(unlinkButton).toBeTruthy();
+    expect(unlinkButton).toHaveProperty("disabled", true);
+    expect(unlinkButton.getAttribute("title")).toBe("Conserva al menos un método de acceso");
+    expect(screen.getAllByText("Disponible")).toHaveLength(4);
   });
 
   it("muestra una alerta visual de éxito después de vincular Spotify", () => {

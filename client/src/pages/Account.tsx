@@ -11,6 +11,13 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
 const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch", kick: "Kick", spotify: "Spotify" };
 const providers = ["google", "discord", "twitch", "kick", "spotify"] as const;
+const providerDescriptions: Record<(typeof providers)[number], string> = {
+  google: "Acceso con tu cuenta de Google.",
+  discord: "Acceso con tu cuenta de Discord.",
+  twitch: "Acceso con tu cuenta de Twitch.",
+  kick: "Acceso con tu cuenta de Kick.",
+  spotify: "Conexión musical para tu perfil.",
+};
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
 export const PROFILE_SAVE_FEEDBACK_DURATION_MS = 5_000;
 type Provider = (typeof providers)[number];
@@ -82,7 +89,11 @@ export default function Account() {
 
   if (loading || !user || profile.isLoading) return <div className="site-shell login-page"><main className="login-main"><section className="login-card"><LoaderCircle className="login-spinner" aria-label="Cargando cuenta" /></section></main></div>;
 
-  const linkedProviders = new Set((identities.data ?? []).map(identity => identity.provider));
+  const linkedIdentityList = (identities.data ?? []).filter(identity => providers.includes(identity.provider as Provider));
+  const linkedProviders = new Set(linkedIdentityList.map(identity => identity.provider));
+  const primaryProvider = linkedIdentityList[0]?.provider as Provider | undefined;
+  const linkedCount = linkedIdentityList.length;
+  const providerCount = providers.length;
   const profileName = profile.data?.displayName || profile.data?.name || user.name || "Usuario de RuitzoLIVE";
   const profileAvatar = profile.data?.avatarUrl;
   const profileAvatarDecoration = profile.data?.avatarDecorationUrl ?? null;
@@ -254,12 +265,17 @@ export default function Account() {
           </div>}
         </section>
 
-        <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2></div><BadgeCheck size={22} aria-hidden="true" /></div>
+        <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2><p className="account-section__intro">Administra cómo entrar a tu cuenta. El primero que vinculaste es el método principal; los demás funcionan como accesos alternativos.</p></div><BadgeCheck size={22} aria-hidden="true" /></div>
+          <div className="account-access-summary" aria-label="Resumen de vinculaciones">
+            <div className="account-access-summary__count"><span>VINCULACIONES</span><strong>{linkedCount} <small>/ {providerCount}</small></strong><em>{linkedCount === 1 ? "método conectado" : "métodos conectados"}</em></div>
+            <div className="account-access-summary__primary"><span>MÉTODO PRINCIPAL</span><strong>{primaryProvider ? labels[primaryProvider] : "Sin definir"}</strong><em>Se conserva mientras tengas un acceso activo.</em></div>
+            <div className="account-access-summary__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (linkedCount / providerCount) * 100)}%` }} /></div>
+          </div>
           <div className="account-identity-list" aria-label="Identidades vinculadas">
             <div className="account-identity"><div><strong>Perfil actual</strong><small>{profileName}{user.email ? ` · ${user.email}` : ""}</small></div><span className="account-status"><Check size={14} /> Activo</span></div>
-            {providers.map(provider => linkedProviders.has(provider) ? <div className="account-identity account-identity--linked" key={provider}><div><strong>{labels[provider]}</strong><small>Cuenta de {labels[provider]} vinculada</small></div><div className="account-identity__actions"><span className="account-status" role="status"><BadgeCheck size={15} aria-hidden="true" /> Vinculada</span>{provider === "discord" && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}<button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : "Desvincular"}</button></div></div> : <div className="account-identity" key={provider}><div><strong>{labels[provider]}</strong><small>No vinculada a este perfil</small></div><a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={16} /> Vincular {labels[provider]} <ArrowUpRight size={14} /></a></div>)}
+            {providers.map((provider, index) => linkedProviders.has(provider) ? <div className="account-identity account-identity--linked" key={provider}><div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong>{provider === primaryProvider && <span className="account-role account-role--primary">Principal</span>}</div><small>{provider === primaryProvider ? "Método principal de acceso" : "Método secundario disponible"}</small></div></div><div className="account-identity__actions"><span className="account-status" role="status"><BadgeCheck size={15} aria-hidden="true" /> Vinculada</span>{provider === "discord" && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}<button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button></div></div> : <div className="account-identity" key={provider}><div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong><span className="account-role">Disponible</span></div><small>{providerDescriptions[provider]}</small></div></div><a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={16} /> Vincular {labels[provider]} <ArrowUpRight size={14} /></a></div>)}
           </div>
-          <div className="login-legal"><ShieldCheck size={16} aria-hidden="true" /><p>Tu sesión se mantiene hasta que elijas cerrarla. Vincular un proveedor no reemplaza tu sesión actual; si ya pertenece a otro perfil, se conserva sin cambios.</p></div>
+          <div className="account-access-note"><ShieldCheck size={16} aria-hidden="true" /><p>Conserva al menos un método para no perder el acceso. Si una cuenta ya pertenece a otro perfil, la vinculación se rechaza automáticamente sin modificar tus datos.</p></div>
         </section>
 
         <section className="account-session" aria-label="Controles de sesión"><AlertDialog><AlertDialogTrigger asChild><button type="button" className="account-logout"><LogOut size={16} /> Cerrar sesión</button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle><AlertDialogDescription>Tu cuenta y sus credenciales vinculadas permanecerán guardadas. Solo cerrarás esta sesión en el dispositivo actual.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={async () => { await logout(); window.sessionStorage.removeItem("ruitzolive-profile-toggle"); navigate("/login"); }}>Cerrar sesión</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></section>
