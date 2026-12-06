@@ -41,12 +41,12 @@ type CommunityComment = {
   author: { publicId?: number; displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
 };
 
-type SevenTvEmote = { name: string; url: string; animated: boolean };
+type SevenTvEmote = { name: string; url: string; animated: boolean; provider?: "7tv" | "bttv" | "ffz" };
 
 const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"] as const;
 
 function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: string; value: string; onChange: (value: string) => void; sevenTvEmotes: SevenTvEmote[] }) {
-  const [open, setOpen] = useState<"emoji" | "7tv" | null>(null);
+  const [open, setOpen] = useState<"emoji" | "7tv" | "bttv" | "ffz" | null>(null);
 
   const insertAtCursor = (text: string) => {
     const field = document.getElementById(fieldId) as HTMLTextAreaElement | null;
@@ -63,10 +63,10 @@ function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: s
   return <div className="community-composer-tools">
     <div className="community-composer-tools__buttons">
       <button type="button" aria-expanded={open === "emoji"} onClick={() => setOpen(open === "emoji" ? null : "emoji")}>😀 Emojis</button>
-      <button type="button" aria-expanded={open === "7tv"} onClick={() => setOpen(open === "7tv" ? null : "7tv")} disabled={sevenTvEmotes.length === 0}>7TV Emotes</button>
+      <button type="button" aria-expanded={open !== null && open !== "emoji"} onClick={() => setOpen(open && open !== "emoji" ? null : "7tv")} disabled={sevenTvEmotes.length === 0}>Emotes</button>
     </div>
     {open === "emoji" && <div className="community-composer-tools__panel" aria-label="Emojis disponibles">{QUICK_EMOJIS.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => insertAtCursor(emoji)}>{emoji}</button>)}</div>}
-    {open === "7tv" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label="Emotes disponibles de 7TV">{sevenTvEmotes.map(emote => <button key={emote.name} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>)}</div>}
+    {open && open !== "emoji" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label={`Emotes disponibles de ${open === "7tv" ? "7TV" : open === "bttv" ? "BetterTTV" : "FrankerFaceZ"}`}><div className="community-emote-provider-tabs" role="tablist" aria-label="Proveedor de emotes">{([{ id: "7tv", name: "7TV", logo: "https://7tv.app/favicon.ico" }, { id: "bttv", name: "BetterTTV", logo: "https://betterttv.com/favicon.ico" }, { id: "ffz", name: "FrankerFaceZ", logo: "https://www.frankerfacez.com/favicon.ico" }] as const).map(provider => <button key={provider.id} type="button" role="tab" aria-selected={open === provider.id} className={open === provider.id ? "is-active" : ""} onClick={() => setOpen(provider.id)}><img src={provider.logo} alt="" /> <span>{provider.name}</span></button>)}</div><div className="community-emote-provider-list">{sevenTvEmotes.filter(emote => open === "7tv" ? !emote.provider || emote.provider === "7tv" : emote.provider === open).map(emote => <button key={`${emote.provider ?? "7tv"}-${emote.name}`} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>)}</div></div>}
   </div>;
 }
 
@@ -247,7 +247,7 @@ export default function Community() {
     return value.split(/(:[A-Za-z0-9_]+:)/g).map((part, index) => {
       const match = /^:([A-Za-z0-9_]+):$/.exec(part);
       const emote = match ? emotesByName.get(match[1]) : undefined;
-      return emote ? <img key={`${emote.name}-${index}`} className="community-comment__emote" src={emote.url} alt={emote.name} title={`Emote 7TV: ${emote.name}`} /> : <React.Fragment key={`${part}-${index}`}>{part}</React.Fragment>;
+      return emote ? <img key={`${emote.provider ?? "7tv"}-${emote.name}-${index}`} className="community-comment__emote" src={emote.url} alt={emote.name} title={`Emote ${emote.provider === "bttv" ? "BetterTTV" : emote.provider === "ffz" ? "FrankerFaceZ" : "7TV"}: ${emote.name}`} /> : <React.Fragment key={`${part}-${index}`}>{part}</React.Fragment>;
     });
   };
 

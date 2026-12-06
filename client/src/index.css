@@ -1353,3 +1353,8 @@ button { cursor: pointer; }
 @media (max-width:560px) { .user-profile-hero { grid-template-columns:1fr; } .user-profile-avatar { width:82px; height:82px; } }
 .user-profile-edit { display:inline-flex; align-items:center; gap:6px; margin-top:18px; padding:9px 12px; border:1px solid var(--lime); color:var(--lime); font-size:.76rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 .user-profile-edit:hover { background:var(--lime); color:var(--ink); }
+.community-emote-provider-tabs { display:flex; flex-wrap:wrap; gap:6px; width:100%; padding-bottom:8px; margin-bottom:3px; border-bottom:1px solid #b6b2a8; }
+.community-emote-provider-tabs button { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #b6b2a8; background:transparent; color:var(--ink); font:inherit; font-size:.7rem; cursor:pointer; }
+.community-emote-provider-tabs button:hover, .community-emote-provider-tabs button:focus-visible, .community-emote-provider-tabs button.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.community-emote-provider-tabs img { width:18px; height:18px; object-fit:contain; }
+.community-emote-provider-list { display:flex; flex-wrap:wrap; gap:5px; width:100%; }

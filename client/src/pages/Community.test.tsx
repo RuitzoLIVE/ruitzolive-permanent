@@ -132,7 +132,7 @@ describe("Community page", () => {
     expect(screen.getByRole("button", { name: "Insertar 🔥" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Insertar 🔥" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "7TV Emotes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Emotes" }));
     expect(screen.getByRole("button", { name: "Insertar emote KEKW" })).toBeTruthy();
     expect(screen.getByTitle("Emote 7TV: KEKW")).toBeTruthy();
   });
