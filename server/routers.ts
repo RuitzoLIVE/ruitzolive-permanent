@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, toggleCommunityReaction, setCommunityVote, getCommunityNotifications, markCommunityNotificationRead, markCommunityNotificationsRead, createCommunityReport, getCommunityReports, getPublicCommunityProfile, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
+import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, toggleCommunityReaction, setCommunityVote, getCommunityNotifications, markCommunityNotificationRead, markCommunityNotificationsRead, createCommunityReport, getCommunityReports, getPublicCommunityProfile, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment, type CommunityGifInput } from "./db";
 import { storagePut } from "./storage";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
@@ -327,21 +327,21 @@ const communityRouter = router({
     return { catalog: input.catalog, sourceProvider: input.provider, bttvChannelId: null, ffzChannel: channel };
   }),
   addComment: protectedProcedure
-    .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional() }))
+    .input(z.object({ body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional(), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o selecciona un GIF." }); }))
     .mutation(async ({ ctx, input }) => {
-      await createCommunityComment(ctx.user.openId, input.body, input.parentId);
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined);
       return { success: true } as const;
     }),
   replyComment: protectedProcedure
-    .input(z.object({ parentId: z.number().int().positive(), body: z.string().trim().min(1, "Escribe una respuesta.").max(1000, "La respuesta no puede superar 1000 caracteres.") }))
+    .input(z.object({ parentId: z.number().int().positive(), body: z.string().trim().max(1000, "La respuesta no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe una respuesta o selecciona un GIF." }); }))
     .mutation(async ({ ctx, input }) => {
-      await createCommunityComment(ctx.user.openId, input.body, input.parentId);
+      await createCommunityComment(ctx.user.openId, input.body, input.parentId, input.gif as CommunityGifInput | null | undefined);
       return { success: true } as const;
     }),
   updateComment: protectedProcedure
-    .input(z.object({ id: z.number().int().positive(), body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres.") }))
+    .input(z.object({ id: z.number().int().positive(), body: z.string().trim().max(1000, "El comentario no puede superar 1000 caracteres."), gif: z.object({ provider: z.enum(["giphy", "klipy"]), id: z.string().trim().min(1).max(191), title: z.string().trim().max(255), previewUrl: z.string().url().max(1000), mediaUrl: z.string().url().max(1000), attributionUrl: z.string().url().max(500) }).nullable().optional() }).superRefine((value, context) => { if (!value.body && !value.gif) context.addIssue({ code: z.ZodIssueCode.custom, path: ["body"], message: "Escribe un comentario o selecciona un GIF." }); }))
     .mutation(async ({ ctx, input }) => {
-      const updated = await updateCommunityComment(input.id, ctx.user.openId, input.body);
+      const updated = await updateCommunityComment(input.id, ctx.user.openId, input.body, input.gif as CommunityGifInput | null | undefined);
       if (!updated) throw new Error("COMMENT_NOT_FOUND_OR_FORBIDDEN");
       return { success: true } as const;
     }),

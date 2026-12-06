@@ -64,6 +64,12 @@ export const communityComments = mysqlTable("community_comments", {
   authorOpenId: varchar("authorOpenId", { length: 64 }).notNull(),
   parentId: int("parentId"),
   body: varchar("body", { length: 1000 }).notNull(),
+  gifProvider: varchar("gifProvider", { length: 16 }),
+  gifId: varchar("gifId", { length: 191 }),
+  gifTitle: varchar("gifTitle", { length: 255 }),
+  gifPreviewUrl: varchar("gifPreviewUrl", { length: 1000 }),
+  gifMediaUrl: varchar("gifMediaUrl", { length: 1000 }),
+  gifAttributionUrl: varchar("gifAttributionUrl", { length: 500 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

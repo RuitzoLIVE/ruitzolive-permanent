@@ -2,7 +2,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("@/const", () => ({ startLogin: vi.fn() }));
 const communityState = vi.hoisted(() => ({
@@ -10,6 +10,15 @@ const communityState = vi.hoisted(() => ({
   comments: [] as Array<any>,
   identities: [] as Array<any>,
 }));
+const gifMutationState = vi.hoisted(() => ({ add: vi.fn(), reply: vi.fn(), update: vi.fn() }));
+const sampleGif = {
+  id: "gif-1",
+  provider: "giphy" as const,
+  title: "Celebración",
+  previewUrl: "https://media.giphy.com/media/gif-1/200w.gif",
+  mediaUrl: "https://media.giphy.com/media/gif-1/giphy.gif",
+  attributionUrl: "https://giphy.com/gifs/gif-1",
+};
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => communityState.auth,
 }));
@@ -28,14 +37,15 @@ vi.mock("@/lib/trpc", () => ({
       sevenTvEmotes: { useQuery: () => ({ data: [{ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp", animated: false }], isLoading: false, isError: false }) },
       importSevenTvSet: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       importChannelEmotes: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
-      addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
-      replyComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
-      updateComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      addComment: { useMutation: () => ({ mutate: gifMutationState.add, isPending: false }) },
+      replyComment: { useMutation: () => ({ mutate: gifMutationState.reply, isPending: false }) },
+      updateComment: { useMutation: () => ({ mutate: gifMutationState.update, isPending: false }) },
       deleteComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     auth: { identities: { useQuery: () => ({ data: communityState.identities, isLoading: false }) } },
   },
 }));
+vi.mock("@/lib/gifSearch", () => ({ searchGifs: vi.fn(async () => [sampleGif]) }));
 
 import Community from "./Community";
 
@@ -48,6 +58,9 @@ describe("Community page", () => {
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
     communityState.identities = [];
+    gifMutationState.add.mockReset();
+    gifMutationState.reply.mockReset();
+    gifMutationState.update.mockReset();
   });
 
   it("renders a public conversation and asks visitors to authenticate before commenting", () => {
@@ -194,6 +207,28 @@ describe("Community page", () => {
     const markup = renderToStaticMarkup(<Community />);
     expect(markup).toContain('id="comment-12"');
     expect(markup).toContain("Copiar enlace al comentario 12");
+  });
+
+  it("selecciona un GIF y lo envía junto con el comentario", async () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    render(<Community />);
+    fireEvent.click(screen.getByRole("button", { name: "GIFs" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Celebración" })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Celebración" }));
+    expect(screen.getByText("GIPHY")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Publicar comentario" }));
+    expect(gifMutationState.add).toHaveBeenCalledWith({ body: "", gif: sampleGif });
+  });
+
+  it("renderiza el GIF guardado con atribución y permite editarlo", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.comments = [{ id: 7, parentId: null, body: "", gif: sampleGif, createdAt: new Date(), isOwner: true, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];
+    const { container } = render(<Community />);
+    expect(container.querySelector('img[alt="Celebración"]')).toBeTruthy();
+    expect(screen.getByRole("link", { name: /abrir gif de giphy/i }).getAttribute("href")).toBe(sampleGif.attributionUrl);
+    fireEvent.click(screen.getByRole("button", { name: /opciones del comentario/i }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Editar" }));
+    expect(screen.getByRole("button", { name: "Quitar GIF" })).toBeTruthy();
   });
 
 });
