@@ -64,6 +64,7 @@ describe("Login interactions and accessible entry points", () => {
       screen.getByRole("link", { name: /twitch/i }),
       screen.getByRole("link", { name: /kick/i }),
       screen.getByRole("link", { name: /Cuenta de X/i }),
+      screen.getByRole("link", { name: /Cuenta de Spotify/i }),
       screen.getByRole("link", { name: "Condiciones del Servicio" }),
       screen.getByRole("link", { name: "Política de Privacidad" }),
     ];

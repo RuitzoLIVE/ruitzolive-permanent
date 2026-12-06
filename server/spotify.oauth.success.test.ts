@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authenticateRequest, getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity } = vi.hoisted(() => ({
+const { authenticateRequest, getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, upsertUser, createSessionToken } = vi.hoisted(() => ({
   authenticateRequest: vi.fn(),
   getUserByOpenId: vi.fn(),
   getSpotifyOAuthToken: vi.fn(),
   saveSpotifyOAuthToken: vi.fn(),
   clearSpotifyOAuthToken: vi.fn(),
   getIdentityByProviderAccount: vi.fn(),
+  getPublicCanonicalOpenId: vi.fn(),
   linkAccountIdentity: vi.fn(),
+  upsertUser: vi.fn(),
+  createSessionToken: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity }));
-vi.mock("./_core/sdk", () => ({ sdk: { authenticateRequest } }));
+vi.mock("./db", () => ({ getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, getPublicCanonicalOpenId, linkAccountIdentity, upsertUser }));
+vi.mock("./_core/sdk", () => ({ sdk: { authenticateRequest, createSessionToken } }));
 
 import { registerSpotifyOAuthRoutes } from "./spotifyOAuth";
 
@@ -45,7 +48,10 @@ describe("Spotify OAuth callback", () => {
     saveSpotifyOAuthToken.mockReset().mockResolvedValue(undefined);
     clearSpotifyOAuthToken.mockReset().mockResolvedValue(true);
     getIdentityByProviderAccount.mockReset().mockResolvedValue(undefined);
+    getPublicCanonicalOpenId.mockReset().mockResolvedValue(undefined);
     linkAccountIdentity.mockReset().mockResolvedValue(undefined);
+    upsertUser.mockReset().mockResolvedValue(undefined);
+    createSessionToken.mockReset().mockResolvedValue("spotify-session-token");
   });
 
   it("links Spotify to the active public account without overwriting the catalog token", async () => {
@@ -64,6 +70,28 @@ describe("Spotify OAuth callback", () => {
     expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({ userOpenId: "google:primary", provider: "spotify", providerAccountId: "spotify-123" }));
     expect(saveSpotifyOAuthToken).not.toHaveBeenCalled();
     expect(res.redirectLocation).toBe("/cuenta?linked=spotify");
+  });
+
+  it("creates a shared session for a new Spotify account", async () => {
+    authenticateRequest.mockResolvedValue(null);
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerSpotifyOAuthRoutes(app);
+    const startResponse = responseDouble();
+    const fetchMock = installSpotifyFetch();
+
+    await routes.get("/api/auth/spotify/start")!({ query: { mode: "login" }, headers: { host: "ruitzolive-3udqnblu.manus.space" }, protocol: "https" }, startResponse);
+    const stateCookie = startResponse.cookies.find(cookie => cookie.startsWith("__Host-spotify_oauth_state="))!;
+    const state = stateCookie.split("=")[1];
+    const callbackResponse = responseDouble();
+    await routes.get("/api/auth/spotify/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `${stateCookie}; __Host-spotify_oauth_intent=login` }, protocol: "https" }, callbackResponse);
+
+    expect(new URL(startResponse.redirectLocation!).searchParams.get("scope")).toBe("user-read-private user-read-email");
+    expect(upsertUser).toHaveBeenCalledWith(expect.objectContaining({ openId: "spotify:spotify-123", loginMethod: "spotify" }));
+    expect(createSessionToken).toHaveBeenCalledWith("spotify:spotify-123", expect.anything());
+    expect(callbackResponse.cookies.some(cookie => cookie.startsWith("app_session_id=spotify-session-token"))).toBe(true);
+    expect(callbackResponse.redirectLocation).toBe("/cuenta?auth=spotify");
+    fetchMock.mockRestore();
   });
 
   it("rejects a Spotify identity already linked to a different profile", async () => {

@@ -16,6 +16,7 @@ describe("Login page", () => {
     expect(html).toContain("Discord");
     expect(html).toContain("Twitch");
     expect(html).toContain(">X<");
+    expect(html).toContain("Spotify");
     expect(html).toContain('href="/terminos-de-servicio"');
     expect(html).toContain('href="/politica-de-privacidad"');
   });
@@ -26,6 +27,7 @@ describe("Login page", () => {
     expect(getAuthNoticeProvider("discord_callback")).toBe("Discord");
     expect(getAuthNoticeProvider("twitch_callback")).toBe("Twitch");
     expect(getAuthNoticeProvider("x_callback")).toBe("X");
+    expect(getAuthNoticeProvider("spotify_callback")).toBe("Spotify");
   });
 
   it("never falls back to Google for an unrecognized auth error", () => {
@@ -42,6 +44,7 @@ describe("Login page", () => {
     expect(html).toContain('href="/api/auth/discord/start"');
     expect(html).toContain('href="/api/auth/twitch/start"');
     expect(html).toContain('href="/api/auth/x/start"');
+    expect(html).toContain('href="/api/auth/spotify/start?mode=login"');
   });
 
   it("identifies Google and Twitch for their dedicated brand hover styles", () => {
@@ -51,11 +54,12 @@ describe("Login page", () => {
     expect(html).toContain("login-method--twitch");
     expect(html).toContain("login-method--discord");
     expect(html).toContain("login-method--x");
+    expect(html).toContain("login-method--spotify");
   });
 
   it("renders one official SVG brand icon per public provider", () => {
     const html = renderToStaticMarkup(<Login />);
-    expect((html.match(/class="official-brand-icon login-method__icon"/g) ?? [])).toHaveLength(5);
+    expect((html.match(/class="official-brand-icon login-method__icon"/g) ?? [])).toHaveLength(6);
     expect(html).not.toContain("favicon");
   });
 });

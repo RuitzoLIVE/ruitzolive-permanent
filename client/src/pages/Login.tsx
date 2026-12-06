@@ -8,14 +8,15 @@ const asset = {
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
 };
 
-type SocialProvider = "google" | "discord" | "twitch" | "kick" | "x";
-type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "Twitch" | "Kick" | "X" | "proveedor seleccionado";
+type SocialProvider = "google" | "discord" | "twitch" | "kick" | "x" | "spotify";
+type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "Twitch" | "Kick" | "X" | "Spotify" | "proveedor seleccionado";
 const providerIcon: Record<SocialProvider, OfficialBrand> = {
   google: "Google",
   discord: "Discord",
   twitch: "Twitch",
   kick: "Kick",
   x: "X",
+  spotify: "Spotify",
 };
 
 export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
@@ -25,6 +26,7 @@ export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
   if (authError.startsWith("twitch_")) return "Twitch";
   if (authError.startsWith("kick_")) return "Kick";
   if (authError.startsWith("x_")) return "X";
+  if (authError.startsWith("spotify_")) return "Spotify";
   // Nunca atribuir un error sin prefijo a Google: cada proveedor tiene su
   // namespace y un fallback genérico evita diagnosticar el flujo equivocado.
   return "proveedor seleccionado";
@@ -43,6 +45,7 @@ export default function Login() {
     if (auth === "twitch") setAuthNotice("Sesión iniciada con Twitch.");
     if (auth === "kick") setAuthNotice("Sesión iniciada con Kick.");
     if (auth === "x") setAuthNotice("Sesión iniciada con X.");
+    if (auth === "spotify") setAuthNotice("Sesión iniciada con Spotify.");
     if (authError) {
       const provider = getAuthNoticeProvider(authError);
       setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
@@ -91,6 +94,9 @@ export default function Login() {
             </a>
             <a className={`login-method focus-ring login-method--x ${socialLoading === "x" ? "is-loading" : ""}`} href="/api/auth/x/start" onClick={(event) => startSocialLogin("x", event)} aria-disabled={socialLoading === "x"}>
               <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.x} size={22} className="login-method__icon" /><span><strong>{socialLoading === "x" ? "Conectando..." : "X"}</strong><small>Cuenta de X</small></span></span>{socialLoading === "x" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+            </a>
+            <a className={`login-method focus-ring login-method--spotify ${socialLoading === "spotify" ? "is-loading" : ""}`} href="/api/auth/spotify/start?mode=login" onClick={(event) => startSocialLogin("spotify", event)} aria-disabled={socialLoading === "spotify"}>
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.spotify} size={22} className="login-method__icon" /><span><strong>{socialLoading === "spotify" ? "Conectando..." : "Spotify"}</strong><small>Cuenta de Spotify</small></span></span>{socialLoading === "spotify" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
           </div>
 

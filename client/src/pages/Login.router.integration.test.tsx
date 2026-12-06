@@ -60,7 +60,7 @@ describe("real login navigation and focus hooks", () => {
       ...Array.from(container.querySelectorAll(".login-method")),
     ].filter((control): control is HTMLElement => control instanceof HTMLElement);
 
-    expect(controls).toHaveLength(6);
+    expect(controls).toHaveLength(7);
     for (const control of controls) {
       control.focus();
       expect(document.activeElement).toBe(control);
