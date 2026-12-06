@@ -1,0 +1,122 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Arial", "fontSize": "22px", "primaryColor": "#b8ff00", "primaryTextColor": "#111111", "primaryBorderColor": "#6f9200", "lineColor": "#788866", "secondaryColor": "#202020", "tertiaryColor": "#eeeeee", "edgeLabelBackground": "#ffffff"}, "flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 60, "rankSpacing": 90}}}%%
+flowchart LR
+  classDef user fill:#111111,stroke:#b8ff00,color:#f4f1e8,stroke-width:2px
+  classDef internal fill:#e9f7c8,stroke:#6f9200,color:#111111,stroke-width:2px
+  classDef callback fill:#d8eaff,stroke:#3876b8,color:#111111,stroke-width:2px
+  classDef external fill:#f4e5c5,stroke:#b47721,color:#111111,stroke-width:2px
+  classDef success fill:#d9f5db,stroke:#308244,color:#111111,stroke-width:2px
+  classDef error fill:#ffe0df,stroke:#b33b37,color:#111111,stroke-width:2px
+  classDef security fill:#eadcff,stroke:#7146a8,color:#111111,stroke-width:2px
+  classDef retired fill:#dddddd,stroke:#777777,color:#444444,stroke-dasharray: 6 4
+  classDef technical fill:#e5e5e5,stroke:#666666,color:#111111,stroke-width:2px
+
+  U["Usuario / navegador"]:::user
+  LOGIN["/login<br/>selecciona método"]:::internal
+  CUENTA["/cuenta"]:::success
+  HOME["/ o /login<br/>error de acceso"]:::error
+  PLAY["/playlistbyruitzomusic<br/>resultado Spotify"]:::internal
+
+  subgraph MANUS["Manus OAuth — sesión principal"]
+    MSTART["startLogin()<br/>crea nonce + cookie __Host-oauth_state"]:::internal
+    MPORTAL["Portal OAuth de Manus"]:::external
+    MCB["/api/oauth/callback"]:::callback
+    MSTATE{"¿state, nonce y<br/>redirectUri confiables?"}:::security
+    MOWNER{"¿usuario autorizado?"}:::security
+    MTOKEN["Intercambio de código<br/>+ crea sesión"]:::callback
+  end
+
+  subgraph SOCIAL["OAuth social — inicio y callback"]
+    SSTART["/api/auth/{provider}/start"]:::internal
+    SPROVIDER["Proveedor OAuth externo<br/>Google · Discord · Twitch · Kick"]:::external
+    SCB["/api/auth/{provider}/callback"]:::callback
+    SSTATE{"¿state/cookies válidos?"}:::security
+    STOKEN["Intercambio de token<br/>+ consulta identidad"]:::callback
+    LINK{"¿modo link?"}:::security
+    LINKOK["Vinculación completada<br/>/cuenta?linked=provider"]:::success
+    LOGINOK["Inicio completado<br/>/cuenta"]:::success
+  end
+
+  subgraph SPOTIFY["Spotify — flujo especial"]
+    PST["/api/auth/spotify/start"]:::internal
+    PEXT["accounts.spotify.com"]:::external
+    PCB["/api/auth/spotify/callback"]:::callback
+    PSTATE{"¿state y sesión válidos?"}:::security
+    PCAT{"¿catálogo o vinculación?"}:::security
+    PCON["Catálogo conectado<br/>/playlistbyruitzomusic?spotify=connected"]:::success
+    PLINK["Vinculación completada<br/>/cuenta?linked=spotify"]:::success
+  end
+
+  subgraph XFLOW["X — estado actual"]
+    XSTART["/api/auth/x/start"]:::retired
+    X410["410 x_oauth_disabled"]:::error
+    XCB["/api/auth/x/callback"]:::retired
+  end
+
+  subgraph GUARD["Protecciones comunes"]
+    ORIGIN["getTrustedOrigin()<br/>allowlist + HTTPS en producción"]:::security
+    CALLBACK["oauthCallbackUrl()<br/>callback exacto por proveedor"]:::security
+    SAFE["safeRedirect()<br/>solo rutas internas; bloquea //, URLs externas,<br/>backslashes, espacios y caracteres de control"]:::security
+  end
+
+  subgraph STORAGE["Redirección técnica de archivos"]
+    MEDIA["/manus-storage/:key"]:::technical
+    SIGN["Forge Storage<br/>URL firmada"]:::external
+    FILE["307 → URL firmada"]:::technical
+  end
+
+  U --> LOGIN
+  U --> MSTART
+  U --> SSTART
+  U --> PST
+  U --> XSTART
+
+  LOGIN --> MSTART
+  MSTART --> MPORTAL --> MCB
+  MCB --> MSTATE
+  MSTATE -- "no" --> HOME
+  MSTATE -- "sí" --> MOWNER
+  MOWNER -- "no" --> HOME
+  MOWNER -- "sí" --> MTOKEN --> CUENTA
+
+  LOGIN --> SSTART
+  SSTART --> ORIGIN
+  ORIGIN --> CALLBACK
+  CALLBACK --> SPROVIDER
+  SPROVIDER --> SCB
+  SCB --> SSTATE
+  SSTATE -- "no" --> HOME
+  SSTATE -- "sí" --> STOKEN --> LINK
+  LINK -- "no: login" --> LOGINOK --> CUENTA
+  LINK -- "sí: link" --> LINKOK --> CUENTA
+  SSTART -. "credenciales ausentes → 503" .-> HOME
+  SCB -. "cancelación / error" .-> HOME
+  SCB -. "link requiere sesión" .-> LOGIN
+
+  LOGIN --> PST
+  PST --> ORIGIN
+  ORIGIN --> CALLBACK
+  CALLBACK --> PEXT
+  PEXT --> PCB
+  PCB --> PSTATE
+  PSTATE -- "no" --> PLAY
+  PSTATE -- "sí" --> PCAT
+  PCAT -- "catálogo" --> PCON
+  PCAT -- "link" --> PLINK
+  PST -. "owner/sesión requerida" .-> LOGIN
+  PCB -. "error" .-> PLAY
+
+  XSTART --> X410
+  XCB --> X410
+
+  SAFE -. "returnTo / next" .-> HOME
+  SAFE -. "fallback seguro" .-> LOGIN
+
+  U --> MEDIA
+  MEDIA --> SIGN --> FILE
+
+  style MANUS fill:#f7f7f7,stroke:#555,stroke-width:2px
+  style SOCIAL fill:#f7f7f7,stroke:#555,stroke-width:2px
+  style SPOTIFY fill:#f7f7f7,stroke:#555,stroke-width:2px
+  style XFLOW fill:#f7f7f7,stroke:#777,stroke-width:2px
+  style GUARD fill:#fbf8ff,stroke:#7146a8,stroke-width:2px
+  style STORAGE fill:#f5f5f5,stroke:#666,stroke-width:2px

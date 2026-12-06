@@ -14,7 +14,8 @@
     "discord:bot": "node dist/discord-bot/index.js",
     "discord:build": "esbuild discord-bot/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/discord-bot",
     "discord:register": "tsx discord-bot/register-commands.ts",
-    "test:oauth": "bash scripts/test-oauth-flow.sh"
+    "test:oauth": "bash scripts/test-oauth-flow.sh",
+    "test:oauth:x": "bash scripts/test-x-oauth-flow.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",
