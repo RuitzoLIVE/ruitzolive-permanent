@@ -278,7 +278,7 @@ export default function Community() {
         <section className="community-section" aria-labelledby="community-feed-title">
           <div className="community-section__heading">
             <div><p className="section-kicker"><span className="register-dot" /> MENSAJES RECIENTES</p><h2 id="community-feed-title">Lo que dice el archivo</h2></div>
-            <span className="community-count">`${comments.data?.length ?? 0} comentarios`</span>
+            <span className="community-count">{comments.data?.length ?? 0} comentario{comments.data?.length === 1 ? "" : "s"}</span>
           </div>
 
           <div className="community-feed-tools">
