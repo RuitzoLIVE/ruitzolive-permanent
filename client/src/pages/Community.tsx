@@ -25,9 +25,40 @@ type CommunityComment = {
   author: { displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
 };
 
+type SevenTvEmote = { name: string; url: string; animated: boolean };
+
+const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"];
+
+function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: string; value: string; onChange: (value: string) => void; sevenTvEmotes: SevenTvEmote[] }) {
+  const [open, setOpen] = useState<"emoji" | "7tv" | null>(null);
+
+  const insertAtCursor = (text: string) => {
+    const field = document.getElementById(fieldId) as HTMLTextAreaElement | null;
+    const start = field?.selectionStart ?? value.length;
+    const end = field?.selectionEnd ?? value.length;
+    onChange(`${value.slice(0, start)}${text}${value.slice(end)}`);
+    window.requestAnimationFrame(() => {
+      field?.focus();
+      const cursor = start + text.length;
+      field?.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  return <div className="community-composer-tools">
+    <div className="community-composer-tools__buttons">
+      <button type="button" aria-expanded={open === "emoji"} onClick={() => setOpen(open === "emoji" ? null : "emoji")}>😀 Emojis</button>
+      <button type="button" aria-expanded={open === "7tv"} onClick={() => setOpen(open === "7tv" ? null : "7tv")} disabled={sevenTvEmotes.length === 0}>7TV Emotes</button>
+    </div>
+    {open === "emoji" && <div className="community-composer-tools__panel" aria-label="Emojis disponibles">{QUICK_EMOJIS.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => insertAtCursor(emoji)}>{emoji}</button>)}</div>}
+    {open === "7tv" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label="Emotes disponibles de 7TV">{sevenTvEmotes.map(emote => <button key={emote.name} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>)}</div>}
+  </div>;
+}
+
 export default function Community() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const comments = trpc.community.comments.useQuery();
+  const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery();
+  const emoteCatalog = sevenTvEmotes.data ?? [];
   const utils = trpc.useUtils();
   const addComment = trpc.community.addComment.useMutation({
     onSuccess: async () => {
@@ -138,6 +169,15 @@ export default function Community() {
     });
   };
 
+  const renderCommentBody = (value: string) => {
+    const emotesByName = new Map(emoteCatalog.map(emote => [emote.name, emote]));
+    return value.split(/(:[A-Za-z0-9_]+:)/g).map((part, index) => {
+      const match = /^:([A-Za-z0-9_]+):$/.exec(part);
+      const emote = match ? emotesByName.get(match[1]) : undefined;
+      return emote ? <img key={`${emote.name}-${index}`} className="community-comment__emote" src={emote.url} alt={emote.name} title={`Emote 7TV: ${emote.name}`} /> : <React.Fragment key={`${part}-${index}`}>{part}</React.Fragment>;
+    });
+  };
+
   return (
     <div className="site-shell community-page">
       <a className="skip-link" href="#community-main">Saltar a la comunidad</a>
@@ -195,13 +235,15 @@ export default function Community() {
                             <form className="community-comment__edit" onSubmit={submitEdit}>
                               <label className="sr-only" htmlFor={`community-edit-${current.id}`}>Editar comentario</label>
                               <textarea id={`community-edit-${current.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required />
+                              <ComposerTools fieldId={`community-edit-${current.id}`} value={editingBody} onChange={setEditingBody} sevenTvEmotes={emoteCatalog} />
                               <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
                             </form>
-                          ) : <p>{current.body}</p>}
+                          ) : <p>{renderCommentBody(current.body)}</p>}
                           {editingId !== current.id && (isAuthenticated || replies.length > 0) && <div className="community-comment__thread-actions">{isAuthenticated && <button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>}{replies.length > 0 && <><span className="community-comment__reply-count" aria-label={`${replies.length} ${replies.length === 1 ? "respuesta" : "respuestas"}`}>{replies.length} {replies.length === 1 ? "respuesta" : "respuestas"}</span><button className="community-comment__thread-toggle" type="button" aria-expanded={!collapsedThreadIds.has(current.id)} onClick={() => toggleThread(current.id)}>{collapsedThreadIds.has(current.id) ? <><ChevronDown size={14} /> Mostrar respuestas</> : <><ChevronUp size={14} /> Ocultar respuestas</>}</button></>}</div>}
                           {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
                             <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
                             <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required />
+                            <ComposerTools fieldId={`community-reply-${current.id}`} value={replyBody} onChange={setReplyBody} sevenTvEmotes={emoteCatalog} />
                             <div className="community-comment__edit-footer"><span>{replyBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelReply} disabled={replyComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={replyComment.isPending || !replyBody.trim()}><Reply size={14} /> {replyComment.isPending ? "Publicando…" : "Responder"}</button></div></div>
                           </form>}
                         </div>
@@ -226,6 +268,7 @@ export default function Community() {
             <form className="community-form" onSubmit={submitComment}>
               <label htmlFor="community-comment">Comentario</label>
               <textarea id="community-comment" value={body} onChange={event => setBody(event.target.value)} maxLength={1000} placeholder="¿Qué te dejó este archivo?" required />
+              <ComposerTools fieldId="community-comment" value={body} onChange={setBody} sevenTvEmotes={emoteCatalog} />
               <div className="community-form__footer"><span>{body.length}/1000</span><button className="button button--lime" type="submit" disabled={addComment.isPending || !body.trim()}>{addComment.isPending ? "Publicando…" : "Publicar comentario"} <Send size={16} /></button></div>
               {feedback && <p className={`community-feedback community-feedback--${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
             </form>

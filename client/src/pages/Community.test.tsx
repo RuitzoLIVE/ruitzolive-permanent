@@ -18,6 +18,7 @@ vi.mock("@/lib/trpc", () => ({
     site: { registerVisit: { useMutation: () => ({ mutate: vi.fn() }) } },
     community: {
       comments: { useQuery: () => ({ data: communityState.comments, isLoading: false, isError: false }) },
+      sevenTvEmotes: { useQuery: () => ({ data: [{ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp", animated: false }], isLoading: false, isError: false }) },
       addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       replyComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       updateComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
@@ -109,5 +110,19 @@ describe("Community page", () => {
 
     fireEvent.click(expandButton);
     expect(screen.getByText("Respuesta anidada")).toBeTruthy();
+  });
+
+  it("offers emojis and 7TV emotes and renders a 7TV token as an image", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.comments = [{ id: 7, parentId: null, body: "Buen stream :KEKW:", createdAt: new Date(), isOwner: true, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];
+    render(<Community />);
+
+    fireEvent.click(screen.getByRole("button", { name: /emojis/i }));
+    expect(screen.getByRole("button", { name: "Insertar 🔥" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Insertar 🔥" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "7TV Emotes" }));
+    expect(screen.getByRole("button", { name: "Insertar emote KEKW" })).toBeTruthy();
+    expect(screen.getByTitle("Emote 7TV: KEKW")).toBeTruthy();
   });
 });

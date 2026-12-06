@@ -11,6 +11,7 @@ import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
 import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
 import { getBloggerPosts } from "./bloggerFeed";
+import { getSevenTvGlobalEmotes } from "./sevenTv";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -300,6 +301,7 @@ const spotifyRouter = router({
 
 const communityRouter = router({
   comments: publicProcedure.query(({ ctx }) => getCommunityComments(ctx.user?.openId)),
+  sevenTvEmotes: publicProcedure.query(() => getSevenTvGlobalEmotes()),
   addComment: protectedProcedure
     .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional() }))
     .mutation(async ({ ctx, input }) => {
