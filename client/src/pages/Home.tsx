@@ -1,5 +1,5 @@
 /* Style direction: Archivo Op-art — magazine layout, ink cards, acid-lime registration marks, social rail. */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
@@ -221,6 +221,19 @@ function PostCard({ post, index }: { post: (typeof posts)[number]; index: number
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !notificationsContainerRef.current?.contains(target)) {
+        setNotificationsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [notificationsOpen]);
   const [activeTag, setActiveTag] = useState("Todos");
   const [query, setQuery] = useState("");
   const readSessionProfile = () => {
@@ -253,7 +266,7 @@ export default function Home() {
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => { setMenuOpen(open => !open); setNotificationsOpen(false); }}><Menu size={20} /> Menú</button>
-          {sessionProfile?.signedIn && <div className="masthead__notifications"><button className="notifications-toggle focus-ring" type="button" aria-label="Abrir centro de notificaciones" aria-controls="content-notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog" onClick={() => { setNotificationsOpen(open => !open); setMenuOpen(false); }}><BellDot size={19} aria-hidden="true" /></button>{notificationsOpen && <NotificationsPanel onClose={() => setNotificationsOpen(false)} />}</div>}
+          {sessionProfile?.signedIn && <div className="masthead__notifications" ref={notificationsContainerRef}><button className="notifications-toggle focus-ring" type="button" aria-label="Abrir centro de notificaciones" aria-controls="content-notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog" onClick={() => { setNotificationsOpen(open => !open); setMenuOpen(false); }}><BellDot size={19} aria-hidden="true" /></button>{notificationsOpen && <NotificationsPanel onClose={() => setNotificationsOpen(false)} />}</div>}
           <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <AvatarWithDecoration className="profile-toggle__avatar" avatarUrl={sessionProfile.avatarUrl} decorationUrl={sessionProfile.avatarDecorationUrl} /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}

@@ -48,6 +48,9 @@ describe("Home mobile navigation", () => {
     expect(notificationsButton.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("Respuestas y menciones")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Abrir centro de notificaciones" }).getAttribute("href")).toBe("/notificaciones");
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText("Respuestas y menciones")).toBeNull();
+    expect(notificationsButton.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("updates the profile toggle immediately when the saved avatar and decoration change", () => {
