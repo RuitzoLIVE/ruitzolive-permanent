@@ -50,6 +50,17 @@ async function searchGiphy(query: string): Promise<GifItem[]> {
   });
 }
 
+export function mapKlipyResults(payload: unknown): GifItem[] {
+  const data = Array.isArray((payload as any)?.data?.data) ? (payload as any).data.data : [];
+  return data.flatMap((item: any) => {
+    const previewUrl = allowedUrl(mediaUrl(item?.file?.sm?.webp) || mediaUrl(item?.file?.sm?.gif) || mediaUrl(item?.file?.xs?.webp), ["klipy.com"]);
+    const fullMediaUrl = allowedUrl(mediaUrl(item?.file?.md?.webp) || mediaUrl(item?.file?.md?.gif) || mediaUrl(item?.file?.sm?.webp), ["klipy.com"]);
+    const id = asString(item?.slug) || (item?.id !== undefined ? String(item.id) : "");
+    if (!id || !previewUrl || !fullMediaUrl) return [];
+    return [{ id, provider: "klipy" as const, title: asString(item?.title) || "GIF de KLIPY", previewUrl, mediaUrl: fullMediaUrl, attributionUrl: `https://klipy.com/gifs/${encodeURIComponent(asString(item?.slug) || id)}` }];
+  });
+}
+
 async function searchKlipy(query: string): Promise<GifItem[]> {
   const key = requireKey(KLIPY_API_KEY, "KLIPY");
   const url = new URL(`https://api.klipy.com/api/v1/${encodeURIComponent(key)}/gifs/search`);
@@ -59,14 +70,7 @@ async function searchKlipy(query: string): Promise<GifItem[]> {
   url.searchParams.set("customer_id", "ruitzolive-community");
   const payload = await readJson(await fetch(url, { headers: { Accept: "application/json" } }));
   if (payload.result !== true) throw new Error("KLIPY no devolvió resultados válidos.");
-  const data = Array.isArray((payload.data as any)?.data) ? (payload.data as any).data : [];
-  return data.flatMap((item: any) => {
-    const previewUrl = allowedUrl(mediaUrl(item?.file?.sm?.webp) || mediaUrl(item?.file?.sm?.gif) || mediaUrl(item?.file?.xs?.webp), ["klipy.com"]);
-    const fullMediaUrl = allowedUrl(mediaUrl(item?.file?.md?.webp) || mediaUrl(item?.file?.md?.gif) || mediaUrl(item?.file?.sm?.webp), ["klipy.com"]);
-    const id = asString(item?.slug) || (item?.id !== undefined ? String(item.id) : "");
-    if (!id || !previewUrl || !fullMediaUrl) return [];
-    return [{ id, provider: "klipy" as const, title: asString(item?.title) || "GIF de KLIPY", previewUrl, mediaUrl: fullMediaUrl, attributionUrl: `https://klipy.com/gifs/${encodeURIComponent(asString(item?.slug) || id)}` }];
-  });
+  return mapKlipyResults(payload);
 }
 
 export const searchGifs: GifSearch = (provider: GifProvider, query: string) => provider === "giphy" ? searchGiphy(query) : searchKlipy(query);
