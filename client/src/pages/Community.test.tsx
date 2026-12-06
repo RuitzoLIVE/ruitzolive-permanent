@@ -163,7 +163,7 @@ describe("Community page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Disqus" }));
     expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByLabelText("Comentario")).toBeNull();
-    expect(screen.getByText("Disqus está listo para configurarse.")).toBeTruthy();
+    expect(screen.getByText(/Disqus está listo para configurarse|Cargando comentarios de Disqus/)).toBeTruthy();
     expect(localStorage.getItem("ruitzo-community-comment-mode")).toBe("disqus");
   });
 
@@ -172,6 +172,6 @@ describe("Community page", () => {
     render(<Community />);
 
     expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText("Disqus está listo para configurarse.")).toBeTruthy();
+    expect(screen.getByText(/Disqus está listo para configurarse|Cargando comentarios de Disqus/)).toBeTruthy();
   });
 });

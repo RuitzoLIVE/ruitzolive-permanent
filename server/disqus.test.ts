@@ -17,4 +17,10 @@ describe("Disqus configuration", () => {
   it("does not invent a shortname when the environment is not configured", () => {
     expect(typeof DISQUS_SHORTNAME).toBe("string");
   });
+
+  it("reaches the Disqus Universal Embed endpoint for the configured shortname", async () => {
+    if (!DISQUS_SHORTNAME) return;
+    const response = await fetch(`https://${DISQUS_SHORTNAME}.disqus.com/embed.js`, { method: "HEAD" });
+    expect(response.ok).toBe(true);
+  }, 15000);
 });
