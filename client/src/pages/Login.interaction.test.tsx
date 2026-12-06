@@ -32,7 +32,7 @@ describe("Login interactions and accessible entry points", () => {
     expect(screen.getByRole("link", { name: /discord/i }).getAttribute("href")).toBe("/api/auth/discord/start");
     expect(screen.getByRole("link", { name: /twitch/i }).getAttribute("href")).toBe("/api/auth/twitch/start");
     expect(screen.getByRole("link", { name: /kick/i }).getAttribute("href")).toBe("/api/auth/kick/start");
-    expect(screen.queryByRole("link", { name: /Cuenta de X/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /Cuenta de X/i }).getAttribute("href")).toBe("/api/auth/x/start");
   });
 
   it("navigates through one profile entry to /login at desktop and mobile widths", async () => {
@@ -63,6 +63,7 @@ describe("Login interactions and accessible entry points", () => {
       screen.getByRole("link", { name: /discord/i }),
       screen.getByRole("link", { name: /twitch/i }),
       screen.getByRole("link", { name: /kick/i }),
+      screen.getByRole("link", { name: /Cuenta de X/i }),
       screen.getByRole("link", { name: "Condiciones del Servicio" }),
       screen.getByRole("link", { name: "Política de Privacidad" }),
     ];
@@ -83,6 +84,6 @@ describe("Login interactions and accessible entry points", () => {
     expect(screen.getByRole("link", { name: /google/i }).className).toContain("focus-ring");
     expect(screen.getByRole("link", { name: /twitch/i }).className).toContain("focus-ring");
     expect(screen.getByRole("link", { name: /kick/i }).className).toContain("focus-ring");
-    expect(screen.queryByRole("link", { name: /Cuenta de X/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /Cuenta de X/i }).className).toContain("focus-ring");
   });
 });

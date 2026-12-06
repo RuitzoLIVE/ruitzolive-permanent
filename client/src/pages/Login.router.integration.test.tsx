@@ -42,7 +42,7 @@ describe("real login navigation and focus hooks", () => {
     expect(screen.getByRole("link", { name: /google/i })).toBeTruthy();
     expect(screen.getByRole("link", { name: /discord/i })).toBeTruthy();
     expect(screen.getByRole("link", { name: /twitch/i })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /^x/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /Cuenta de X/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /manus/i })).toBeNull();
     expect(document.querySelector("#login-title")?.textContent).toContain("sesión");
   });
@@ -60,7 +60,7 @@ describe("real login navigation and focus hooks", () => {
       ...Array.from(container.querySelectorAll(".login-method")),
     ].filter((control): control is HTMLElement => control instanceof HTMLElement);
 
-    expect(controls).toHaveLength(5);
+    expect(controls).toHaveLength(6);
     for (const control of controls) {
       control.focus();
       expect(document.activeElement).toBe(control);

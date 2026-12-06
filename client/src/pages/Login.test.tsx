@@ -15,7 +15,7 @@ describe("Login page", () => {
     expect(html).toContain("Google");
     expect(html).toContain("Discord");
     expect(html).toContain("Twitch");
-    expect(html).not.toContain(">X<");
+    expect(html).toContain(">X<");
     expect(html).toContain('href="/terminos-de-servicio"');
     expect(html).toContain('href="/politica-de-privacidad"');
   });
@@ -25,7 +25,7 @@ describe("Login page", () => {
     expect(getAuthNoticeProvider("google_callback")).toBe("Google");
     expect(getAuthNoticeProvider("discord_callback")).toBe("Discord");
     expect(getAuthNoticeProvider("twitch_callback")).toBe("Twitch");
-    expect(getAuthNoticeProvider("x_callback")).toBe("proveedor seleccionado");
+    expect(getAuthNoticeProvider("x_callback")).toBe("X");
   });
 
   it("never falls back to Google for an unrecognized auth error", () => {
@@ -41,7 +41,7 @@ describe("Login page", () => {
     expect(html).toContain('href="/api/auth/google/start"');
     expect(html).toContain('href="/api/auth/discord/start"');
     expect(html).toContain('href="/api/auth/twitch/start"');
-    expect(html).not.toContain('/api/auth/x/start');
+    expect(html).toContain('href="/api/auth/x/start"');
   });
 
   it("identifies Google and Twitch for their dedicated brand hover styles", () => {
@@ -50,5 +50,6 @@ describe("Login page", () => {
     expect(html).toContain("login-method--google");
     expect(html).toContain("login-method--twitch");
     expect(html).toContain("login-method--discord");
+    expect(html).toContain("login-method--x");
   });
 });

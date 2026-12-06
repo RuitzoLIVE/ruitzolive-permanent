@@ -785,6 +785,8 @@ html.is-login-transitioning::before { opacity:1; }
 .login-method--kick:hover, .login-method--kick:focus-visible { background:#53fc18; border-color:#53fc18; color:#071009; }
 .login-method--kick:hover small, .login-method--kick:focus-visible small { color:rgba(7,16,9,.76); }
 .login-method--twitch:hover small, .login-method--twitch:focus-visible small { color:rgba(255,255,255,.8); }
+.login-method--x:hover, .login-method--x:focus-visible { background:#000; border-color:#fff; color:#fff; }
+.login-method--x:hover small, .login-method--x:focus-visible small { color:rgba(255,255,255,.78); }
 .login-method.is-loading { pointer-events:none; opacity:.64; }
 .login-spinner { animation:spin .8s linear infinite; }
 .login-legal { display:flex; align-items:flex-start; gap:10px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.45; }
