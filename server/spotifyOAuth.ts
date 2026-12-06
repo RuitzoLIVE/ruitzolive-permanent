@@ -10,7 +10,8 @@ const STATE_COOKIE = "__Host-spotify_oauth_state";
 const INTENT_COOKIE = "__Host-spotify_oauth_intent";
 const CALLBACK_PATH = "/api/auth/spotify/callback";
 const LINK_MODE = "link";
-const SCOPES = "";
+const LINK_SCOPES = "user-read-private user-read-email";
+const CATALOG_SCOPES = "playlist-read-private user-read-private";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const AUTH_URL = "https://accounts.spotify.com/authorize";
 
@@ -56,7 +57,13 @@ async function refreshAccessToken() {
   if (!tokenState) return null;
   const response = await fetch(TOKEN_URL, { method: "POST", headers: { Authorization: basicAuth(), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: tokenState.refreshToken }), signal: AbortSignal.timeout(10_000) });
   const payload = await response.json().catch(() => ({})) as SpotifyTokenResponse;
-  if (!response.ok || !payload.access_token) { tokenState = null; return null; }
+  if (!response.ok || !payload.access_token) {
+    if (payload.error === "invalid_grant") {
+      tokenState = null;
+      await db.clearSpotifyOAuthToken().catch(() => undefined);
+    }
+    return null;
+  }
   tokenState = { accessToken: payload.access_token, refreshToken: payload.refresh_token ?? tokenState.refreshToken, expiresAt: Date.now() + Math.max(60, payload.expires_in ?? 3600) * 1000 };
   await persistRefreshToken(tokenState.refreshToken);
   return tokenState.accessToken;
@@ -78,6 +85,11 @@ async function getSpotifyMe(accessToken: string) {
   return payload;
 }
 
+export async function invalidateSpotifyAccessToken() {
+  tokenState = null;
+  await db.clearSpotifyOAuthToken().catch(() => undefined);
+}
+
 export function registerSpotifyOAuthRoutes(app: Express) {
   app.get("/api/auth/spotify/start", async (req: Request, res: Response) => {
     if (!ENV.spotifyClientId || !ENV.spotifyClientSecret) { res.status(503).send("Spotify OAuth no está configurado"); return; }
@@ -95,7 +107,7 @@ export function registerSpotifyOAuthRoutes(app: Express) {
     const options = { httpOnly: true, sameSite: "lax" as const, secure: secureRequest(req), path: "/", maxAge: 10 * 60 * 1000 };
     res.cookie(STATE_COOKIE, state, options); res.cookie(INTENT_COOKIE, intent, options);
     const url = new URL(AUTH_URL);
-    url.search = new URLSearchParams({ response_type: "code", client_id: ENV.spotifyClientId, redirect_uri: redirectUri(req), state, scope: SCOPES, show_dialog: "true" }).toString();
+    url.search = new URLSearchParams({ response_type: "code", client_id: ENV.spotifyClientId, redirect_uri: redirectUri(req), state, scope: intent === LINK_MODE ? LINK_SCOPES : CATALOG_SCOPES, show_dialog: "true" }).toString();
     res.redirect(302, url.toString());
   });
 
@@ -131,14 +143,15 @@ export function registerSpotifyOAuthRoutes(app: Express) {
       }
       const previousRefreshToken = tokenState?.refreshToken;
       if (!payload.refresh_token && !previousRefreshToken) throw new Error("SPOTIFY_REFRESH_TOKEN_MISSING");
+      const identity = await getSpotifyMe(payload.access_token!);
+      if (identity.id !== "dlf3vrcxkqrlue59wqhw3hp4e") throw new Error("SPOTIFY_PROFILE_MISMATCH");
       tokenState = { accessToken: payload.access_token!, refreshToken: payload.refresh_token ?? previousRefreshToken!, expiresAt: Date.now() + Math.max(60, payload.expires_in ?? 3600) * 1000 };
       await persistRefreshToken(tokenState.refreshToken);
-      const identity = await getSpotifyMe(tokenState.accessToken);
       res.redirect(302, "/playlistbyruitzomusic?spotify=connected");
     } catch (error) {
       const code = error instanceof Error ? error.message.toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 48) : "unknown";
       console.error("[Spotify OAuth] callback failed", code);
-      res.redirect(302, intent === LINK_MODE ? `/cuenta?authError=spotify_${code}` : "/playlistbyruitzomusic?spotify=error");
+      res.redirect(302, intent === LINK_MODE ? `/cuenta?authError=spotify_${code}` : `/playlistbyruitzomusic?spotify=${code === "spotify_profile_mismatch" ? "profile_mismatch" : "error"}`);
     }
   });
 }

@@ -1,9 +1,9 @@
 import { ENV } from "./_core/env";
 import * as db from "./db";
-import { getSpotifyAccessToken } from "./spotifyOAuth";
+import { getSpotifyAccessToken, invalidateSpotifyAccessToken } from "./spotifyOAuth";
 
 export const SPOTIFY_PROFILE_ID = "dlf3vrcxkqrlue59wqhw3hp4e";
-const SPOTIFY_PLAYLISTS_URL = `https://api.spotify.com/v1/users/${SPOTIFY_PROFILE_ID}/playlists`;
+const SPOTIFY_PLAYLISTS_URL = "https://api.spotify.com/v1/me/playlists";
 
 type SpotifyPlaylistItem = {
   id?: string;
@@ -11,6 +11,7 @@ type SpotifyPlaylistItem = {
   description?: string | null;
   collaborative?: boolean;
   public?: boolean | null;
+  items?: { total?: number };
   tracks?: { total?: number };
   images?: Array<{ url?: string }>;
   external_urls?: { spotify?: string };
@@ -38,6 +39,21 @@ export function buildSpotifyPlaylistsUrl(input: { offset: number; limit: number 
   return `${SPOTIFY_PLAYLISTS_URL}?limit=${limit}&offset=${offset}`;
 }
 
+async function cachePublicPages(playlists: SpotifyPlaylist[], total: number, fetchedAt: Date) {
+  const pageLimit = 20;
+  await Promise.all(Array.from({ length: Math.max(1, Math.ceil(total / pageLimit)) }, (_, page) => {
+    const offset = page * pageLimit;
+    return db.saveSpotifyPublicPlaylistCache({
+      profileId: SPOTIFY_PROFILE_ID,
+      offset,
+      pageLimit,
+      total,
+      playlistsJson: JSON.stringify(playlists.slice(offset, offset + pageLimit)),
+      fetchedAt,
+    }).catch(() => false);
+  }));
+}
+
 export function normalizeSpotifyPlaylist(item: SpotifyPlaylistItem): SpotifyPlaylist | null {
   if (!item.id || !item.name || item.public !== true || item.collaborative === true) return null;
   const url = item.external_urls?.spotify ?? `https://open.spotify.com/playlist/${item.id}`;
@@ -48,10 +64,17 @@ export function normalizeSpotifyPlaylist(item: SpotifyPlaylistItem): SpotifyPlay
     description: (item.description ?? "").slice(0, 320),
     collaborative: false,
     public: true,
-    trackCount: Number.isFinite(item.tracks?.total) ? Math.max(0, Number(item.tracks?.total)) : 0,
+    trackCount: Number.isFinite(item.items?.total) ? Math.max(0, Number(item.items?.total)) : Number.isFinite(item.tracks?.total) ? Math.max(0, Number(item.tracks?.total)) : 0,
     imageUrl: item.images?.[0]?.url?.startsWith("https://") ? item.images[0].url : null,
     url,
   };
+}
+
+function spotifyAvailabilityMessage(status: number) {
+  if (status === 403) return "Spotify rechazó temporalmente el acceso al catálogo público. Conservamos el último registro verificado.";
+  if (status === 429) return "Spotify está limitando temporalmente las consultas. Conservamos el último registro verificado; inténtalo de nuevo más tarde.";
+  if (status >= 500) return "Spotify no está disponible temporalmente. Conservamos el último registro verificado.";
+  return "Spotify no pudo actualizar el catálogo público en este momento.";
 }
 
 async function getCachedPublicResult(input: { offset: number; limit: number }, authorized: boolean): Promise<SpotifyPlaylistResult | null> {
@@ -81,12 +104,21 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
     let sourceOffset = 0;
     let lastError: { httpStatus: number; code: string | null; message: string } | null = null;
     for (let requestCount = 0; requestCount < 100; requestCount += 1) {
-      const response = await fetch(buildSpotifyPlaylistsUrl({ offset: sourceOffset, limit: 50 }), {
-        headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
-        signal: AbortSignal.timeout(10_000),
-      });
+      let response: Response | null = null;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        response = await fetch(buildSpotifyPlaylistsUrl({ offset: sourceOffset, limit: 50 }), {
+          headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (response.status !== 429 || attempt === 2) break;
+        const retryAfter = Number(response.headers.get("Retry-After"));
+        const waitMs = Number.isFinite(retryAfter) ? Math.min(2_000, Math.max(250, retryAfter * 1_000)) : 500 * (attempt + 1);
+        await new Promise(resolve => setTimeout(resolve, waitMs));
+      }
+      if (!response) throw new Error("Spotify no devolvió una respuesta");
       const payload = await response.json().catch(() => ({})) as SpotifyPlaylistsResponse & { error?: { status?: number; message?: string } };
       if (!response.ok) {
+        if (response.status === 401) await invalidateSpotifyAccessToken();
         lastError = { httpStatus: response.status, code: payload.error?.status ? String(payload.error.status) : null, message: payload.error?.message ?? "Spotify no pudo entregar el catálogo público." };
         break;
       }
@@ -100,13 +132,14 @@ export async function getSpotifyPlaylists(input: { offset: number; limit: number
         authorized: true,
         profileId: SPOTIFY_PROFILE_ID,
         playlists: [],
-        reason: "Spotify no pudo actualizar el catálogo público en este momento.",
+        reason: spotifyAvailabilityMessage(lastError.httpStatus),
         diagnostic: { httpStatus: lastError.httpStatus, code: lastError.code },
       };
     }
     const playlists = publicCatalog.slice(offset, offset + limit);
     const total = publicCatalog.length;
     const fetchedAt = new Date();
+    await cachePublicPages(publicCatalog, total, fetchedAt);
     await db.saveSpotifyPublicPlaylistCache({ profileId: SPOTIFY_PROFILE_ID, offset, pageLimit: limit, total, playlistsJson: JSON.stringify(playlists), fetchedAt }).catch(() => false);
     return { available: true, authorized: true, source: "live", profileId: SPOTIFY_PROFILE_ID, playlists, fetchedAt: fetchedAt.toISOString(), offset, limit, total, hasNext: offset + limit < total, hasPrevious: offset > 0 };
   } catch {

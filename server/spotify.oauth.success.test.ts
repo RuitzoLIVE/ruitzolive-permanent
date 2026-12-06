@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { authenticateRequest, getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity } = vi.hoisted(() => ({
+const { authenticateRequest, getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity } = vi.hoisted(() => ({
   authenticateRequest: vi.fn(),
   getUserByOpenId: vi.fn(),
   getSpotifyOAuthToken: vi.fn(),
   saveSpotifyOAuthToken: vi.fn(),
+  clearSpotifyOAuthToken: vi.fn(),
   getIdentityByProviderAccount: vi.fn(),
   linkAccountIdentity: vi.fn(),
 }));
 
-vi.mock("./db", () => ({ getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity }));
+vi.mock("./db", () => ({ getUserByOpenId, getSpotifyOAuthToken, saveSpotifyOAuthToken, clearSpotifyOAuthToken, getIdentityByProviderAccount, linkAccountIdentity }));
 vi.mock("./_core/sdk", () => ({ sdk: { authenticateRequest } }));
 
 import { registerSpotifyOAuthRoutes } from "./spotifyOAuth";
@@ -42,6 +43,7 @@ describe("Spotify OAuth callback", () => {
     getUserByOpenId.mockReset().mockResolvedValue({ openId: "google:primary", loginMethod: "google" });
     getSpotifyOAuthToken.mockReset().mockResolvedValue(undefined);
     saveSpotifyOAuthToken.mockReset().mockResolvedValue(undefined);
+    clearSpotifyOAuthToken.mockReset().mockResolvedValue(true);
     getIdentityByProviderAccount.mockReset().mockResolvedValue(undefined);
     linkAccountIdentity.mockReset().mockResolvedValue(undefined);
   });
@@ -113,5 +115,35 @@ describe("Spotify OAuth callback", () => {
     expect(getUserByOpenId).toHaveBeenCalledWith("google:primary");
     expect(linkAccountIdentity).toHaveBeenCalledWith(expect.objectContaining({ userOpenId: "google:primary", provider: "spotify" }));
     expect(callbackResponse.redirectLocation).toBe("/cuenta?linked=spotify");
+  });
+
+  it("requests the catalog scopes required by the current playlists endpoint", async () => {
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerSpotifyOAuthRoutes(app);
+    const res = responseDouble();
+
+    await routes.get("/api/auth/spotify/start")!({ query: { mode: "catalog" }, headers: { host: "ruitzolive-3udqnblu.manus.space" }, protocol: "https" }, res);
+
+    const location = new URL(res.redirectLocation!);
+    expect(location.hostname).toBe("accounts.spotify.com");
+    expect(location.searchParams.get("scope")).toBe("playlist-read-private user-read-private");
+  });
+
+  it("does not replace the catalog token when the authorized Spotify profile is different", async () => {
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerSpotifyOAuthRoutes(app);
+    const startResponse = responseDouble();
+    await routes.get("/api/auth/spotify/start")!({ query: { mode: "catalog" }, headers: { host: "ruitzolive-3udqnblu.manus.space" }, protocol: "https" }, startResponse);
+    const stateCookie = startResponse.cookies.find(cookie => cookie.startsWith("__Host-spotify_oauth_state="))!;
+    const state = stateCookie.split("=")[1];
+    installSpotifyFetch();
+    const callbackResponse = responseDouble();
+
+    await routes.get("/api/auth/spotify/callback")!({ query: { code: "one-time-code", state }, headers: { host: "ruitzolive-3udqnblu.manus.space", cookie: `${stateCookie}; __Host-spotify_oauth_intent=catalog` }, protocol: "https" }, callbackResponse);
+
+    expect(saveSpotifyOAuthToken).not.toHaveBeenCalled();
+    expect(callbackResponse.redirectLocation).toBe("/playlistbyruitzomusic?spotify=profile_mismatch");
   });
 });

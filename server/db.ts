@@ -20,6 +20,13 @@ export async function saveSpotifyOAuthToken(encryptedRefreshToken: string) {
   await db.insert(spotifyOAuthTokens).values({ id: 1, encryptedRefreshToken }).onDuplicateKeyUpdate({ set: { encryptedRefreshToken, updatedAt: new Date() } });
 }
 
+export async function clearSpotifyOAuthToken() {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(spotifyOAuthTokens).where(eq(spotifyOAuthTokens.id, 1));
+  return true;
+}
+
 export async function getSpotifyPublicPlaylistCache(profileId: string, offset: number, pageLimit: number) {
   const db = await getDb();
   if (!db) return undefined;

@@ -35,9 +35,11 @@ type SpotifyPlaylistCardProps = {
 };
 
 function SpotifyPlaylistCard({ playlist }: SpotifyPlaylistCardProps) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <article className="spotify-playlist-card spotify-playlist-card--live">
-      <div className="spotify-playlist-card__live-image">{playlist.imageUrl ? <img src={playlist.imageUrl} alt="" /> : <Music2 size={24} />}</div>
+      <div className="spotify-playlist-card__live-image">{playlist.imageUrl && !imageFailed ? <img src={playlist.imageUrl} alt={`Portada de ${playlist.name}`} loading="lazy" onError={() => setImageFailed(true)} /> : <Music2 size={24} aria-hidden="true" />}</div>
       <div className="spotify-playlist-card__body">
         <div className="spotify-playlist-card__topline"><span>PÚBLICA</span><span>{playlist.trackCount} pistas</span></div>
         <h3>{playlist.name}</h3>
@@ -50,6 +52,7 @@ function SpotifyPlaylistCard({ playlist }: SpotifyPlaylistCardProps) {
 
 export default function PlaylistByRuitzoMusic() {
   const [page, setPage] = useState(0);
+  const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
   const queryInput = useMemo(() => ({ offset: page * SPOTIFY_PAGE_SIZE, limit: SPOTIFY_PAGE_SIZE }), [page]);
   const playlistsQuery = trpc.spotify.playlists.useQuery(queryInput);
   const publicPlaylists = playlistsQuery.data?.available ? playlistsQuery.data.playlists : [];
@@ -57,6 +60,13 @@ export default function PlaylistByRuitzoMusic() {
 
   useEffect(() => {
     document.title = "Playlist by Ruitzo — RuitzoLIVE";
+    const result = new URLSearchParams(window.location.search).get("spotify");
+    if (result === "connected") setSpotifyNotice("Spotify quedó conectado y el catálogo se actualizará automáticamente.");
+    if (result === "denied") setSpotifyNotice("Cancelaste la autorización de Spotify. El registro público no se modificó.");
+    if (result === "state_error") setSpotifyNotice("No pudimos validar la autorización de Spotify. El registro público no se modificó.");
+    if (result === "profile_mismatch") setSpotifyNotice("La cuenta autorizada no coincide con el perfil público configurado. No modificamos el catálogo.");
+    if (result === "error") setSpotifyNotice("Spotify no pudo actualizar el registro. Conservamos el último catálogo verificado.");
+    if (result) window.history.replaceState({}, "", window.location.pathname);
   }, []);
 
   return (
@@ -92,8 +102,10 @@ export default function PlaylistByRuitzoMusic() {
         <section className="spotify-playlist-directory" aria-labelledby="playlist-directory-title">
           <div className="spotify-playlist-directory__heading">
             <div><p className="section-kicker"><span className="register-dot" /> 01 / PLAYLISTS</p><h2 id="playlist-directory-title">El archivo<br />suena así.</h2></div>
-            <span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.total} PLAYLISTS PÚBLICAS` : "REGISTRO PÚBLICO"}</span>
+            <div className="spotify-playlist-directory__tools"><span className="spotify-playlist-directory__count">{playlistsQuery.data?.available ? `${playlistsQuery.data.total} PLAYLISTS PÚBLICAS` : "REGISTRO PÚBLICO"}</span><button type="button" className="spotify-refresh-button" onClick={() => playlistsQuery.refetch()} disabled={playlistsQuery.isFetching}>{playlistsQuery.isFetching ? "Actualizando…" : "Actualizar registro"}</button></div>
           </div>
+          {spotifyNotice && <div className="spotify-playlist-notice" role="status"><span>{spotifyNotice}</span><button type="button" onClick={() => setSpotifyNotice(null)} aria-label="Cerrar aviso">×</button></div>}
+          {playlistsQuery.error && <div className="spotify-playlist-error" role="alert"><span>No pudimos leer el registro de Spotify. Puedes reintentar sin perder el último estado verificado.</span><button type="button" onClick={() => playlistsQuery.refetch()} disabled={playlistsQuery.isFetching}>Reintentar</button></div>}
           {playlistsQuery.isLoading && <div className="spotify-playlist-loading" role="status"><Loader2 className="spin" size={20} /> Consultando el catálogo público de Spotify…</div>}
           {!playlistsQuery.isLoading && playlistsQuery.data?.available && (
             <>
