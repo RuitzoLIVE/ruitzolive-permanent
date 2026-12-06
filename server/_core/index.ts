@@ -37,17 +37,18 @@ async function startServer() {
   app.disable("x-powered-by");
   const isDevelopment = process.env.NODE_ENV === "development";
   app.use((_req, res, next) => {
+    const isWebdevPreview = isDevelopment && _req.query.from_webdev === "1";
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    if (!isWebdevPreview) res.setHeader("X-Frame-Options", "SAMEORIGIN");
     res.setHeader(
       "Content-Security-Policy",
       [
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
-        "frame-ancestors 'self'",
+        ...(isWebdevPreview ? [] : ["frame-ancestors 'self'"]),
         "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://id.kick.com https://accounts.spotify.com",
         `script-src 'self'${isDevelopment ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
