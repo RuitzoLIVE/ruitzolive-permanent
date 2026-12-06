@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Check, ChevronDown, ChevronUp, MessageCircle, MoreHorizontal, Pencil, Reply, Send, Trash2, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Bell, Check, ChevronDown, ChevronUp, Flag as FlagIcon, Link2, MessageCircle, MoreHorizontal, Pencil, Reply, Send, ThumbsDown, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
-import DisqusComments from "@/components/DisqusComments";
-import Remark42Comments from "@/components/Remark42Comments";
 import SiteFooter from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 
@@ -18,18 +16,30 @@ function getAuthorName(author: { displayName: string | null; nickname: string | 
   return author.nickname || author.displayName || author.name || "Miembro de la comunidad";
 }
 
+function getCommunityErrorMessage(message: string) {
+  if (message === "COMMENT_RATE_LIMIT") return "Espera unos segundos antes de publicar otro comentario.";
+  if (message === "COMMENT_DUPLICATE") return "Ese comentario ya fue publicado recientemente.";
+  if (message === "COMMENT_PARENT_NOT_FOUND") return "El hilo al que intentas responder ya no existe.";
+  return message;
+}
+
 type CommunityComment = {
   id: number;
   parentId: number | null;
   body: string;
   createdAt: Date | string;
   isOwner: boolean;
+  replyCount: number;
+  voteScore: number;
+  myVote: number;
+  reactionCounts: Record<string, number>;
+  myReactions: string[];
   author: { displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
 };
 
 type SevenTvEmote = { name: string; url: string; animated: boolean };
 
-const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"];
+const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"] as const;
 
 function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: string; value: string; onChange: (value: string) => void; sevenTvEmotes: SevenTvEmote[] }) {
   const [open, setOpen] = useState<"emoji" | "7tv" | null>(null);
@@ -88,7 +98,9 @@ function SevenTvSetManager({ setIds, onChange, linkedProviders, onImport, import
 
 export default function Community() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
-  const comments = trpc.community.comments.useQuery();
+  const [sort, setSort] = useState<"recent" | "popular" | "replies">("recent");
+  const comments = trpc.community.comments.useQuery({ sort });
+  const notifications = trpc.community.notifications.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const [customSevenTvSetIds, setCustomSevenTvSetIds] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("ruitzo-community-7tv-sets") ?? "[]").filter((id: unknown): id is string => typeof id === "string"); }
     catch { return []; }
@@ -107,13 +119,16 @@ export default function Community() {
   const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds });
   const emoteCatalog = sevenTvEmotes.data ?? [];
   const utils = trpc.useUtils();
+  const reactComment = trpc.community.react.useMutation({ onSuccess: () => utils.community.comments.invalidate(), onError: error => setFeedback({ type: "error", text: error.message }) });
+  const voteComment = trpc.community.vote.useMutation({ onSuccess: () => utils.community.comments.invalidate(), onError: error => setFeedback({ type: "error", text: error.message }) });
+  const markNotificationsRead = trpc.community.markNotificationsRead.useMutation();
   const addComment = trpc.community.addComment.useMutation({
     onSuccess: async () => {
       setBody("");
       setFeedback({ type: "success", text: "Comentario publicado en la comunidad." });
       await utils.community.comments.invalidate();
     },
-    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo publicar el comentario." }),
+    onError: error => setFeedback({ type: "error", text: getCommunityErrorMessage(error.message || "No se pudo publicar el comentario.") }),
   });
   const replyComment = trpc.community.replyComment.useMutation({
     onSuccess: async () => {
@@ -122,7 +137,7 @@ export default function Community() {
       setFeedback({ type: "success", text: "Respuesta publicada en el hilo." });
       await utils.community.comments.invalidate();
     },
-    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo publicar la respuesta." }),
+    onError: error => setFeedback({ type: "error", text: getCommunityErrorMessage(error.message || "No se pudo publicar la respuesta.") }),
   });
   const updateComment = trpc.community.updateComment.useMutation({
     onSuccess: async () => {
@@ -131,7 +146,7 @@ export default function Community() {
       setFeedback({ type: "success", text: "Comentario actualizado." });
       await utils.community.comments.invalidate();
     },
-    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo actualizar el comentario." }),
+    onError: error => setFeedback({ type: "error", text: getCommunityErrorMessage(error.message || "No se pudo actualizar el comentario.") }),
   });
   const deleteComment = trpc.community.deleteComment.useMutation({
     onSuccess: async () => {
@@ -148,13 +163,6 @@ export default function Community() {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [collapsedThreadIds, setCollapsedThreadIds] = useState<Set<number>>(() => new Set());
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [commentMode, setCommentMode] = useState<"site" | "disqus" | "remark42">(() => {
-    try {
-      const stored = localStorage.getItem("ruitzo-community-comment-mode");
-      return stored === "disqus" || stored === "remark42" ? stored : "site";
-    }
-    catch { return "site"; }
-  });
 
   const importProviderSet = (provider: "twitch" | "kick") => importSevenTvSet.mutate({ provider });
 
@@ -166,9 +174,6 @@ export default function Community() {
     localStorage.setItem("ruitzo-community-7tv-sets", JSON.stringify(customSevenTvSetIds));
   }, [customSevenTvSetIds]);
 
-  useEffect(() => {
-    localStorage.setItem("ruitzo-community-comment-mode", commentMode);
-  }, [commentMode]);
 
   const submitComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -269,20 +274,18 @@ export default function Community() {
         <section className="community-section" aria-labelledby="community-feed-title">
           <div className="community-section__heading">
             <div><p className="section-kicker"><span className="register-dot" /> MENSAJES RECIENTES</p><h2 id="community-feed-title">Lo que dice el archivo</h2></div>
-            <span className="community-count">{commentMode === "site" ? `${comments.data?.length ?? 0} comentarios` : "Conversación externa"}</span>
+            <span className="community-count">`${comments.data?.length ?? 0} comentarios`</span>
           </div>
 
-          <div className="community-comment-mode" role="group" aria-label="Sistema de comentarios">
-            <span>Comentar con</span>
-            <div className="community-comment-mode__options">
-              <button type="button" className={commentMode === "site" ? "is-active" : ""} aria-pressed={commentMode === "site"} onClick={() => setCommentMode("site")}>Comentarios del sitio</button>
-              <button type="button" className={commentMode === "disqus" ? "is-active" : ""} aria-pressed={commentMode === "disqus"} onClick={() => setCommentMode("disqus")}>Disqus</button>
-              <button type="button" className={commentMode === "remark42" ? "is-active" : ""} aria-pressed={commentMode === "remark42"} onClick={() => setCommentMode("remark42")}>Remark42</button>
-            </div>
+          <div className="community-feed-tools">
+            <label htmlFor="community-sort">Ordenar conversación</label>
+            <select id="community-sort" value={sort} onChange={event => setSort(event.target.value as typeof sort)}>
+              <option value="recent">Más recientes</option><option value="popular">Más populares</option><option value="replies">Más respuestas</option>
+            </select>
+            {isAuthenticated && <button type="button" className="community-notification-button" onClick={() => markNotificationsRead.mutate()}><Bell size={15} /> Notificaciones {notifications.data?.filter(item => !item.readAt).length ? `(${notifications.data.filter(item => !item.readAt).length})` : ""}</button>}
           </div>
-
-          {commentMode === "disqus" ? <DisqusComments identifier="ruitzolive-comunidad" title="Comunidad — RuitzoLIVE" /> : commentMode === "remark42" ? <Remark42Comments identifier="ruitzolive-comunidad" /> : <>
-            {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
+          {isAuthenticated && notifications.data?.length ? <div className="community-notifications" aria-label="Notificaciones de la comunidad">{notifications.data.slice(0, 3).map(item => <a href={`#comment-${item.commentId}`} key={item.id} onClick={() => markNotificationsRead.mutate()}><Bell size={14} /> {item.type === "reply" ? "Respondieron a tu comentario" : "Te mencionaron en un comentario"}</a>)}</div> : null}
+          {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
             {comments.isError && <div className="community-state community-state--error" role="alert">No se pudo cargar la conversación. Inténtalo de nuevo más tarde.</div>}
             {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}
             {comments.data && comments.data.length > 0 && (
@@ -292,7 +295,7 @@ export default function Community() {
                   const replies = (comments.data as CommunityComment[]).filter(reply => reply.parentId === current.id);
                   return (
                     <React.Fragment key={current.id}>
-                      <article className={`community-comment${depth > 0 ? " community-comment--reply" : ""}`}>
+                      <article id={`comment-${current.id}`} className={`community-comment${depth > 0 ? " community-comment--reply" : ""}`}>
                         <div className="community-comment__avatar">
                           {current.author.avatarUrl ? <img src={current.author.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}
                         </div>
@@ -313,6 +316,13 @@ export default function Community() {
                               <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
                             </form>
                           ) : <p>{renderCommentBody(current.body)}</p>}
+                          {editingId !== current.id && <div className="community-comment__engagement">
+                            <button type="button" aria-label={`Me gusta el comentario ${current.id}`} className={current.myVote === 1 ? "is-active" : ""} onClick={() => voteComment.mutate({ commentId: current.id, value: 1 })}><ThumbsUp size={14} /> {current.voteScore}</button>
+                            <button type="button" aria-label={`No me gusta el comentario ${current.id}`} className={current.myVote === -1 ? "is-active" : ""} onClick={() => voteComment.mutate({ commentId: current.id, value: -1 })}><ThumbsDown size={14} /></button>
+                            {QUICK_EMOJIS.slice(0, 6).map(emoji => <button type="button" key={emoji} className={(current.myReactions ?? []).includes(emoji) ? "is-active" : ""} aria-label={`Reaccionar con ${emoji}`} onClick={() => reactComment.mutate({ commentId: current.id, reaction: emoji })}>{emoji} {(current.reactionCounts ?? {})[emoji] ? (current.reactionCounts ?? {})[emoji] : ""}</button>)}
+                            <button type="button" aria-label={`Copiar enlace al comentario ${current.id}`} onClick={() => { void navigator.clipboard?.writeText(`${window.location.origin}/comunidad#comment-${current.id}`); setFeedback({ type: "success", text: "Enlace del comentario copiado." }); }}><Link2 size={14} /> Enlace</button>
+                            <a href={`/reportes?comment=${current.id}`} aria-label={`Denunciar comentario ${current.id}`}><FlagIcon /> Denunciar</a>
+                          </div>}
                           {editingId !== current.id && (isAuthenticated || replies.length > 0) && <div className="community-comment__thread-actions">{isAuthenticated && <button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>}{replies.length > 0 && <><span className="community-comment__reply-count" aria-label={`${replies.length} ${replies.length === 1 ? "respuesta" : "respuestas"}`}>{replies.length} {replies.length === 1 ? "respuesta" : "respuestas"}</span><button className="community-comment__thread-toggle" type="button" aria-expanded={!collapsedThreadIds.has(current.id)} onClick={() => toggleThread(current.id)}>{collapsedThreadIds.has(current.id) ? <><ChevronDown size={14} /> Mostrar respuestas</> : <><ChevronUp size={14} /> Ocultar respuestas</>}</button></>}</div>}
                           {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
                             <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
@@ -330,10 +340,9 @@ export default function Community() {
               })}
             </div>
             )}
-          </>}
         </section>
 
-        {commentMode === "site" && <section className="community-compose" aria-labelledby="community-compose-title">
+        <section className="community-compose" aria-labelledby="community-compose-title">
           <div className="community-compose__intro">
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
@@ -351,7 +360,7 @@ export default function Community() {
           ) : (
             <div className="community-login-prompt"><p>Inicia sesión con cualquiera de los métodos disponibles para participar.</p><button className="button button--lime" type="button" onClick={() => startLogin()}>Iniciar sesión <ArrowUpRight size={16} /></button></div>
           )}
-        </section>}
+        </section>
       </main>
       <SiteFooter description="El archivo también conversa." />
     </div>

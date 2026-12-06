@@ -68,6 +68,51 @@ export const communityComments = mysqlTable("community_comments", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+/** One reaction per user, comment and emoji. */
+export const communityCommentReactions = mysqlTable("community_comment_reactions", {
+  id: int("id").autoincrement().primaryKey(),
+  commentId: int("commentId").notNull(),
+  userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+  reaction: varchar("reaction", { length: 16 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  commentUserReactionUnique: unique("community_comment_reactions_comment_user_reaction_unique").on(table.commentId, table.userOpenId, table.reaction),
+}));
+
+/** A single like/dislike vote per authenticated user and comment. */
+export const communityCommentVotes = mysqlTable("community_comment_votes", {
+  id: int("id").autoincrement().primaryKey(),
+  commentId: int("commentId").notNull(),
+  userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+  value: int("value").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  commentUserVoteUnique: unique("community_comment_votes_comment_user_unique").on(table.commentId, table.userOpenId),
+}));
+
+export const communityReports = mysqlTable("community_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  commentId: int("commentId").notNull(),
+  reporterOpenId: varchar("reporterOpenId", { length: 64 }).notNull(),
+  reason: mysqlEnum("reason", ["spam", "harassment", "hate", "sexual", "copyright", "other"]).notNull(),
+  details: varchar("details", { length: 1000 }),
+  status: mysqlEnum("status", ["pending", "reviewed", "resolved", "dismissed"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const communityNotifications = mysqlTable("community_notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  recipientOpenId: varchar("recipientOpenId", { length: 64 }).notNull(),
+  actorOpenId: varchar("actorOpenId", { length: 64 }).notNull(),
+  commentId: int("commentId").notNull(),
+  type: mysqlEnum("type", ["reply", "mention"]).notNull(),
+  bodyPreview: varchar("bodyPreview", { length: 180 }).notNull(),
+  readAt: timestamp("readAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const bloggerPosts = mysqlTable("blogger_posts", {
   id: int("id").autoincrement().primaryKey(),
   bloggerId: varchar("bloggerId", { length: 191 }).notNull().unique(),
@@ -156,6 +201,10 @@ export type AccountIdentity = typeof accountIdentities.$inferSelect;
 export type InsertAccountIdentity = typeof accountIdentities.$inferInsert;
 export type SiteVisitCounter = typeof siteVisitCounter.$inferSelect;
 export type CommunityComment = typeof communityComments.$inferSelect;
+export type CommunityCommentReaction = typeof communityCommentReactions.$inferSelect;
+export type CommunityCommentVote = typeof communityCommentVotes.$inferSelect;
+export type CommunityReport = typeof communityReports.$inferSelect;
+export type CommunityNotification = typeof communityNotifications.$inferSelect;
 export type SiteIncident = typeof siteIncidents.$inferSelect;
 export type BloggerPost = typeof bloggerPosts.$inferSelect;
 export type BloggerSyncState = typeof bloggerSyncState.$inferSelect;

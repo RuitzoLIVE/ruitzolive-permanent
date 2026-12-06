@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
+import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, toggleCommunityReaction, setCommunityVote, getCommunityNotifications, markCommunityNotificationsRead, createCommunityReport, getCommunityReports, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
 import { storagePut } from "./storage";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
@@ -300,7 +300,13 @@ const spotifyRouter = router({
 });
 
 const communityRouter = router({
-  comments: publicProcedure.query(({ ctx }) => getCommunityComments(ctx.user?.openId)),
+  comments: publicProcedure.input(z.object({ sort: z.enum(["recent", "popular", "replies"]).default("recent") }).optional()).query(({ ctx, input }) => getCommunityComments(ctx.user?.openId, input?.sort ?? "recent")),
+  notifications: protectedProcedure.query(({ ctx }) => getCommunityNotifications(ctx.user.openId)),
+  markNotificationsRead: protectedProcedure.mutation(({ ctx }) => markCommunityNotificationsRead(ctx.user.openId)),
+  react: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), reaction: z.enum(["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"]) })).mutation(({ ctx, input }) => toggleCommunityReaction(input.commentId, ctx.user.openId, input.reaction)),
+  vote: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), value: z.union([z.literal(1), z.literal(-1)]) })).mutation(({ ctx, input }) => setCommunityVote(input.commentId, ctx.user.openId, input.value)),
+  report: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), reason: z.enum(["spam", "harassment", "hate", "sexual", "copyright", "other"]), details: z.string().trim().max(1000).optional() })).mutation(({ ctx, input }) => createCommunityReport({ ...input, reporterOpenId: ctx.user.openId })),
+  myReports: protectedProcedure.query(({ ctx }) => getCommunityReports(ctx.user.openId)),
   sevenTvEmotes: publicProcedure.input(z.object({ setIds: z.array(z.string().regex(/^[0-9A-Z]{20,30}$/)).max(5).default([]) }).default({ setIds: [] })).query(({ input }) => getSevenTvEmotes(input.setIds)),
   importSevenTvSet: protectedProcedure.input(z.object({ provider: z.enum(["twitch", "kick"]) })).mutation(async ({ ctx, input }) => {
     const identity = (await getAccountIdentities(ctx.user.openId)).find(item => item.provider === input.provider);

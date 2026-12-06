@@ -113,6 +113,13 @@
       "when": 1796552269346,
       "tag": "0015_mixed_magneto",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1796557542298,
+      "tag": "0016_public_zaladane",
+      "breakpoints": true
     }
   ]
 }

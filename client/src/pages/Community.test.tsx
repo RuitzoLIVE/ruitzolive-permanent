@@ -19,6 +19,11 @@ vi.mock("@/lib/trpc", () => ({
     site: { registerVisit: { useMutation: () => ({ mutate: vi.fn() }) } },
     community: {
       comments: { useQuery: () => ({ data: communityState.comments, isLoading: false, isError: false }) },
+      notifications: { useQuery: () => ({ data: [], isLoading: false, isError: false }) },
+      markNotificationsRead: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      react: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      vote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      report: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       sevenTvEmotes: { useQuery: () => ({ data: [{ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp", animated: false }], isLoading: false, isError: false }) },
       importSevenTvSet: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
@@ -153,44 +158,22 @@ describe("Community page", () => {
     expect(screen.getByRole("button", { name: "Kick" })).toBeTruthy();
   });
 
-  it("keeps site comments as the default and can switch to Disqus without showing the site composer", () => {
+  it("mantiene únicamente los comentarios propios y permite ordenar el feed", () => {
     communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.comments = [{ id: 7, parentId: null, body: "Mi comentario", createdAt: new Date(), isOwner: true, replyCount: 0, voteScore: 2, myVote: 1, reactionCounts: { "🔥": 2 }, myReactions: ["🔥"], author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];
     render(<Community />);
-
-    expect(screen.getByRole("button", { name: "Comentarios del sitio" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByLabelText("Comentario")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Disqus" }));
-    expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByLabelText("Comentario")).toBeNull();
-    expect(screen.getByText(/Disqus está listo para configurarse|Cargando comentarios de Disqus/)).toBeTruthy();
-    expect(localStorage.getItem("ruitzo-community-comment-mode")).toBe("disqus");
+    expect(screen.getByRole("combobox", { name: "Ordenar conversación" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Me gusta el comentario 7$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /reaccionar con 🔥/i })).toBeTruthy();
+    expect(screen.queryByText("Disqus")).toBeNull();
+    expect(screen.queryByText("Remark42")).toBeNull();
   });
 
-  it("restores the persisted comment provider on a later visit", () => {
-    localStorage.setItem("ruitzo-community-comment-mode", "disqus");
-    render(<Community />);
-
-    expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText(/Disqus está listo para configurarse|Cargando comentarios de Disqus/)).toBeTruthy();
+  it("muestra el enlace directo estable del comentario", () => {
+    communityState.comments = [{ id: 12, parentId: null, body: "Enlace", createdAt: new Date(), isOwner: false, replyCount: 0, voteScore: 0, myVote: 0, reactionCounts: {}, myReactions: [], author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];
+    const markup = renderToStaticMarkup(<Community />);
+    expect(markup).toContain('id="comment-12"');
+    expect(markup).toContain("Copiar enlace al comentario 12");
   });
 
-  it("can switch to Remark42 without showing the site composer and persists the choice", () => {
-    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
-    render(<Community />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Remark42" }));
-    expect(screen.getByRole("button", { name: "Remark42" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByLabelText("Comentario")).toBeNull();
-    expect(screen.getByText(/Remark42 está preparado para conectarse|Cargando comentarios de Remark42/)).toBeTruthy();
-    expect(localStorage.getItem("ruitzo-community-comment-mode")).toBe("remark42");
-  });
-
-  it("restores Remark42 as the persisted provider", () => {
-    localStorage.setItem("ruitzo-community-comment-mode", "remark42");
-    render(<Community />);
-
-    expect(screen.getByRole("button", { name: "Remark42" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText(/Remark42 está preparado para conectarse|Cargando comentarios de Remark42/)).toBeTruthy();
-  });
 });

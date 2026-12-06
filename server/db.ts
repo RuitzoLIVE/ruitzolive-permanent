@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
-import { AccountIdentity, InsertUser, accountIdentities, authSessions, communityComments, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users } from "../drizzle/schema";
+import { AccountIdentity, InsertUser, accountIdentities, authSessions, communityComments, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users, communityCommentReactions, communityCommentVotes, communityReports, communityNotifications } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -123,7 +123,7 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function getCommunityComments(viewerOpenId?: string) {
+export async function getCommunityComments(viewerOpenId?: string, sort: "recent" | "popular" | "replies" = "recent") {
   const db = await getDb();
   if (!db) return [];
   const rows = await db.select({
@@ -132,36 +132,108 @@ export async function getCommunityComments(viewerOpenId?: string) {
     parentId: communityComments.parentId,
     body: communityComments.body,
     createdAt: communityComments.createdAt,
-    author: {
-      displayName: users.displayName,
-      nickname: users.nickname,
-      name: users.name,
-      avatarUrl: users.avatarUrl,
-    },
-  })
-    .from(communityComments)
-    .innerJoin(users, eq(users.openId, communityComments.authorOpenId))
-    .orderBy(desc(communityComments.createdAt), desc(communityComments.id))
-    .limit(100);
-  return rows.map(({ authorOpenId, ...comment }) => ({ ...comment, isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId) }));
+    updatedAt: communityComments.updatedAt,
+    author: { displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl },
+  }).from(communityComments).innerJoin(users, eq(users.openId, communityComments.authorOpenId)).limit(100);
+  const ids = rows.map(row => row.id);
+  if (!ids.length) return [];
+  const reactions = await db.select().from(communityCommentReactions).where(inArray(communityCommentReactions.commentId, ids));
+  const votes = await db.select().from(communityCommentVotes).where(inArray(communityCommentVotes.commentId, ids));
+  const replyCounts = new Map<number, number>();
+  for (const row of rows) if (row.parentId !== null) replyCounts.set(row.parentId, (replyCounts.get(row.parentId) ?? 0) + 1);
+  const result = rows.map(({ authorOpenId, ...comment }) => {
+    const ownVote = votes.find(vote => vote.commentId === comment.id && vote.userOpenId === viewerOpenId)?.value ?? 0;
+    const commentVotes = votes.filter(vote => vote.commentId === comment.id);
+    const reactionCounts = Object.fromEntries(reactions.filter(reaction => reaction.commentId === comment.id).reduce((map, reaction) => map.set(reaction.reaction, (map.get(reaction.reaction) ?? 0) + 1), new Map<string, number>()));
+    const myReactions = reactions.filter(reaction => reaction.commentId === comment.id && reaction.userOpenId === viewerOpenId).map(reaction => reaction.reaction);
+    return { ...comment, isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
+  });
+  return result.sort((a, b) => sort === "popular" ? (b.voteScore + Object.values(b.reactionCounts).reduce((x, y) => x + y, 0)) - (a.voteScore + Object.values(a.reactionCounts).reduce((x, y) => x + y, 0)) || b.id - a.id : sort === "replies" ? b.replyCount - a.replyCount || b.id - a.id : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id);
 }
+
+const COMMENT_MIN_INTERVAL_MS = 20_000;
+const COMMENT_DUPLICATE_WINDOW_MS = 10 * 60_000;
+
+function normalizeCommentBody(body: string) { return body.replace(/\\s+/g, " ").trim(); }
 
 export async function createCommunityComment(authorOpenId: string, body: string, parentId?: number) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  const cleanBody = normalizeCommentBody(body);
+  const recent = await db.select({ body: communityComments.body, createdAt: communityComments.createdAt }).from(communityComments).where(eq(communityComments.authorOpenId, authorOpenId)).orderBy(desc(communityComments.createdAt)).limit(5);
+  const now = Date.now();
+  if (recent[0] && now - new Date(recent[0].createdAt).getTime() < COMMENT_MIN_INTERVAL_MS) throw new Error("COMMENT_RATE_LIMIT");
+  if (recent.some(item => item.body === cleanBody && now - new Date(item.createdAt).getTime() < COMMENT_DUPLICATE_WINDOW_MS)) throw new Error("COMMENT_DUPLICATE");
   if (parentId) {
-    const parent = await db.select({ id: communityComments.id }).from(communityComments).where(eq(communityComments.id, parentId)).limit(1);
+    const parent = await db.select({ id: communityComments.id, authorOpenId: communityComments.authorOpenId }).from(communityComments).where(eq(communityComments.id, parentId)).limit(1);
     if (!parent[0]) throw new Error("COMMENT_PARENT_NOT_FOUND");
+    const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId }).$returningId();
+    const commentId = Number(result[0]?.id);
+    if (parent[0].authorOpenId !== authorOpenId) await db.insert(communityNotifications).values({ recipientOpenId: parent[0].authorOpenId, actorOpenId: authorOpenId, commentId, type: "reply", bodyPreview: cleanBody.slice(0, 180) });
+    await createMentionNotifications(db, authorOpenId, commentId, cleanBody);
+    return commentId;
   }
-  await db.insert(communityComments).values({ authorOpenId, body, parentId: parentId ?? null });
+  const result = await db.insert(communityComments).values({ authorOpenId, body: cleanBody, parentId: null }).$returningId();
+  const commentId = Number(result[0]?.id);
+  await createMentionNotifications(db, authorOpenId, commentId, cleanBody);
+  return commentId;
+}
+
+async function createMentionNotifications(db: any, actorOpenId: string, commentId: number, body: string) {
+  const names = (body.match(/@[^\s@]{2,60}/g) ?? []).map(match => match.slice(1).replace(/[.,!?;:]+$/, "").toLowerCase());
+  if (!names.length) return;
+  const allUsers = await db.select({ openId: users.openId, displayName: users.displayName, nickname: users.nickname, name: users.name }).from(users).limit(1000);
+  const recipients = allUsers.filter((user: any) => user.openId !== actorOpenId && [user.nickname, user.displayName, user.name].filter(Boolean).some((value: string) => names.includes(value.toLowerCase().replace(/^@/, ""))));
+  for (const recipient of recipients) await db.insert(communityNotifications).values({ recipientOpenId: recipient.openId, actorOpenId, commentId, type: "mention", bodyPreview: body.slice(0, 180) });
+}
+
+export async function toggleCommunityReaction(commentId: number, userOpenId: string, reaction: string) {
+  const db = await getDb(); if (!db) throw new Error("Database unavailable");
+  const existing = await db.select({ id: communityCommentReactions.id }).from(communityCommentReactions).where(and(eq(communityCommentReactions.commentId, commentId), eq(communityCommentReactions.userOpenId, userOpenId), eq(communityCommentReactions.reaction, reaction))).limit(1);
+  if (existing[0]) await db.delete(communityCommentReactions).where(eq(communityCommentReactions.id, existing[0].id));
+  else await db.insert(communityCommentReactions).values({ commentId, userOpenId, reaction });
+  return { active: !existing[0] };
+}
+
+export async function setCommunityVote(commentId: number, userOpenId: string, value: number) {
+  const db = await getDb(); if (!db) throw new Error("Database unavailable");
+  const existing = await db.select({ id: communityCommentVotes.id, value: communityCommentVotes.value }).from(communityCommentVotes).where(and(eq(communityCommentVotes.commentId, commentId), eq(communityCommentVotes.userOpenId, userOpenId))).limit(1);
+  if (existing[0] && existing[0].value === value) await db.delete(communityCommentVotes).where(eq(communityCommentVotes.id, existing[0].id));
+  else if (existing[0]) await db.update(communityCommentVotes).set({ value, updatedAt: new Date() }).where(eq(communityCommentVotes.id, existing[0].id));
+  else await db.insert(communityCommentVotes).values({ commentId, userOpenId, value });
+  return { value: existing[0]?.value === value ? 0 : value };
+}
+
+export async function getCommunityNotifications(userOpenId: string) {
+  const db = await getDb(); if (!db) return [];
+  return db.select({ id: communityNotifications.id, commentId: communityNotifications.commentId, type: communityNotifications.type, bodyPreview: communityNotifications.bodyPreview, readAt: communityNotifications.readAt, createdAt: communityNotifications.createdAt, actor: { displayName: users.displayName, nickname: users.nickname, name: users.name } }).from(communityNotifications).innerJoin(users, eq(users.openId, communityNotifications.actorOpenId)).where(eq(communityNotifications.recipientOpenId, userOpenId)).orderBy(desc(communityNotifications.createdAt)).limit(50);
+}
+
+export async function markCommunityNotificationsRead(userOpenId: string) {
+  const db = await getDb(); if (!db) throw new Error("Database unavailable");
+  await db.update(communityNotifications).set({ readAt: new Date() }).where(and(eq(communityNotifications.recipientOpenId, userOpenId), isNull(communityNotifications.readAt)));
+  return { success: true };
+}
+
+export async function createCommunityReport(input: { commentId: number; reporterOpenId: string; reason: "spam" | "harassment" | "hate" | "sexual" | "copyright" | "other"; details?: string }) {
+  const db = await getDb(); if (!db) throw new Error("Database unavailable");
+  const comment = await db.select({ id: communityComments.id }).from(communityComments).where(eq(communityComments.id, input.commentId)).limit(1);
+  if (!comment[0]) throw new Error("COMMENT_NOT_FOUND");
+  const duplicate = await db.select({ id: communityReports.id }).from(communityReports).where(and(eq(communityReports.commentId, input.commentId), eq(communityReports.reporterOpenId, input.reporterOpenId), eq(communityReports.status, "pending"))).limit(1);
+  if (duplicate[0]) throw new Error("REPORT_ALREADY_EXISTS");
+  await db.insert(communityReports).values({ ...input, details: input.details?.trim() || null });
+  return { success: true } as const;
+}
+
+export async function getCommunityReports(reporterOpenId: string) {
+  const db = await getDb(); if (!db) return [];
+  return db.select().from(communityReports).where(eq(communityReports.reporterOpenId, reporterOpenId)).orderBy(desc(communityReports.createdAt)).limit(50);
 }
 
 export async function updateCommunityComment(id: number, authorOpenId: string, body: string): Promise<boolean> {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
-  const result = await db.update(communityComments)
-    .set({ body, updatedAt: new Date() })
-    .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
+  const result = await db.update(communityComments).set({ body: normalizeCommentBody(body), updatedAt: new Date() }).where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
   return result[0]?.affectedRows > 0;
 }
 
@@ -169,11 +241,8 @@ export async function deleteCommunityComment(id: number, authorOpenId: string): 
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   return db.transaction(async tx => {
-    const ownedComment = await tx.select({ id: communityComments.id })
-      .from(communityComments)
-      .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)))
-      .limit(1);
-    if (!ownedComment[0]) return false;
+    const owned = await tx.select({ id: communityComments.id }).from(communityComments).where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId))).limit(1);
+    if (!owned[0]) return false;
     await tx.update(communityComments).set({ parentId: null }).where(eq(communityComments.parentId, id));
     const result = await tx.delete(communityComments).where(eq(communityComments.id, id));
     return result[0]?.affectedRows > 0;

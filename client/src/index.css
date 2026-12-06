@@ -1295,3 +1295,33 @@ button { cursor: pointer; }
 @media (max-width:560px) { .spotify-playlist-hero { padding-top:64px; } .spotify-playlist-hero h1 { font-size:clamp(3.4rem,17vw,5rem); } .spotify-playlist-hero__signal { justify-self:end; } .spotify-profile-strip { grid-template-columns:auto 1fr; } .spotify-profile-strip a { grid-column:1/-1; justify-content:center; } .spotify-playlist-directory__heading { align-items:flex-start; flex-direction:column; } .spotify-playlist-card__body { min-height:0; padding:22px 18px; } .spotify-playlist-card footer { align-items:flex-start; flex-direction:column; } }
 @media (max-width:560px) { .spotify-playlist-subsection__heading { align-items:flex-start; flex-direction:column; gap:6px; } .spotify-pagination { gap:8px; font-size:11px; } .spotify-pagination button { padding:9px 8px; } }
 @media (prefers-reduced-motion:reduce) { .spotify-playlist-card,.spotify-profile-strip a { transition:none; } }
+
+.community-feed-tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; max-width:920px; margin:0 0 22px; padding:12px 14px; border:1px solid var(--reverse-line); background:var(--surface-light-muted); color:var(--ink); }
+.community-feed-tools label { font-size:.76rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.community-feed-tools select, .community-notification-button { min-height:38px; padding:7px 10px; border:1px solid #aaa79f; background:var(--paper); color:var(--ink); }
+.community-notification-button { display:inline-flex; align-items:center; gap:6px; margin-left:auto; cursor:pointer; }
+.community-notifications { display:grid; gap:6px; max-width:920px; margin:-12px 0 22px; padding:12px 14px; background:var(--accent-wash); color:var(--ink); }
+.community-notifications a { display:flex; align-items:center; gap:7px; font-size:.86rem; }
+.community-notifications a:hover { text-decoration:underline; }
+.community-comment__engagement { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:12px; }
+.community-comment__engagement button { display:inline-flex; align-items:center; gap:4px; min-height:30px; padding:4px 7px; border:1px solid var(--reverse-line); background:transparent; color:inherit; font-size:.78rem; }
+.community-comment__engagement button:hover, .community-comment__engagement button.is-active { border-color:var(--ink); background:var(--ink); color:var(--lime); }
+.reports-main { background:var(--paper); color:var(--ink); }
+.reports-hero { display:grid; grid-template-columns:minmax(0,1fr) 150px; align-items:end; gap:40px; min-height:430px; padding:clamp(64px,9vw,120px) clamp(18px,8vw,120px) 65px; background:var(--ink); color:var(--paper); }
+.reports-hero h1 { margin:18px 0 20px; font-family:var(--display); font-size:clamp(3.4rem,9vw,8.5rem); line-height:.84; letter-spacing:-.09em; text-transform:uppercase; }
+.reports-hero h1 em { color:var(--lime); font-style:normal; }
+.reports-hero p:not(.section-kicker) { max-width:620px; color:var(--paper-deep); font-size:1.15rem; line-height:1.45; }
+.reports-hero > svg { justify-self:end; color:var(--lime); transform:rotate(-8deg); }
+.reports-form-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,.55fr); gap:clamp(28px,7vw,100px); max-width:1000px; margin:0 auto; padding:clamp(50px,8vw,100px) 20px; }
+.reports-form { display:grid; gap:10px; }
+.reports-form label { margin-top:10px; color:var(--ink); font-size:.8rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.reports-form input, .reports-form select, .reports-form textarea { width:100%; padding:12px; border:1px solid #aaa79f; background:var(--surface-light); color:var(--ink); font:inherit; }
+.reports-form textarea { min-height:150px; resize:vertical; }
+.reports-form small { color:var(--reverse-muted); }
+.reports-message { padding:12px; border-left:3px solid var(--lime); background:var(--surface-light-muted); }
+.reports-note, .reports-login { align-self:start; display:flex; gap:12px; padding:20px; background:var(--surface-light-muted); color:var(--ink); }
+.reports-note svg { flex:0 0 auto; color:#5e8100; }
+.reports-note p { margin:7px 0 0; color:var(--reverse-muted); line-height:1.45; }
+.reports-login { max-width:700px; margin:60px auto; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.reports-login p { margin:0; }
+@media (max-width:760px) { .community-notification-button { margin-left:0; } .reports-hero { grid-template-columns:1fr; min-height:450px; } .reports-hero > svg { justify-self:start; } .reports-form-wrap { grid-template-columns:1fr; } }

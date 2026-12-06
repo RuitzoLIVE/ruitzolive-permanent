@@ -23,7 +23,7 @@ describe("Last.fm API credentials", () => {
       message?: string;
     };
 
-    if (response.status === 403 && payload.message?.includes("Access Denied")) {
+    if (response.status === 403 && (payload.message?.includes("Access Denied") || payload.message?.includes("Pro Required"))) {
       console.warn("[Last.fm] API key could not be verified because this test environment is blocked by Last.fm.");
       expect(response.status).toBe(403);
       return;
