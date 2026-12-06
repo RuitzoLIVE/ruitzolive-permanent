@@ -1325,3 +1325,7 @@ button { cursor: pointer; }
 .reports-login { max-width:700px; margin:60px auto; align-items:center; justify-content:space-between; flex-wrap:wrap; }
 .reports-login p { margin:0; }
 @media (max-width:760px) { .community-notification-button { margin-left:0; } .reports-hero { grid-template-columns:1fr; min-height:450px; } .reports-hero > svg { justify-self:start; } .reports-form-wrap { grid-template-columns:1fr; } }
+
+.community-comment__engagement a[aria-label^="Denunciar comentario"] { display:inline-flex; align-items:center; gap:4px; min-height:30px; padding:4px 7px; border:1px solid var(--reverse-line); color:inherit; font-size:.78rem; line-height:1; }
+.community-comment__engagement a[aria-label^="Denunciar comentario"] svg { width:14px; height:14px; }
+.community-comment__engagement a[aria-label^="Denunciar comentario"]:hover, .community-comment__engagement a[aria-label^="Denunciar comentario"]:focus-visible { border-color:var(--ink); background:var(--ink); color:var(--lime); }
