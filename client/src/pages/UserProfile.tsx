@@ -15,14 +15,14 @@ function dateLabel(value: Date | string) {
 }
 
 export default function UserProfile() {
-  const [, params] = useRoute("/user=:id");
-  const userId = params?.id ?? "";
+  const [, params] = useRoute("/user/:handle");
+  const handle = params?.handle ?? "";
   const { user } = useAuth();
-  const profile = trpc.community.profile.useQuery({ userId }, { enabled: Boolean(userId), retry: false });
+  const profile = trpc.community.profile.useQuery({ userId: handle }, { enabled: Boolean(handle), retry: false });
   useEffect(() => { document.title = profile.data ? `${displayName(profile.data.profile)} — RuitzoLIVE` : "Perfil de comunidad — RuitzoLIVE"; }, [profile.data]);
   const comments = profile.data?.comments ?? [];
   return <div className="site-shell user-profile-page">
-    <header className="masthead"><div className="masthead__utility"><span>RUITZO LIVE / PERFIL 001</span><span>HISTORIAL PÚBLICO DE COMENTARIOS</span></div><div className="masthead__main"><a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a><nav className="masthead__nav masthead__nav--static" aria-label="Navegación principal"><a href="/comunidad">Comunidad</a><a className="is-active" href={`/user=${userId}`} aria-current="page">Perfil</a><a href="/estado">Estado</a></nav><a className="masthead__cta" href="/comunidad">Volver a comunidad <ArrowUpRight size={16} /></a></div></header>
+    <header className="masthead"><div className="masthead__utility"><span>RUITZO LIVE / PERFIL 001</span><span>HISTORIAL PÚBLICO DE COMENTARIOS</span></div><div className="masthead__main"><a href="/" className="brand" aria-label="RuitzoLIVE inicio"><BrandMark /><span>Ruitzo<span>LIVE</span></span></a><nav className="masthead__nav masthead__nav--static" aria-label="Navegación principal"><a href="/comunidad">Comunidad</a><a className="is-active" href={`/user/${encodeURIComponent(handle)}`} aria-current="page">Perfil</a><a href="/estado">Estado</a></nav><a className="masthead__cta" href="/comunidad">Volver a comunidad <ArrowUpRight size={16} /></a></div></header>
     <main id="user-profile-main">
       {profile.isLoading && <div className="user-profile-state" role="status">Cargando perfil…</div>}
       {profile.isError && <div className="user-profile-state user-profile-state--error" role="alert">No se pudo cargar este perfil.</div>}

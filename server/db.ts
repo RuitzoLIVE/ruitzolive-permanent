@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
 import { AccountIdentity, InsertUser, accountIdentities, authSessions, communityComments, siteAutomationJobs, siteIncidents, siteNotificationDeliveries, siteVisitCounter, spotifyOAuthTokens, spotifyPublicPlaylistCache, users, communityCommentReactions, communityCommentVotes, communityReports, communityNotifications } from "../drizzle/schema";
@@ -254,7 +254,7 @@ export async function getPublicCommunityProfile(userId: string) {
   const db = await getDb();
   if (!db) return undefined;
   const numericId = Number(userId);
-  const condition = Number.isInteger(numericId) && numericId > 0 ? eq(users.id, numericId) : eq(users.openId, userId);
+  const condition = Number.isInteger(numericId) && numericId > 0 ? eq(users.id, numericId) : eq(users.nickname, userId);
   const rows = await db.select({ id: users.id, displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl, createdAt: users.createdAt }).from(users).where(condition).limit(1);
   const profile = rows[0];
   if (!profile) return undefined;
@@ -438,6 +438,11 @@ export async function updateAccountProfile(userOpenId: string, input: {
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  if (input.nickname?.trim()) {
+    const handle = input.nickname.trim();
+    const duplicate = await db.select({ id: users.id }).from(users).where(and(eq(users.nickname, handle), ne(users.openId, userOpenId))).limit(1);
+    if (duplicate.length) throw new Error("HANDLE_ALREADY_TAKEN");
+  }
   await db.update(users).set({ ...input, updatedAt: new Date() }).where(eq(users.openId, userOpenId));
   const profile = await getAccountProfile(userOpenId);
   if (!profile) throw new Error("PROFILE_NOT_FOUND");
