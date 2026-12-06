@@ -5,6 +5,7 @@ import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerXOAuthRoutes } from "./xOAuth";
+import { registerSpotifyOAuthRoutes } from "../spotifyOAuth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -111,6 +112,7 @@ async function startServer() {
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerXOAuthRoutes(app);
+  registerSpotifyOAuthRoutes(app);
   registerDomainVerificationRoutes(app);
   app.get("/api/health", (_req, res) => res.status(200).json({ ok: true }));
   registerBloggerFeedRoutes(app);
