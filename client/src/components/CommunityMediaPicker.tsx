@@ -6,6 +6,7 @@ export default function CommunityMediaPicker({ media, onChange }: { media: Commu
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
 
   const chooseFile = async (file: File | undefined) => {
@@ -14,11 +15,13 @@ export default function CommunityMediaPicker({ media, onChange }: { media: Commu
     try {
       validateCommunityMediaFile(file);
       setUploading(true);
-      onChange(await uploadCommunityMedia(file));
+      setProgress(0);
+      onChange(await uploadCommunityMedia(file, setProgress));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo adjuntar el archivo.");
     } finally {
       setUploading(false);
+      setProgress(0);
       if (inputRef.current) inputRef.current.value = "";
     }
   };
@@ -26,7 +29,7 @@ export default function CommunityMediaPicker({ media, onChange }: { media: Commu
   return <div className="community-media-picker">
     <input ref={inputRef} id={inputId} className="sr-only" type="file" accept={COMMUNITY_MEDIA_ACCEPT} onChange={event => { void chooseFile(event.target.files?.[0]); }} />
     {!media && <label className="community-media-picker__button" htmlFor={inputId}><ImagePlus size={15} /> Adjuntar multimedia</label>}
-    {uploading && <span className="community-media-picker__status" role="status"><Loader2 size={15} className="spin" /> Subiendo al CDN…</span>}
+    {uploading && <div className="community-media-picker__progress" role="status" aria-live="polite"><span className="community-media-picker__status"><Loader2 size={15} className="spin" /> Subiendo al CDN… <strong>{progress}%</strong></span><progress max={100} value={progress} aria-label={`Progreso de subida: ${progress}%`} /></div>}
     {media && <div className="community-media-picker__preview">
       {media.type === "video" ? <video src={media.url} controls preload="metadata" aria-label={media.name} /> : <img src={media.url} alt={media.name} />}
       <div><span><Film size={13} /> {media.type === "video" ? "Video" : media.type === "gif" ? "GIF propio" : "Imagen"}</span><small>{media.name}</small></div>
