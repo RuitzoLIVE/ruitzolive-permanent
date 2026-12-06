@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
+import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
 import { authLegalLinks } from "@/lib/authLinks";
 const asset = {
   texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png",
@@ -9,6 +10,13 @@ const asset = {
 
 type SocialProvider = "google" | "discord" | "twitch" | "kick" | "x";
 type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "Twitch" | "Kick" | "X" | "proveedor seleccionado";
+const providerIcon: Record<SocialProvider, OfficialBrand> = {
+  google: "Google",
+  discord: "Discord",
+  twitch: "Twitch",
+  kick: "Kick",
+  x: "X",
+};
 
 export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
   if (authError.startsWith("manus_")) return "Manus";
@@ -70,19 +78,19 @@ export default function Login() {
 
           <div className="login-methods" aria-label="Métodos públicos de inicio de sesión">
             <a className={`login-method focus-ring login-method--google ${socialLoading === "google" ? "is-loading" : ""}`} href="/api/auth/google/start" onClick={(event) => startSocialLogin("google", event)} aria-disabled={socialLoading === "google"}>
-              <span><strong>{socialLoading === "google" ? "Conectando..." : "Google"}</strong><small>Cuenta de Google</small></span>{socialLoading === "google" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.google} size={22} className="login-method__icon" /><span><strong>{socialLoading === "google" ? "Conectando..." : "Google"}</strong><small>Cuenta de Google</small></span></span>{socialLoading === "google" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
             <a className={`login-method focus-ring login-method--discord ${socialLoading === "discord" ? "is-loading" : ""}`} href="/api/auth/discord/start" onClick={(event) => startSocialLogin("discord", event)} aria-disabled={socialLoading === "discord"}>
-              <span><strong>{socialLoading === "discord" ? "Conectando..." : "Discord"}</strong><small>Cuenta de Discord</small></span>{socialLoading === "discord" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.discord} size={22} className="login-method__icon" /><span><strong>{socialLoading === "discord" ? "Conectando..." : "Discord"}</strong><small>Cuenta de Discord</small></span></span>{socialLoading === "discord" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
             <a className={`login-method focus-ring login-method--twitch ${socialLoading === "twitch" ? "is-loading" : ""}`} href="/api/auth/twitch/start" onClick={(event) => startSocialLogin("twitch", event)} aria-disabled={socialLoading === "twitch"}>
-              <span><strong>{socialLoading === "twitch" ? "Conectando..." : "Twitch"}</strong><small>Cuenta de Twitch</small></span>{socialLoading === "twitch" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.twitch} size={22} className="login-method__icon" /><span><strong>{socialLoading === "twitch" ? "Conectando..." : "Twitch"}</strong><small>Cuenta de Twitch</small></span></span>{socialLoading === "twitch" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
             <a className={`login-method focus-ring login-method--kick ${socialLoading === "kick" ? "is-loading" : ""}`} href="/api/auth/kick/start" onClick={(event) => startSocialLogin("kick", event)} aria-disabled={socialLoading === "kick"}>
-              <span><strong>{socialLoading === "kick" ? "Conectando..." : "Kick"}</strong><small>Cuenta de Kick</small></span>{socialLoading === "kick" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.kick} size={22} className="login-method__icon" /><span><strong>{socialLoading === "kick" ? "Conectando..." : "Kick"}</strong><small>Cuenta de Kick</small></span></span>{socialLoading === "kick" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
             <a className={`login-method focus-ring login-method--x ${socialLoading === "x" ? "is-loading" : ""}`} href="/api/auth/x/start" onClick={(event) => startSocialLogin("x", event)} aria-disabled={socialLoading === "x"}>
-              <span><strong>{socialLoading === "x" ? "Conectando..." : "X"}</strong><small>Cuenta de X</small></span>{socialLoading === "x" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
+              <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.x} size={22} className="login-method__icon" /><span><strong>{socialLoading === "x" ? "Conectando..." : "X"}</strong><small>Cuenta de X</small></span></span>{socialLoading === "x" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
           </div>
 

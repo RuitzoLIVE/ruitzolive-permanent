@@ -3,6 +3,7 @@ import {
   siBluesky,
   siDiscord,
   siFacebook,
+  siGoogle,
   siInstagram,
   siKick,
   siLinktree,
@@ -11,12 +12,14 @@ import {
   siTiktok,
   siTwitch,
   siYoutube,
+  siX,
 } from "simple-icons";
 
 export const officialBrandIcons = {
   Bluesky: siBluesky,
   Discord: siDiscord,
   Facebook: siFacebook,
+  Google: siGoogle,
   Instagram: siInstagram,
   Kick: siKick,
   Linktree: siLinktree,
@@ -25,6 +28,7 @@ export const officialBrandIcons = {
   TikTok: siTiktok,
   Twitch: siTwitch,
   YouTube: siYoutube,
+  X: siX,
 } as const;
 
 export type OfficialBrand = keyof typeof officialBrandIcons;

@@ -52,4 +52,10 @@ describe("Login page", () => {
     expect(html).toContain("login-method--discord");
     expect(html).toContain("login-method--x");
   });
+
+  it("renders one official SVG brand icon per public provider", () => {
+    const html = renderToStaticMarkup(<Login />);
+    expect((html.match(/class="official-brand-icon login-method__icon"/g) ?? [])).toHaveLength(5);
+    expect(html).not.toContain("favicon");
+  });
 });
