@@ -54,10 +54,43 @@ function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: s
   </div>;
 }
 
+function extractSevenTvSetId(value: string) {
+  const trimmed = value.trim();
+  const fromUrl = trimmed.match(/(?:emote-sets|emote-set)\/([0-9A-Za-z]{20,30})/i)?.[1];
+  const id = (fromUrl ?? trimmed).toUpperCase();
+  return /^[0-9A-Z]{20,30}$/.test(id) ? id : null;
+}
+
+function SevenTvSetManager({ setIds, onChange }: { setIds: string[]; onChange: (ids: string[]) => void }) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+
+  const addSet = () => {
+    const id = extractSevenTvSetId(value);
+    if (!id) { setError("Pega un ID o enlace válido de un conjunto 7TV."); return; }
+    if (setIds.includes(id)) { setError("Ese conjunto ya está añadido."); return; }
+    if (setIds.length >= 5) { setError("Puedes guardar hasta 5 conjuntos."); return; }
+    onChange([...setIds, id]);
+    setValue("");
+    setError("");
+  };
+
+  return <div className="community-7tv-sets">
+    <div><strong>Mis conjuntos 7TV</strong><p>Añade el ID o enlace de un conjunto público para usar sus emotes.</p></div>
+    <div className="community-7tv-sets__add"><label className="sr-only" htmlFor="community-7tv-set">ID o enlace del conjunto 7TV</label><input id="community-7tv-set" value={value} onChange={event => { setValue(event.target.value); setError(""); }} placeholder="ID o enlace de 7TV" /><button type="button" onClick={addSet}>Añadir</button></div>
+    {error && <p className="community-7tv-sets__error" role="alert">{error}</p>}
+    {setIds.length > 0 && <ul>{setIds.map(id => <li key={id}><code>{id}</code><button type="button" aria-label={`Quitar conjunto ${id}`} onClick={() => onChange(setIds.filter(current => current !== id))}><X size={13} /> Quitar</button></li>)}</ul>}
+  </div>;
+}
+
 export default function Community() {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const comments = trpc.community.comments.useQuery();
-  const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery();
+  const [customSevenTvSetIds, setCustomSevenTvSetIds] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("ruitzo-community-7tv-sets") ?? "[]").filter((id: unknown): id is string => typeof id === "string"); }
+    catch { return []; }
+  });
+  const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds });
   const emoteCatalog = sevenTvEmotes.data ?? [];
   const utils = trpc.useUtils();
   const addComment = trpc.community.addComment.useMutation({
@@ -105,6 +138,10 @@ export default function Community() {
   useEffect(() => {
     document.title = "Comunidad — RuitzoLIVE";
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem("ruitzo-community-7tv-sets", JSON.stringify(customSevenTvSetIds));
+  }, [customSevenTvSetIds]);
 
   const submitComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -263,6 +300,7 @@ export default function Community() {
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
             <p>Tu comentario se publica con el nombre y avatar de tu perfil activo. No se permiten HTML ni scripts: el texto se muestra como texto plano.</p>
+            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} />
           </div>
           {authLoading ? <div className="community-state" role="status">Comprobando tu sesión…</div> : isAuthenticated ? (
             <form className="community-form" onSubmit={submitComment}>

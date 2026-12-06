@@ -377,6 +377,18 @@ button { cursor: pointer; }
 .community-composer-tools__panel--7tv > button { gap:5px; }
 .community-composer-tools__panel--7tv img { width:32px; height:32px; object-fit:contain; }
 .community-composer-tools__panel--7tv span { max-width:110px; overflow:hidden; font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
+.community-7tv-sets { display:grid; gap:10px; margin-top:18px; padding:14px; border:1px solid var(--line); background:color-mix(in srgb,var(--paper-deep) 42%,transparent); }
+.community-7tv-sets strong { font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; }
+.community-7tv-sets p { margin:4px 0 0; color:#77746d; font-size:.76rem; line-height:1.4; }
+.community-7tv-sets__add { display:flex; gap:8px; }
+.community-7tv-sets__add input { min-width:0; flex:1; padding:9px 10px; border:1px solid #b6b2a8; background:var(--paper); color:var(--ink); font:inherit; font-size:.78rem; }
+.community-7tv-sets__add input:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+.community-7tv-sets__add button, .community-7tv-sets li button { display:inline-flex; align-items:center; gap:5px; padding:7px 10px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); font:inherit; font-size:.72rem; cursor:pointer; }
+.community-7tv-sets__error { color:#9d3e2c !important; font-weight:700; }
+.community-7tv-sets ul { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.community-7tv-sets li { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#5f5d58; font-size:.72rem; }
+.community-7tv-sets li code { overflow:hidden; text-overflow:ellipsis; }
+.community-7tv-sets li button { border-color:#b6b2a8; background:transparent; color:#5f5d58; }
 .community-state { max-width:920px; padding:24px; border:1px dashed #aaa79f; color:#5f5d58; }
 .community-state--error { border-color:#b84b3b; color:#963526; }
 .community-compose { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(28px,7vw,100px); background:var(--ink-soft); }

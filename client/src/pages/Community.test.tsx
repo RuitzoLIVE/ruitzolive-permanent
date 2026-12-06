@@ -32,6 +32,7 @@ import Community from "./Community";
 describe("Community page", () => {
   afterEach(() => {
     cleanup();
+    localStorage.removeItem("ruitzo-community-7tv-sets");
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
   });
@@ -124,5 +125,17 @@ describe("Community page", () => {
     fireEvent.click(screen.getByRole("button", { name: "7TV Emotes" }));
     expect(screen.getByRole("button", { name: "Insertar emote KEKW" })).toBeTruthy();
     expect(screen.getByTitle("Emote 7TV: KEKW")).toBeTruthy();
+  });
+
+  it("allows adding and removing a public 7TV emote set by ID or link", () => {
+    render(<Community />);
+    const setId = "01FDSMJ8MG0005Y8ZGBVC26NJ6";
+    fireEvent.change(screen.getByLabelText("ID o enlace del conjunto 7TV"), { target: { value: `https://7tv.app/emote-sets/${setId}` } });
+    fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
+    expect(screen.getByText(setId)).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("ruitzo-community-7tv-sets") ?? "[]")).toContain(setId);
+
+    fireEvent.click(screen.getByRole("button", { name: `Quitar conjunto ${setId}` }));
+    expect(screen.queryByText(setId)).toBeNull();
   });
 });
