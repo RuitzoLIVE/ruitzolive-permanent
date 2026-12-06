@@ -68,7 +68,8 @@ describe("Community page", () => {
     render(<Community />);
 
     fireEvent.click(screen.getByRole("button", { name: /opciones del comentario/i }));
-    expect(screen.getByRole("menuitem", { name: "Responder" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Responder" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Responder" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "Editar" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeTruthy();
   });

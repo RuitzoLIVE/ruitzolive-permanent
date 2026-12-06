@@ -343,6 +343,8 @@ button { cursor: pointer; }
 .community-comment__menu button { display:flex; align-items:center; gap:8px; width:100%; padding:9px 10px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:.76rem; text-align:left; }
 .community-comment__menu button:hover, .community-comment__menu button:focus-visible { background:var(--ink); color:var(--paper); }
 .community-comment__menu .community-comment__menu-danger:hover, .community-comment__menu .community-comment__menu-danger:focus-visible { background:#9d3e2c; color:var(--paper); }
+.community-comment__reply-action { display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:6px 0; border:0; background:transparent; color:#5f5d58; font:inherit; font-size:.75rem; font-weight:700; letter-spacing:.04em; cursor:pointer; }
+.community-comment__reply-action:hover, .community-comment__reply-action:focus-visible { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 .community-comment__actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .community-comment__action { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px solid #b6b2a8; background:transparent; color:#5f5d58; font:inherit; font-size:.72rem; cursor:pointer; transition:color .18s ease, border-color .18s ease, background-color .18s ease; }
 .community-comment__action:hover { border-color:var(--ink); background:var(--ink); color:var(--paper); }

@@ -177,7 +177,6 @@ export default function Community() {
                           {isAuthenticated && <div className="community-comment__menu-wrap">
                             <button className="community-comment__menu-trigger" type="button" aria-label={`Opciones del comentario de ${getAuthorName(current.author)}`} aria-haspopup="menu" aria-expanded={openMenuId === current.id} onClick={() => setOpenMenuId(openMenuId === current.id ? null : current.id)}><MoreHorizontal size={20} /></button>
                             {openMenuId === current.id && <div className="community-comment__menu" role="menu">
-                              <button type="button" role="menuitem" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>
                               {current.isOwner && <button type="button" role="menuitem" onClick={() => beginEditing(current.id, current.body)}><Pencil size={14} /> Editar</button>}
                               {current.isOwner && <button className="community-comment__menu-danger" type="button" role="menuitem" onClick={() => confirmDelete(current.id)} disabled={deleteComment.isPending}><Trash2 size={14} /> Eliminar</button>}
                             </div>}
@@ -189,6 +188,7 @@ export default function Community() {
                               <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
                             </form>
                           ) : <p>{current.body}</p>}
+                          {isAuthenticated && editingId !== current.id && <button className="community-comment__reply-action" type="button" onClick={() => beginReply(current.id)}><Reply size={14} /> Responder</button>}
                           {replyingTo === current.id && <form className="community-comment__reply-form" onSubmit={submitReply}>
                             <label htmlFor={`community-reply-${current.id}`}>Responder a {getAuthorName(current.author)}</label>
                             <textarea id={`community-reply-${current.id}`} value={replyBody} onChange={event => setReplyBody(event.target.value)} maxLength={1000} placeholder="Escribe una respuesta…" required />
