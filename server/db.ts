@@ -133,6 +133,7 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
     body: communityComments.body,
     createdAt: communityComments.createdAt,
     updatedAt: communityComments.updatedAt,
+    authorId: users.id,
     author: { displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl },
   }).from(communityComments).innerJoin(users, eq(users.openId, communityComments.authorOpenId)).limit(100);
   const ids = rows.map(row => row.id);
@@ -141,12 +142,12 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
   const votes = await db.select().from(communityCommentVotes).where(inArray(communityCommentVotes.commentId, ids));
   const replyCounts = new Map<number, number>();
   for (const row of rows) if (row.parentId !== null) replyCounts.set(row.parentId, (replyCounts.get(row.parentId) ?? 0) + 1);
-  const result = rows.map(({ authorOpenId, ...comment }) => {
+  const result = rows.map(({ authorOpenId, authorId, ...comment }) => {
     const ownVote = votes.find(vote => vote.commentId === comment.id && vote.userOpenId === viewerOpenId)?.value ?? 0;
     const commentVotes = votes.filter(vote => vote.commentId === comment.id);
     const reactionCounts = Object.fromEntries(reactions.filter(reaction => reaction.commentId === comment.id).reduce((map, reaction) => map.set(reaction.reaction, (map.get(reaction.reaction) ?? 0) + 1), new Map<string, number>()));
     const myReactions = reactions.filter(reaction => reaction.commentId === comment.id && reaction.userOpenId === viewerOpenId).map(reaction => reaction.reaction);
-    return { ...comment, isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
+    return { ...comment, author: Object.assign({}, comment.author, { publicId: authorId }), isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
   });
   return result.sort((a, b) => sort === "popular" ? (b.voteScore + Object.values(b.reactionCounts).reduce((x, y) => x + y, 0)) - (a.voteScore + Object.values(a.reactionCounts).reduce((x, y) => x + y, 0)) || b.id - a.id : sort === "replies" ? b.replyCount - a.replyCount || b.id - a.id : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id);
 }
@@ -247,6 +248,21 @@ export async function deleteCommunityComment(id: number, authorOpenId: string): 
     const result = await tx.delete(communityComments).where(eq(communityComments.id, id));
     return result[0]?.affectedRows > 0;
   });
+}
+
+export async function getPublicCommunityProfile(userId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const numericId = Number(userId);
+  const condition = Number.isInteger(numericId) && numericId > 0 ? eq(users.id, numericId) : eq(users.openId, userId);
+  const rows = await db.select({ id: users.id, displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl, createdAt: users.createdAt }).from(users).where(condition).limit(1);
+  const profile = rows[0];
+  if (!profile) return undefined;
+  const comments = await getCommunityComments(undefined, "recent");
+  return {
+    profile: { id: profile.id, displayName: profile.displayName, nickname: profile.nickname, name: profile.name, avatarUrl: profile.avatarUrl, createdAt: profile.createdAt },
+    comments: comments.filter(comment => comment.author.publicId === profile.id),
+  };
 }
 
 export async function createAuthSession(input: { jti: string; userOpenId: string; expiresAt: Date }): Promise<void> {

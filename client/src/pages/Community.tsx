@@ -34,7 +34,7 @@ type CommunityComment = {
   myVote: number;
   reactionCounts: Record<string, number>;
   myReactions: string[];
-  author: { displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
+  author: { publicId: number; displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
 };
 
 type SevenTvEmote = { name: string; url: string; animated: boolean };
@@ -300,7 +300,7 @@ export default function Community() {
                           {current.author.avatarUrl ? <img src={current.author.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}
                         </div>
                         <div className="community-comment__body">
-                          <div className="community-comment__meta"><strong>{getAuthorName(current.author)}</strong><time dateTime={new Date(current.createdAt).toISOString()}>{formatCommentDate(current.createdAt)}</time></div>
+                          <div className="community-comment__meta"><a className="community-comment__author-link" href={`/user=${current.author.publicId}`}><strong>{getAuthorName(current.author)}</strong></a><time dateTime={new Date(current.createdAt).toISOString()}>{formatCommentDate(current.createdAt)}</time></div>
                           {isAuthenticated && <div className="community-comment__menu-wrap">
                             <button className="community-comment__menu-trigger" type="button" aria-label={`Opciones del comentario de ${getAuthorName(current.author)}`} aria-haspopup="menu" aria-expanded={openMenuId === current.id} onClick={() => setOpenMenuId(openMenuId === current.id ? null : current.id)}><MoreHorizontal size={20} /></button>
                             {openMenuId === current.id && <div className="community-comment__menu" role="menu">

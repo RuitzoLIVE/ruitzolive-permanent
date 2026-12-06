@@ -17,6 +17,7 @@ import PlaylistByRuitzoMusic from "./pages/PlaylistByRuitzoMusic";
 import AboutRuitzo from "./pages/AboutRuitzo";
 import Blog from "./pages/Blog";
 import Community from "./pages/Community";
+import UserProfile from "./pages/UserProfile";
 import Reports from "./pages/Reports";
 import MobileHomeBackButton from "./components/MobileHomeBackButton";
 export function Router() {
@@ -27,6 +28,7 @@ export function Router() {
       <Route path="/acercaderuitzo" component={AboutRuitzo} />
       <Route path="/blog" component={Blog} />
       <Route path="/comunidad" component={Community} />
+      <Route path="/user=:id" component={UserProfile} />
       <Route path="/reportes" component={Reports} />
       <Route path="/ruitzolistening" component={Listening} />
       <Route path="/playlistbyruitzomusic" component={PlaylistByRuitzoMusic} />
