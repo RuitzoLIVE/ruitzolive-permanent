@@ -36,6 +36,7 @@ describe("Community page", () => {
   afterEach(() => {
     cleanup();
     localStorage.removeItem("ruitzo-community-7tv-sets");
+    localStorage.removeItem("ruitzo-community-comment-mode");
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
     communityState.identities = [];
@@ -150,5 +151,27 @@ describe("Community page", () => {
 
     expect(screen.getByRole("button", { name: "Twitch" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Kick" })).toBeTruthy();
+  });
+
+  it("keeps site comments as the default and can switch to Disqus without showing the site composer", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    render(<Community />);
+
+    expect(screen.getByRole("button", { name: "Comentarios del sitio" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByLabelText("Comentario")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Disqus" }));
+    expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByLabelText("Comentario")).toBeNull();
+    expect(screen.getByText("Disqus está listo para configurarse.")).toBeTruthy();
+    expect(localStorage.getItem("ruitzo-community-comment-mode")).toBe("disqus");
+  });
+
+  it("restores the persisted comment provider on a later visit", () => {
+    localStorage.setItem("ruitzo-community-comment-mode", "disqus");
+    render(<Community />);
+
+    expect(screen.getByRole("button", { name: "Disqus" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Disqus está listo para configurarse.")).toBeTruthy();
   });
 });

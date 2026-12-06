@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ChevronDown, ChevronUp, MessageCircle, MoreHorizon
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
+import DisqusComments from "@/components/DisqusComments";
 import SiteFooter from "@/components/SiteFooter";
 import { trpc } from "@/lib/trpc";
 
@@ -146,6 +147,10 @@ export default function Community() {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [collapsedThreadIds, setCollapsedThreadIds] = useState<Set<number>>(() => new Set());
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [commentMode, setCommentMode] = useState<"site" | "disqus">(() => {
+    try { return localStorage.getItem("ruitzo-community-comment-mode") === "disqus" ? "disqus" : "site"; }
+    catch { return "site"; }
+  });
 
   const importProviderSet = (provider: "twitch" | "kick") => importSevenTvSet.mutate({ provider });
 
@@ -156,6 +161,10 @@ export default function Community() {
   useEffect(() => {
     localStorage.setItem("ruitzo-community-7tv-sets", JSON.stringify(customSevenTvSetIds));
   }, [customSevenTvSetIds]);
+
+  useEffect(() => {
+    localStorage.setItem("ruitzo-community-comment-mode", commentMode);
+  }, [commentMode]);
 
   const submitComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -256,13 +265,22 @@ export default function Community() {
         <section className="community-section" aria-labelledby="community-feed-title">
           <div className="community-section__heading">
             <div><p className="section-kicker"><span className="register-dot" /> MENSAJES RECIENTES</p><h2 id="community-feed-title">Lo que dice el archivo</h2></div>
-            <span className="community-count">{comments.data?.length ?? 0} comentarios</span>
+            <span className="community-count">{commentMode === "site" ? `${comments.data?.length ?? 0} comentarios` : "Conversación externa"}</span>
           </div>
 
-          {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
-          {comments.isError && <div className="community-state community-state--error" role="alert">No se pudo cargar la conversación. Inténtalo de nuevo más tarde.</div>}
-          {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}
-          {comments.data && comments.data.length > 0 && (
+          <div className="community-comment-mode" role="group" aria-label="Sistema de comentarios">
+            <span>Comentar con</span>
+            <div className="community-comment-mode__options">
+              <button type="button" className={commentMode === "site" ? "is-active" : ""} aria-pressed={commentMode === "site"} onClick={() => setCommentMode("site")}>Comentarios del sitio</button>
+              <button type="button" className={commentMode === "disqus" ? "is-active" : ""} aria-pressed={commentMode === "disqus"} onClick={() => setCommentMode("disqus")}>Disqus</button>
+            </div>
+          </div>
+
+          {commentMode === "disqus" ? <DisqusComments identifier="ruitzolive-comunidad" title="Comunidad — RuitzoLIVE" /> : <>
+            {comments.isLoading && <div className="community-state" role="status">Cargando conversación…</div>}
+            {comments.isError && <div className="community-state community-state--error" role="alert">No se pudo cargar la conversación. Inténtalo de nuevo más tarde.</div>}
+            {comments.data?.length === 0 && <div className="community-state">Todavía no hay comentarios. Sé la primera persona en abrir la conversación.</div>}
+            {comments.data && comments.data.length > 0 && (
             <div className="community-list">
               {(comments.data as CommunityComment[]).filter(comment => comment.parentId === null).map(comment => {
                 const renderComment = (current: CommunityComment, depth = 0): React.ReactNode => {
@@ -306,10 +324,11 @@ export default function Community() {
                 return renderComment(comment);
               })}
             </div>
-          )}
+            )}
+          </>}
         </section>
 
-        <section className="community-compose" aria-labelledby="community-compose-title">
+        {commentMode === "site" && <section className="community-compose" aria-labelledby="community-compose-title">
           <div className="community-compose__intro">
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
@@ -327,7 +346,7 @@ export default function Community() {
           ) : (
             <div className="community-login-prompt"><p>Inicia sesión con cualquiera de los métodos disponibles para participar.</p><button className="button button--lime" type="button" onClick={() => startLogin()}>Iniciar sesión <ArrowUpRight size={16} /></button></div>
           )}
-        </section>
+        </section>}
       </main>
       <SiteFooter description="El archivo también conversa." />
     </div>
