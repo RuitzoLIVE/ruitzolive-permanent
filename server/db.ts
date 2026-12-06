@@ -123,11 +123,12 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function getCommunityComments() {
+export async function getCommunityComments(viewerOpenId?: string) {
   const db = await getDb();
   if (!db) return [];
-  return db.select({
+  const rows = await db.select({
     id: communityComments.id,
+    authorOpenId: communityComments.authorOpenId,
     body: communityComments.body,
     createdAt: communityComments.createdAt,
     author: {
@@ -141,12 +142,30 @@ export async function getCommunityComments() {
     .innerJoin(users, eq(users.openId, communityComments.authorOpenId))
     .orderBy(desc(communityComments.createdAt), desc(communityComments.id))
     .limit(100);
+  return rows.map(({ authorOpenId, ...comment }) => ({ ...comment, isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId) }));
 }
 
 export async function createCommunityComment(authorOpenId: string, body: string) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
   await db.insert(communityComments).values({ authorOpenId, body });
+}
+
+export async function updateCommunityComment(id: number, authorOpenId: string, body: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const result = await db.update(communityComments)
+    .set({ body, updatedAt: new Date() })
+    .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
+  return result[0]?.affectedRows > 0;
+}
+
+export async function deleteCommunityComment(id: number, authorOpenId: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const result = await db.delete(communityComments)
+    .where(and(eq(communityComments.id, id), eq(communityComments.authorOpenId, authorOpenId)));
+  return result[0]?.affectedRows > 0;
 }
 
 export async function createAuthSession(input: { jti: string; userOpenId: string; expiresAt: Date }): Promise<void> {

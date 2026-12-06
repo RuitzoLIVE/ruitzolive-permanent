@@ -5,7 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { ENV } from "./_core/env";
 import { z } from "zod";
-import { createCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile } from "./db";
+import { createCommunityComment, deleteCommunityComment, deletePublicAccount, getAccountIdentities, getAccountProfile, getCommunityComments, getGravatarUrl, getSiteIncidents, getSiteVisitCount, recordSiteVisit, revokeAuthSessionsForUser, unlinkAccountIdentity, updateAccountProfile, updateCommunityComment } from "./db";
 import { storagePut } from "./storage";
 import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
@@ -299,11 +299,25 @@ const spotifyRouter = router({
 });
 
 const communityRouter = router({
-  comments: publicProcedure.query(() => getCommunityComments()),
+  comments: publicProcedure.query(({ ctx }) => getCommunityComments(ctx.user?.openId)),
   addComment: protectedProcedure
     .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres.") }))
     .mutation(async ({ ctx, input }) => {
       await createCommunityComment(ctx.user.openId, input.body);
+      return { success: true } as const;
+    }),
+  updateComment: protectedProcedure
+    .input(z.object({ id: z.number().int().positive(), body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres.") }))
+    .mutation(async ({ ctx, input }) => {
+      const updated = await updateCommunityComment(input.id, ctx.user.openId, input.body);
+      if (!updated) throw new Error("COMMENT_NOT_FOUND_OR_FORBIDDEN");
+      return { success: true } as const;
+    }),
+  deleteComment: protectedProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const deleted = await deleteCommunityComment(input.id, ctx.user.openId);
+      if (!deleted) throw new Error("COMMENT_NOT_FOUND_OR_FORBIDDEN");
       return { success: true } as const;
     }),
 });

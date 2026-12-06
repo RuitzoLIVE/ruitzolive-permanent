@@ -32,6 +32,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Gestión de comentarios propios", description: "Las personas autenticadas ahora pueden editar o eliminar sus propios comentarios desde Comunidad. El servidor verifica la propiedad en cada operación y no permite modificar publicaciones ajenas." },
   { title: "Comunidad de RuitzoLIVE", description: "Se añadió un espacio público para leer comentarios y participar con una cuenta autenticada. Las publicaciones muestran solo el nombre visible, avatar, texto y fecha, sin exponer datos privados." },
   { title: "Acceso público con Kick", description: "Kick ya está disponible para iniciar sesión y vincularse a una cuenta existente. El acceso usa la autorización oficial, solicita únicamente user:read y protege el intercambio con PKCE; no se piden permisos de chat, moderación ni retransmisión." },
   { title: "Blog público de Blogger", description: "Se añadió una página exclusiva para las publicaciones públicas de RuitzoLIVE en Blogger, conservando el enlace original de cada entrada y un feed Atom compatible." },
@@ -88,6 +89,7 @@ export type StatusReportItem = {
 };
 
 export const statusReportItems: readonly StatusReportItem[] = [
+  { id: "community-comment-management", title: "Edición y eliminación de comentarios", description: "Las personas autenticadas pueden editar o eliminar sus propios comentarios. Cada mutación verifica en la base de datos el identificador de la persona propietaria antes de aplicar el cambio.", category: "community", state: "available" },
   { id: "kick-auth", title: "Acceso y vinculación con Kick", description: "Kick está disponible como método público de inicio de sesión y como proveedor vinculable. Usa el flujo oficial con PKCE, solicita únicamente user:read, conserva el avatar disponible y rechaza identidades que ya pertenezcan a otra cuenta.", category: "accounts", state: "available" },
   { id: "blogger-archive", title: "Blog y feed Atom de Blogger", description: "La ruta /blog muestra únicamente publicaciones públicas del feed oficial de Blogger. /feeds/posts/default y /atom.xml mantienen compatibilidad con lectores Atom antiguos.", category: "media", state: "available" },
   { id: "spotify-playlists", title: "Playlists públicas de Spotify", description: "La página conserva el perfil objetivo y registra exclusivamente playlists con public=true. El catálogo se pagina y guarda un respaldo público verificado para degradaciones temporales de Spotify; no se muestran datos privados ni colaborativos.", category: "media", state: "limited" },

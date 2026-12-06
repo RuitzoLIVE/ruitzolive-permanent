@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, MessageCircle, Send, UserRound } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle, Pencil, Send, Trash2, UserRound, X } from "lucide-react";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import BrandMark from "@/components/BrandMark";
@@ -28,7 +28,25 @@ export default function Community() {
     },
     onError: error => setFeedback({ type: "error", text: error.message || "No se pudo publicar el comentario." }),
   });
+  const updateComment = trpc.community.updateComment.useMutation({
+    onSuccess: async () => {
+      setEditingId(null);
+      setEditingBody("");
+      setFeedback({ type: "success", text: "Comentario actualizado." });
+      await utils.community.comments.invalidate();
+    },
+    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo actualizar el comentario." }),
+  });
+  const deleteComment = trpc.community.deleteComment.useMutation({
+    onSuccess: async () => {
+      setFeedback({ type: "success", text: "Comentario eliminado." });
+      await utils.community.comments.invalidate();
+    },
+    onError: error => setFeedback({ type: "error", text: error.message || "No se pudo eliminar el comentario." }),
+  });
   const [body, setBody] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingBody, setEditingBody] = useState("");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -39,6 +57,30 @@ export default function Community() {
     event.preventDefault();
     setFeedback(null);
     addComment.mutate({ body });
+  };
+
+  const beginEditing = (id: number, currentBody: string) => {
+    setFeedback(null);
+    setEditingId(id);
+    setEditingBody(currentBody);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setEditingBody("");
+  };
+
+  const submitEdit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (editingId === null || !editingBody.trim()) return;
+    setFeedback(null);
+    updateComment.mutate({ id: editingId, body: editingBody });
+  };
+
+  const confirmDelete = (id: number) => {
+    if (!window.confirm("¿Eliminar este comentario? Esta acción no se puede deshacer.")) return;
+    setFeedback(null);
+    deleteComment.mutate({ id });
   };
 
   return (
@@ -83,7 +125,18 @@ export default function Community() {
                   </div>
                   <div className="community-comment__body">
                     <div className="community-comment__meta"><strong>{getAuthorName(comment.author)}</strong><time dateTime={new Date(comment.createdAt).toISOString()}>{formatCommentDate(comment.createdAt)}</time></div>
-                    <p>{comment.body}</p>
+                    {editingId === comment.id ? (
+                      <form className="community-comment__edit" onSubmit={submitEdit}>
+                        <label className="sr-only" htmlFor={`community-edit-${comment.id}`}>Editar comentario</label>
+                        <textarea id={`community-edit-${comment.id}`} value={editingBody} onChange={event => setEditingBody(event.target.value)} maxLength={1000} required />
+                        <div className="community-comment__edit-footer"><span>{editingBody.length}/1000</span><div className="community-comment__edit-actions"><button type="button" onClick={cancelEditing} disabled={updateComment.isPending}><X size={14} /> Cancelar</button><button type="submit" disabled={updateComment.isPending || !editingBody.trim()}><Check size={14} /> {updateComment.isPending ? "Guardando…" : "Guardar"}</button></div></div>
+                      </form>
+                    ) : (
+                      <>
+                        <p>{comment.body}</p>
+                        {isAuthenticated && comment.isOwner && <div className="community-comment__actions"><button className="community-comment__action" type="button" onClick={() => beginEditing(comment.id, comment.body)}><Pencil size={14} /> Editar</button><button className="community-comment__action community-comment__action--danger" type="button" onClick={() => confirmDelete(comment.id)} disabled={deleteComment.isPending}><Trash2 size={14} /> {deleteComment.isPending ? "Eliminando…" : "Eliminar"}</button></div>}
+                      </>
+                    )}
                   </div>
                 </article>
               ))}

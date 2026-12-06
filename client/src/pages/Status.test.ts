@@ -40,6 +40,7 @@ describe("Status public page inventory", () => {
     expect(titles).toContain("Mensajes de autenticación claros");
     expect(new Set(titles).size).toBe(titles.length);
     expect(siteNews.map(item => item.title)).toContain("Acceso público con Kick");
+    expect(siteNews.map(item => item.title)).toContain("Gestión de comentarios propios");
     expect(siteNews.map(item => item.title)).not.toContain("Avisos Discord estructurados");
     expect(siteNews.map(item => item.title)).toContain("Cuentas vinculadas más claras");
     expect(siteNews.map(item => item.title)).toContain("Avatar Discord con decoración oficial");
@@ -71,6 +72,7 @@ describe("Status public page inventory", () => {
     expect(statusReportItems.every(item => item.title && item.description)).toBe(true);
     expect(statusReportItems.some(item => item.id === "spotify-playlists" && item.state === "limited")).toBe(true);
     expect(statusReportItems.some(item => item.id === "kick-auth" && item.category === "accounts" && item.state === "available")).toBe(true);
+    expect(statusReportItems.some(item => item.id === "community-comment-management" && item.category === "community" && item.state === "available")).toBe(true);
     expect(statusReportItems.some(item => item.id === "discord-alert-automation")).toBe(false);
   });
 
