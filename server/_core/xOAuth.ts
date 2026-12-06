@@ -67,7 +67,12 @@ function preventOAuthCaching(res: ExpressResponse) {
 }
 
 async function getActiveUser(req: Request) {
-  const sessionUser = await sdk.authenticateRequest(req);
+  let sessionUser;
+  try {
+    sessionUser = await sdk.authenticateRequest(req);
+  } catch {
+    return null;
+  }
   if (!sessionUser) return null;
   const storedUser = db.getUserByOpenId ? await db.getUserByOpenId(sessionUser.openId) : undefined;
   return storedUser ?? sessionUser;

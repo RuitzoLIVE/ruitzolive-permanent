@@ -94,6 +94,19 @@ describe("Spotify OAuth callback", () => {
     fetchMock.mockRestore();
   });
 
+  it("starts public Spotify login when the optional session check rejects", async () => {
+    authenticateRequest.mockRejectedValue(new Error("Invalid session cookie"));
+    const routes = new Map<string, Handler>();
+    const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;
+    registerSpotifyOAuthRoutes(app);
+    const res = responseDouble();
+
+    await routes.get("/api/auth/spotify/start")!({ query: { mode: "login" }, headers: { host: "ruitzolive-3udqnblu.manus.space" }, protocol: "https" }, res);
+
+    expect(res.statusCode).toBe(302);
+    expect(new URL(res.redirectLocation!).hostname).toBe("accounts.spotify.com");
+  });
+
   it("rejects a Spotify identity already linked to a different profile", async () => {
     const routes = new Map<string, Handler>();
     const app = { get(path: string, handler: Handler) { routes.set(path, handler); } } as any;

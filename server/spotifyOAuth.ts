@@ -49,6 +49,10 @@ function redirectUri(req: Request) {
 }
 function basicAuth() { return `Basic ${Buffer.from(`${ENV.spotifyClientId}:${ENV.spotifyClientSecret}`).toString("base64")}`; }
 function ownerOnly(openId: string) { return !ENV.isProduction || Boolean(ENV.ownerOpenId && openId === ENV.ownerOpenId); }
+async function optionalAuthenticatedUser(req: Request) {
+  try { return await sdk.authenticateRequest(req); }
+  catch { return null; }
+}
 
 async function exchangeCode(code: string, uri: string) {
   const response = await fetch(TOKEN_URL, { method: "POST", headers: { Authorization: basicAuth(), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: uri }), signal: AbortSignal.timeout(10_000) });
@@ -97,7 +101,7 @@ export function registerSpotifyOAuthRoutes(app: Express) {
   app.get("/api/auth/spotify/start", async (req: Request, res: Response) => {
     if (!ENV.spotifyClientId || !ENV.spotifyClientSecret) { res.status(503).send("Spotify OAuth no está configurado"); return; }
     const intent = req.query.mode === LINK_MODE ? LINK_MODE : req.query.mode === LOGIN_MODE ? LOGIN_MODE : "catalog";
-    const activeUser = await sdk.authenticateRequest(req);
+    const activeUser = intent === LOGIN_MODE ? null : await optionalAuthenticatedUser(req);
     if (intent === LINK_MODE && (!activeUser || activeUser.loginMethod === "manus")) { res.redirect(302, activeUser ? "/cuenta?authError=public_link_requires_social_account" : "/login?authError=spotify_link_requires_session"); return; }
     if (intent === "catalog" && (!activeUser || !ownerOnly(activeUser.openId))) { res.redirect(302, "/login?authError=spotify_owner_required"); return; }
     const state = randomBytes(32).toString("hex");
@@ -127,7 +131,7 @@ export function registerSpotifyOAuthRoutes(app: Express) {
     if (!state || !cookies[STATE_COOKIE] || state !== cookies[STATE_COOKIE]) { res.redirect(302, loginErrorPath); return; }
     if (!code) { res.redirect(302, intent === LINK_MODE ? "/cuenta?authError=spotify_denied" : intent === LOGIN_MODE ? "/login?authError=spotify_access_denied" : "/playlistbyruitzomusic?spotify=denied"); return; }
     try {
-      const sessionUser = await sdk.authenticateRequest(req);
+      const sessionUser = intent === LOGIN_MODE ? null : await optionalAuthenticatedUser(req);
       if (pending && pending.intent !== intent) { res.redirect(302, loginErrorPath); return; }
       if (sessionUser && pending && sessionUser.openId !== pending.userOpenId) { res.redirect(302, "/cuenta?authError=spotify_session_changed"); return; }
       const activeUser = sessionUser ?? (pending?.userOpenId ? await db.getUserByOpenId(pending.userOpenId) : undefined);

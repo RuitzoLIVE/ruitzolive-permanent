@@ -93,6 +93,13 @@ describe("X OAuth routes", () => {
     expect(res.redirectLocation).toBe("/login?authError=x_link_requires_session");
   });
 
+  it("treats a rejected optional session check as no session", async () => {
+    authenticateRequest.mockRejectedValue(new Error("Invalid session cookie"));
+    const res = responseDouble();
+    await captureRoutes().get("/api/auth/x/start")!({ query: { mode: "link" }, protocol: "https", headers: { host: "ruitzolive-3udqnblu.manus.space" } }, res);
+    expect(res.redirectLocation).toBe("/login?authError=x_link_requires_session");
+  });
+
   it("does not allow the private Manus session to start public X linking", async () => {
     authenticateRequest.mockResolvedValue({ openId: "manus:owner", name: "Owner", loginMethod: "manus" });
     getUserByOpenId.mockResolvedValue({ openId: "manus:owner", loginMethod: "manus" });
