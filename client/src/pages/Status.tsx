@@ -32,7 +32,7 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
-  { title: "Hilos de conversación en Comunidad", description: "Las personas autenticadas pueden responder a comentarios desde un menú flotante y seguir respuestas anidadas con una jerarquía visual clara." },
+  { title: "Hilos de conversación en Comunidad", description: "Las personas autenticadas pueden responder a comentarios desde un botón visible, consultar el total de respuestas junto a cada hilo y seguir respuestas anidadas con una jerarquía visual clara." },
   { title: "Gestión de comentarios propios", description: "Las personas autenticadas ahora pueden editar o eliminar sus propios comentarios desde Comunidad. El servidor verifica la propiedad en cada operación y no permite modificar publicaciones ajenas." },
   { title: "Comunidad de RuitzoLIVE", description: "Se añadió un espacio público para leer comentarios y participar con una cuenta autenticada. Las publicaciones muestran solo el nombre visible, avatar, texto y fecha, sin exponer datos privados." },
   { title: "Acceso público con Kick", description: "Kick ya está disponible para iniciar sesión y vincularse a una cuenta existente. El acceso usa la autorización oficial, solicita únicamente user:read y protege el intercambio con PKCE; no se piden permisos de chat, moderación ni retransmisión." },

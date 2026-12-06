@@ -85,5 +85,8 @@ describe("Community page", () => {
     expect(markup).toContain("Comentario principal");
     expect(markup).toContain("Respuesta anidada");
     expect(markup).toContain("community-comment--reply");
+
+    expect(markup).toContain('aria-label="1 respuesta"');
+    expect(markup).toContain("1 respuesta");
   });
 });
