@@ -34,6 +34,37 @@ export function validateCommunityMediaFile(file: File) {
   return type;
 }
 
+const COMPRESSIBLE_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+function compressedFileName(name: string, mimeType: string) {
+  const extension = mimeType === "image/webp" ? "webp" : mimeType === "image/jpeg" ? "jpg" : "png";
+  return `${name.replace(/\.[^.]+$/, "") || "imagen"}.${extension}`;
+}
+
+/** Re-encodes static images in the browser, keeping the original if compression is unavailable or ineffective. */
+export async function compressCommunityImage(file: File): Promise<File> {
+  if (!COMPRESSIBLE_IMAGE_TYPES.has(file.type) || typeof window === "undefined" || typeof createImageBitmap !== "function") return file;
+
+  let bitmap: ImageBitmap | undefined;
+  try {
+    bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0);
+    const outputType = file.type === "image/png" ? "image/webp" : file.type;
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, outputType, 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], compressedFileName(file.name, outputType), { type: outputType, lastModified: file.lastModified });
+  } catch {
+    return file;
+  } finally {
+    bitmap?.close();
+  }
+}
+
 function uploadError(payload: UploadResponse) {
   return payload.error === "AUTHENTICATION_REQUIRED"
     ? "Inicia sesión para adjuntar multimedia."
