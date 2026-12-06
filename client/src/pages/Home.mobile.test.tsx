@@ -42,6 +42,11 @@ describe("Home mobile navigation", () => {
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ signedIn: true }));
     render(<ThemeProvider><Home /></ThemeProvider>);
 
+    const notificationsButton = screen.getByRole("button", { name: "Abrir centro de notificaciones" });
+    expect(notificationsButton.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(notificationsButton);
+    expect(notificationsButton.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Respuestas y menciones")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Abrir centro de notificaciones" }).getAttribute("href")).toBe("/notificaciones");
   });
 

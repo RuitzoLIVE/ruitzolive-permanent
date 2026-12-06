@@ -716,6 +716,11 @@ button { cursor: pointer; }
 .notifications-panel__item small { display:block; margin-top:5px; color:var(--muted); font-size:11px; }
 .notifications-panel__item a { display:inline-flex; align-items:center; gap:4px; min-height:30px; color:var(--lime); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
 .notifications-panel__item a:hover, .notifications-panel__item a:focus-visible { color:var(--paper); }
+.notifications-panel__message { display:grid; grid-template-columns:8px minmax(0,1fr); align-items:start; gap:10px; padding:15px 0 13px; border-bottom:1px solid var(--line); }
+.notifications-panel__message strong { display:block; font-family:var(--display); letter-spacing:-.04em; }
+.notifications-panel__message small { display:block; margin-top:5px; color:var(--muted); font-size:11px; line-height:1.35; }
+.notifications-panel__center { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding:10px 11px; background:var(--lime); color:var(--ink); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; transition:transform 180ms var(--ease-out), box-shadow 180ms ease; }
+.notifications-panel__center:hover, .notifications-panel__center:focus-visible { color:var(--ink); transform:translateY(-2px); box-shadow:3px 3px 0 var(--paper); }
 .notifications-panel__footnote { margin:12px 0 0; color:var(--muted); font-size:11px; line-height:1.35; }
 @keyframes notificationsIn { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
 .profile-toggle:hover, .profile-toggle:focus-visible { color:var(--ink); border-color:var(--lime); background:var(--lime); transform:translateY(-2px); }

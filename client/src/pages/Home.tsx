@@ -154,6 +154,26 @@ export function serializeJsonLd(value: unknown) {
 }
 
 const tags = ["Todos", ...Array.from(new Set(posts.flatMap((post) => post.tags)))];
+
+function NotificationsPanel({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
+  return <aside className="notifications-panel" id="content-notifications" role="dialog" aria-modal="false" aria-labelledby="notifications-title">
+    <div className="notifications-panel__header">
+      <div><span className="notifications-panel__eyebrow">ACTIVIDAD DE LA COMUNIDAD</span><strong id="notifications-title">Notificaciones</strong></div>
+      <button className="notifications-panel__close focus-ring" type="button" onClick={onClose} aria-label="Cerrar notificaciones">×</button>
+    </div>
+    <div className="notifications-panel__message"><span className="notifications-panel__dot" aria-hidden="true" /><div><strong>Respuestas y menciones</strong><small>Consulta tus avisos de Comunidad en el centro completo.</small></div></div>
+    <Link className="notifications-panel__center focus-ring" href="/notificaciones" onClick={onClose}>Abrir centro de notificaciones <ArrowUpRight size={14} /></Link>
+  </aside>;
+}
+
 function PostCard({ post, index }: { post: (typeof posts)[number]; index: number }) {
   const [shared, setShared] = useState(false);
   const share = async () => {
@@ -200,6 +220,7 @@ function PostCard({ post, index }: { post: (typeof posts)[number]; index: number
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [activeTag, setActiveTag] = useState("Todos");
   const [query, setQuery] = useState("");
   const readSessionProfile = () => {
@@ -231,8 +252,8 @@ export default function Home() {
             <BrandMark />
             <span>Ruitzo<span>LIVE</span></span>
           </a>
-          <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}><Menu size={20} /> Menú</button>
-          {sessionProfile?.signedIn && <div className="masthead__notifications"><Link className="notifications-toggle focus-ring" href="/notificaciones" aria-label="Abrir centro de notificaciones" title="Notificaciones"><BellDot size={19} aria-hidden="true" /></Link></div>}
+          <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => { setMenuOpen(open => !open); setNotificationsOpen(false); }}><Menu size={20} /> Menú</button>
+          {sessionProfile?.signedIn && <div className="masthead__notifications"><button className="notifications-toggle focus-ring" type="button" aria-label="Abrir centro de notificaciones" aria-controls="content-notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog" onClick={() => { setNotificationsOpen(open => !open); setMenuOpen(false); }}><BellDot size={19} aria-hidden="true" /></button>{notificationsOpen && <NotificationsPanel onClose={() => setNotificationsOpen(false)} />}</div>}
           <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <AvatarWithDecoration className="profile-toggle__avatar" avatarUrl={sessionProfile.avatarUrl} decorationUrl={sessionProfile.avatarDecorationUrl} /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
