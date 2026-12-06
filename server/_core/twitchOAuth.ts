@@ -6,6 +6,7 @@ import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { ENV } from "./env";
+import { oauthCallbackUrl } from "./redirects";
 
 const TWITCH_STATE_COOKIE = "__Host-twitch_oauth_state";
 const TWITCH_INTENT_COOKIE = "__Host-twitch_oauth_intent";
@@ -35,9 +36,7 @@ function isSecureRequest(req: Request) {
 }
 
 function callbackUrl(req: Request) {
-  const forwardedHost = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "");
-  const forwardedProto = String(req.headers["x-forwarded-proto"] ?? req.protocol ?? "https").split(",")[0];
-  return `${forwardedProto}://${forwardedHost}${TWITCH_REDIRECT_PATH}`;
+  return oauthCallbackUrl(req, TWITCH_REDIRECT_PATH, ENV);
 }
 
 function fail(res: Response, status: number, message: string) {

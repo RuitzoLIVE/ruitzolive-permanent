@@ -3,6 +3,7 @@ import type { Express, Request, Response } from "express";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk } from "./_core/sdk";
 import { ENV } from "./_core/env";
+import { isTrustedOAuthCallbackUrl, oauthCallbackUrl } from "./_core/redirects";
 import * as db from "./db";
 
 const STATE_COOKIE = "__Host-spotify_oauth_state";
@@ -39,10 +40,8 @@ async function persistRefreshToken(refreshToken: string) {
 }
 function secureRequest(req: Request) { return req.protocol === "https" || String(req.headers["x-forwarded-proto"] ?? "").includes("https"); }
 function redirectUri(req: Request) {
-  if (ENV.spotifyRedirectUri) return ENV.spotifyRedirectUri;
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "");
-  const protocol = String(req.headers["x-forwarded-proto"] ?? req.protocol ?? "https").split(",")[0];
-  return `${protocol}://${host}${CALLBACK_PATH}`;
+  if (ENV.spotifyRedirectUri && isTrustedOAuthCallbackUrl(ENV.spotifyRedirectUri, CALLBACK_PATH, ENV)) return ENV.spotifyRedirectUri;
+  return oauthCallbackUrl(req, CALLBACK_PATH, ENV);
 }
 function basicAuth() { return `Basic ${Buffer.from(`${ENV.spotifyClientId}:${ENV.spotifyClientSecret}`).toString("base64")}`; }
 function ownerOnly(openId: string) { return !ENV.isProduction || Boolean(ENV.ownerOpenId && openId === ENV.ownerOpenId); }

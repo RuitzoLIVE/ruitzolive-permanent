@@ -6,6 +6,7 @@ import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { ENV } from "./env";
+import { isTrustedOAuthCallbackUrl, oauthCallbackUrl } from "./redirects";
 
 const X_STATE_COOKIE = "__Host-x_oauth_state";
 const X_VERIFIER_COOKIE = "__Host-x_oauth_verifier";
@@ -43,10 +44,7 @@ function isSecureRequest(req: Request) {
 }
 
 function callbackUrl(req: Request) {
-  const host = firstForwardedValue(req.headers["x-forwarded-host"] ?? req.headers.host);
-  const protocol = firstForwardedValue(req.headers["x-forwarded-proto"]) || req.protocol || "https";
-  if (!host) throw new Error("x_callback_host_missing");
-  return `${protocol}://${host}${X_REDIRECT_PATH}`;
+  return oauthCallbackUrl(req, X_REDIRECT_PATH, ENV);
 }
 
 function redirectError(res: ExpressResponse, error: string) {
@@ -249,6 +247,10 @@ export function registerXOAuthRoutes(app: Express) {
     }
 
     try {
+      if (storedRedirectUri && !isTrustedOAuthCallbackUrl(storedRedirectUri, X_REDIRECT_PATH, ENV)) {
+        redirectCallbackFailure(res, intent, new Error("x_callback_host_missing"));
+        return;
+      }
       const redirectUri = storedRedirectUri || callbackUrl(req);
       const activeUser = intent === LINK_MODE ? await getActiveUser(req) : null;
       if (intent === LINK_MODE && !activeUser) {

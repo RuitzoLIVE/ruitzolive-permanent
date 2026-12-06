@@ -10,6 +10,7 @@ import { registerTwitchOAuthRoutes } from "./twitchOAuth";
 import { registerKickOAuthRoutes } from "./kickOAuth";
 import { registerSpotifyOAuthRoutes } from "../spotifyOAuth";
 import { ENV } from "./env";
+import { isTrustedOAuthCallbackUrl } from "./redirects";
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -57,6 +58,12 @@ export function registerOAuthRoutes(app: Express) {
     const expectedNonce = parseCookieHeader(req.headers.cookie ?? "")[OAUTH_STATE_COOKIE];
     if (!nonce || nonce !== expectedNonce) {
       res.status(403).json({ error: "invalid oauth state" });
+      return;
+    }
+
+    const redirectUri = decodeOAuthState(state).redirectUri;
+    if (!isTrustedOAuthCallbackUrl(redirectUri, "/api/oauth/callback", ENV)) {
+      res.status(403).json({ error: "invalid oauth redirect" });
       return;
     }
 

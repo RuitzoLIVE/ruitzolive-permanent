@@ -6,6 +6,7 @@ import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { ENV } from "./env";
+import { oauthCallbackUrl } from "./redirects";
 
 const KICK_STATE_COOKIE = "__Host-kick_oauth_state";
 const KICK_VERIFIER_COOKIE = "__Host-kick_oauth_verifier";
@@ -22,9 +23,7 @@ function isSecureRequest(req: Request) {
 }
 
 function callbackUrl(req: Request) {
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "");
-  const proto = String(req.headers["x-forwarded-proto"] ?? req.protocol ?? "https").split(",")[0];
-  return `${proto}://${host}${KICK_REDIRECT_PATH}`;
+  return oauthCallbackUrl(req, KICK_REDIRECT_PATH, ENV);
 }
 
 function fail(res: Response, status: number, message: string) {

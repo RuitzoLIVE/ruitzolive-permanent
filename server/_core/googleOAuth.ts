@@ -7,6 +7,7 @@ import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
 import { ENV } from "./env";
+import { oauthCallbackUrl } from "./redirects";
 
 const GOOGLE_STATE_COOKIE = "__Host-google_oauth_state";
 const GOOGLE_NONCE_COOKIE = "__Host-google_oauth_nonce";
@@ -38,9 +39,7 @@ function isSecureRequest(req: Request) {
 }
 
 function callbackUrl(req: Request) {
-  const forwardedHost = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "");
-  const forwardedProto = String(req.headers["x-forwarded-proto"] ?? req.protocol ?? "https").split(",")[0];
-  return `${forwardedProto}://${forwardedHost}${GOOGLE_REDIRECT_PATH}`;
+  return oauthCallbackUrl(req, GOOGLE_REDIRECT_PATH, ENV);
 }
 
 function fail(res: Response, status: number, message: string) {
