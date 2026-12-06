@@ -316,6 +316,15 @@ const communityRouter = router({
     if (!imported) throw new Error("SEVENTV_SET_NOT_FOUND");
     return { provider: input.provider, ...imported };
   }),
+  importChannelEmotes: protectedProcedure.input(z.object({ provider: z.enum(["twitch", "kick"]), catalog: z.enum(["bttv", "ffz"]) })).mutation(async ({ ctx, input }) => {
+    const identity = (await getAccountIdentities(ctx.user.openId)).find(item => item.provider === input.provider);
+    if (!identity) throw new Error(`NO_LINKED_${input.provider.toUpperCase()}`);
+    if (input.catalog === "bttv" && input.provider !== "twitch") throw new Error("BTTV_REQUIRES_TWITCH");
+    if (input.catalog === "bttv") return { catalog: input.catalog, sourceProvider: input.provider, bttvChannelId: identity.providerAccountId, ffzChannel: null };
+    const channel = identity.providerUsername?.trim() || identity.providerAccountId;
+    if (!channel) throw new Error("CHANNEL_NAME_NOT_FOUND");
+    return { catalog: input.catalog, sourceProvider: input.provider, bttvChannelId: null, ffzChannel: channel };
+  }),
   addComment: protectedProcedure
     .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional() }))
     .mutation(async ({ ctx, input }) => {

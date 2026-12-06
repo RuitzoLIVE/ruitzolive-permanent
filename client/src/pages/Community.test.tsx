@@ -26,6 +26,7 @@ vi.mock("@/lib/trpc", () => ({
       report: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       sevenTvEmotes: { useQuery: () => ({ data: [{ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp", animated: false }], isLoading: false, isError: false }) },
       importSevenTvSet: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      importChannelEmotes: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       replyComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       updateComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
@@ -41,6 +42,7 @@ describe("Community page", () => {
   afterEach(() => {
     cleanup();
     localStorage.removeItem("ruitzo-community-7tv-sets");
+    localStorage.removeItem("ruitzo-community-recent-emotes");
     localStorage.removeItem("ruitzo-community-comment-mode");
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
@@ -137,6 +139,20 @@ describe("Community page", () => {
     expect(screen.getByTitle("Emote 7TV: KEKW")).toBeTruthy();
   });
 
+  it("guarda los emotes usados y los muestra en la pestaña Recientes", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    render(<Community />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Emotes" }));
+    fireEvent.click(screen.getByRole("tab", { name: "7TV" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insertar emote KEKW" }));
+    expect(JSON.parse(localStorage.getItem("ruitzo-community-recent-emotes") ?? "[]")[0]).toMatchObject({ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp" });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Recientes" }));
+    expect(screen.getByRole("button", { name: "Insertar emote KEKW" })).toBeTruthy();
+    expect(screen.getByText("KEKW")).toBeTruthy();
+  });
+
   it("allows adding and removing a public 7TV emote set by ID or link", () => {
     render(<Community />);
     const setId = "01FDSMJ8MG0005Y8ZGBVC26NJ6";
@@ -156,6 +172,9 @@ describe("Community page", () => {
 
     expect(screen.getByRole("button", { name: "Twitch" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Kick" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "BTTV · Twitch" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "FFZ · Twitch" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "FFZ · Kick" })).toBeTruthy();
   });
 
   it("mantiene únicamente los comentarios propios y permite ordenar el feed", () => {

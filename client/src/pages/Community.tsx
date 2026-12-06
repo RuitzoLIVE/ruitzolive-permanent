@@ -44,10 +44,23 @@ type CommunityComment = {
 type SevenTvEmote = { name: string; url: string; animated: boolean; provider?: "7tv" | "bttv" | "ffz" };
 
 const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "✨", "🤣", "😎", "🙏", "🎉"] as const;
+const RECENT_EMOTES_STORAGE_KEY = "ruitzo-community-recent-emotes";
+const MAX_RECENT_EMOTES = 24;
+
+function readRecentEmotes(): SevenTvEmote[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(RECENT_EMOTES_STORAGE_KEY) ?? "[]");
+    if (!Array.isArray(stored)) return [];
+    return stored.filter((emote): emote is SevenTvEmote => Boolean(emote && typeof emote.name === "string" && typeof emote.url === "string" && typeof emote.animated === "boolean" && (emote.provider === undefined || emote.provider === "7tv" || emote.provider === "bttv" || emote.provider === "ffz"))).slice(0, MAX_RECENT_EMOTES);
+  } catch {
+    return [];
+  }
+}
 
 function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: string; value: string; onChange: (value: string) => void; sevenTvEmotes: SevenTvEmote[] }) {
-  const [open, setOpen] = useState<"emoji" | "7tv" | "bttv" | "ffz" | null>(null);
+  const [open, setOpen] = useState<"emoji" | "recent" | "7tv" | "bttv" | "ffz" | null>(null);
   const [emoteSearch, setEmoteSearch] = useState("");
+  const [recentEmotes, setRecentEmotes] = useState<SevenTvEmote[]>(readRecentEmotes);
 
   const insertAtCursor = (text: string) => {
     const field = document.getElementById(fieldId) as HTMLTextAreaElement | null;
@@ -61,9 +74,17 @@ function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: s
     });
   };
 
-  const selectProvider = (provider: "7tv" | "bttv" | "ffz") => { setOpen(provider); setEmoteSearch(""); };
+  const selectProvider = (provider: "recent" | "7tv" | "bttv" | "ffz") => { setOpen(provider); setEmoteSearch(""); };
   const activeProvider = open === "7tv" || open === "bttv" || open === "ffz" ? open : null;
-  const visibleEmotes = activeProvider ? sevenTvEmotes.filter(emote => (activeProvider === "7tv" ? !emote.provider || emote.provider === "7tv" : emote.provider === activeProvider) && emote.name.toLowerCase().includes(emoteSearch.trim().toLowerCase())) : [];
+  const visibleEmotes = open === "recent" ? recentEmotes.filter(emote => emote.name.toLowerCase().includes(emoteSearch.trim().toLowerCase())) : activeProvider ? sevenTvEmotes.filter(emote => (activeProvider === "7tv" ? !emote.provider || emote.provider === "7tv" : emote.provider === activeProvider) && emote.name.toLowerCase().includes(emoteSearch.trim().toLowerCase())) : [];
+  const rememberEmote = (emote: SevenTvEmote) => {
+    setRecentEmotes(current => {
+      const next = [emote, ...current.filter(recent => `${recent.provider ?? "7tv"}:${recent.name}` !== `${emote.provider ?? "7tv"}:${emote.name}`)].slice(0, MAX_RECENT_EMOTES);
+      localStorage.setItem(RECENT_EMOTES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+  const insertEmote = (emote: SevenTvEmote) => { insertAtCursor(`:${emote.name}:`); rememberEmote(emote); };
 
   return <div className="community-composer-tools">
     <div className="community-composer-tools__buttons">
@@ -71,7 +92,7 @@ function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: s
       <button type="button" aria-expanded={open !== null && open !== "emoji"} onClick={() => setOpen(open && open !== "emoji" ? null : "7tv")} disabled={sevenTvEmotes.length === 0}>Emotes</button>
     </div>
     {open === "emoji" && <div className="community-composer-tools__panel" aria-label="Emojis disponibles">{QUICK_EMOJIS.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => insertAtCursor(emoji)}>{emoji}</button>)}</div>}
-    {open && open !== "emoji" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label={`Emotes disponibles de ${open === "7tv" ? "7TV" : open === "bttv" ? "BetterTTV" : "FrankerFaceZ"}`}><div className="community-emote-provider-tabs" role="tablist" aria-label="Proveedor de emotes">{([{ id: "7tv", name: "7TV", logo: "https://7tv.app/favicon.ico" }, { id: "bttv", name: "BetterTTV", logo: "https://betterttv.com/favicon.ico" }, { id: "ffz", name: "FrankerFaceZ", logo: "https://www.frankerfacez.com/favicon.ico" }] as const).map(provider => <button key={provider.id} type="button" role="tab" aria-selected={open === provider.id} className={open === provider.id ? "is-active" : ""} onClick={() => selectProvider(provider.id)}><img src={provider.logo} alt="" /> <span>{provider.name}</span></button>)}</div><label className="community-emote-search"><span className="sr-only">Buscar emotes por nombre</span><input type="search" value={emoteSearch} onChange={event => setEmoteSearch(event.target.value)} placeholder="Buscar por nombre…" /></label><div className="community-emote-provider-list">{visibleEmotes.length ? visibleEmotes.map(emote => <button key={`${emote.provider ?? "7tv"}-${emote.name}`} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>) : <p className="community-emote-empty">No hay emotes que coincidan.</p>}</div></div>}
+    {open && open !== "emoji" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label={`Emotes disponibles de ${open === "recent" ? "uso reciente" : open === "7tv" ? "7TV" : open === "bttv" ? "BetterTTV" : "FrankerFaceZ"}`}><div className="community-emote-provider-tabs" role="tablist" aria-label="Proveedor de emotes"><button key="recent" type="button" role="tab" aria-selected={open === "recent"} className={open === "recent" ? "is-active" : ""} onClick={() => selectProvider("recent")}><span aria-hidden="true">◷</span><span>Recientes</span></button>{([{ id: "7tv", name: "7TV", logo: "https://7tv.app/favicon.ico" }, { id: "bttv", name: "BetterTTV", logo: "https://betterttv.com/favicon.ico" }, { id: "ffz", name: "FrankerFaceZ", logo: "https://www.frankerfacez.com/favicon.ico" }] as const).map(provider => <button key={provider.id} type="button" role="tab" aria-selected={open === provider.id} className={open === provider.id ? "is-active" : ""} onClick={() => selectProvider(provider.id)}><img src={provider.logo} alt="" /> <span>{provider.name}</span></button>)}</div><label className="community-emote-search"><span className="sr-only">Buscar emotes por nombre</span><input type="search" value={emoteSearch} onChange={event => setEmoteSearch(event.target.value)} placeholder="Buscar por nombre…" /></label><div className="community-emote-provider-list">{visibleEmotes.length ? visibleEmotes.map(emote => <button key={`${emote.provider ?? "7tv"}-${emote.name}`} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertEmote(emote)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>) : <p className="community-emote-empty">{open === "recent" ? "Todavía no has usado emotes." : "No hay emotes que coincidan."}</p>}</div></div>}
   </div>;
 }
 
@@ -82,7 +103,7 @@ function extractSevenTvSetId(value: string) {
   return /^[0-9A-Z]{20,30}$/.test(id) ? id : null;
 }
 
-function SevenTvSetManager({ setIds, onChange, bttvChannelId, onBttvChannelChange, ffzChannel, onFfzChannelChange, linkedProviders, onImport, importingProvider }: { setIds: string[]; onChange: (ids: string[]) => void; bttvChannelId: string; onBttvChannelChange: (value: string) => void; ffzChannel: string; onFfzChannelChange: (value: string) => void; linkedProviders: string[]; onImport: (provider: "twitch" | "kick") => void; importingProvider: string | null }) {
+function SevenTvSetManager({ setIds, onChange, bttvChannelId, onBttvChannelChange, ffzChannel, onFfzChannelChange, linkedProviders, onImport, importingProvider, onImportChannel, importingChannel }: { setIds: string[]; onChange: (ids: string[]) => void; bttvChannelId: string; onBttvChannelChange: (value: string) => void; ffzChannel: string; onFfzChannelChange: (value: string) => void; linkedProviders: string[]; onImport: (provider: "twitch" | "kick") => void; importingProvider: string | null; onImportChannel: (provider: "twitch" | "kick", catalog: "bttv" | "ffz") => void; importingChannel: string | null }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
 
@@ -100,7 +121,7 @@ function SevenTvSetManager({ setIds, onChange, bttvChannelId, onBttvChannelChang
     <div><strong>Fuentes personalizadas de emotes</strong><p>Añade conjuntos 7TV o carga los emotes de un canal específico. BTTV usa el ID numérico de Twitch; FFZ usa el nombre del canal.</p></div>
     <div className="community-7tv-sets__add"><label className="sr-only" htmlFor="community-7tv-set">ID o enlace del conjunto 7TV</label><input id="community-7tv-set" value={value} onChange={event => { setValue(event.target.value); setError(""); }} placeholder="ID o enlace de 7TV" /><button type="button" onClick={addSet}>Añadir</button></div>
     <div className="community-channel-emote-fields"><label><span>BetterTTV — ID de Twitch</span><input value={bttvChannelId} onChange={event => onBttvChannelChange(event.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Ej. 123456789" /></label><label><span>FrankerFaceZ — canal</span><input value={ffzChannel} onChange={event => onFfzChannelChange(event.target.value.replace(/^@/, ""))} placeholder="Ej. ruitzolive" /></label></div>
-    {linkedProviders.length > 0 && <div className="community-7tv-sets__imports"><span>Importar desde</span>{(["twitch", "kick"] as const).filter(provider => linkedProviders.includes(provider)).map(provider => <button key={provider} type="button" onClick={() => onImport(provider)} disabled={importingProvider !== null}>{importingProvider === provider ? "Importando…" : provider === "twitch" ? "Twitch" : "Kick"}</button>)}</div>}
+    {linkedProviders.length > 0 && <div className="community-7tv-sets__imports"><span>Importar conjunto 7TV desde</span>{(["twitch", "kick"] as const).filter(provider => linkedProviders.includes(provider)).map(provider => <button key={`7tv-${provider}`} type="button" onClick={() => onImport(provider)} disabled={importingProvider !== null || importingChannel !== null}>{importingProvider === provider ? "Importando…" : provider === "twitch" ? "Twitch" : "Kick"}</button>)}<span>Canales BTTV / FFZ desde</span>{linkedProviders.includes("twitch") && <><button type="button" onClick={() => onImportChannel("twitch", "bttv")} disabled={importingProvider !== null || importingChannel !== null}>{importingChannel === "twitch-bttv" ? "Importando…" : "BTTV · Twitch"}</button><button type="button" onClick={() => onImportChannel("twitch", "ffz")} disabled={importingProvider !== null || importingChannel !== null}>{importingChannel === "twitch-ffz" ? "Importando…" : "FFZ · Twitch"}</button></>}{linkedProviders.includes("kick") && <button type="button" onClick={() => onImportChannel("kick", "ffz")} disabled={importingProvider !== null || importingChannel !== null}>{importingChannel === "kick-ffz" ? "Importando…" : "FFZ · Kick"}</button>}</div>}
     {error && <p className="community-7tv-sets__error" role="alert">{error}</p>}
     {setIds.length > 0 && <ul>{setIds.map(id => <li key={id}><code>{id}</code><button type="button" aria-label={`Quitar conjunto ${id}`} onClick={() => onChange(setIds.filter(current => current !== id))}><X size={13} /> Quitar</button></li>)}</ul>}
   </div>;
@@ -119,6 +140,7 @@ export default function Community() {
   const [ffzChannel, setFfzChannel] = useState(() => localStorage.getItem("ruitzo-community-ffz-channel") ?? "");
   const identities = trpc.auth.identities.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const [importingProvider, setImportingProvider] = useState<string | null>(null);
+  const [importingChannel, setImportingChannel] = useState<string | null>(null);
   const importSevenTvSet = trpc.community.importSevenTvSet.useMutation({
     onMutate: ({ provider }) => setImportingProvider(provider),
     onSuccess: result => {
@@ -127,6 +149,16 @@ export default function Community() {
       setFeedback({ type: "success", text: `Conjunto 7TV${result.setName ? ` «${result.setName}»` : ""} importado.` });
     },
     onError: error => { setImportingProvider(null); setFeedback({ type: "error", text: error.message || "No se pudo importar el conjunto 7TV." }); },
+  });
+  const importChannelEmotes = trpc.community.importChannelEmotes.useMutation({
+    onMutate: ({ provider, catalog }) => setImportingChannel(`${provider}-${catalog}`),
+    onSuccess: result => {
+      if (result.catalog === "bttv" && result.bttvChannelId) setBttvChannelId(result.bttvChannelId);
+      if (result.catalog === "ffz" && result.ffzChannel) setFfzChannel(result.ffzChannel);
+      setImportingChannel(null);
+      setFeedback({ type: "success", text: `${result.catalog === "bttv" ? "BTTV" : "FFZ"} importado desde ${result.sourceProvider === "twitch" ? "Twitch" : "Kick"}.` });
+    },
+    onError: error => { setImportingChannel(null); setFeedback({ type: "error", text: error.message || "No se pudieron importar los emotes del canal." }); },
   });
   const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds, bttvChannelId: bttvChannelId || undefined, ffzChannel: ffzChannel || undefined });
   const emoteCatalog = sevenTvEmotes.data ?? [];
@@ -177,6 +209,7 @@ export default function Community() {
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const importProviderSet = (provider: "twitch" | "kick") => importSevenTvSet.mutate({ provider });
+  const importProviderChannel = (provider: "twitch" | "kick", catalog: "bttv" | "ffz") => importChannelEmotes.mutate({ provider, catalog });
 
   useEffect(() => {
     document.title = "Comunidad — RuitzoLIVE";
@@ -361,7 +394,7 @@ export default function Community() {
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
             <p>Tu comentario se publica con el nombre y avatar de tu perfil activo. No se permiten HTML ni scripts: el texto se muestra como texto plano.</p>
-            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} bttvChannelId={bttvChannelId} onBttvChannelChange={setBttvChannelId} ffzChannel={ffzChannel} onFfzChannelChange={setFfzChannel} linkedProviders={(identities.data ?? []).map(identity => identity.provider)} onImport={importProviderSet} importingProvider={importingProvider} />
+            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} bttvChannelId={bttvChannelId} onBttvChannelChange={setBttvChannelId} ffzChannel={ffzChannel} onFfzChannelChange={setFfzChannel} linkedProviders={(identities.data ?? []).map(identity => identity.provider)} onImport={importProviderSet} importingProvider={importingProvider} onImportChannel={importProviderChannel} importingChannel={importingChannel} />
           </div>
           {authLoading ? <div className="community-state" role="status">Comprobando tu sesión…</div> : isAuthenticated ? (
             <form className="community-form" onSubmit={submitComment}>
