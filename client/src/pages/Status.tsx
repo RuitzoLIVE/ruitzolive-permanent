@@ -31,10 +31,9 @@ export const publicPages: readonly SitePage[] = [
 ] as const;
 
 export const siteNews = [
+  { title: "Acceso público con Kick", description: "Kick ya está disponible para iniciar sesión y vincularse a una cuenta existente. El acceso usa la autorización oficial, solicita únicamente user:read y protege el intercambio con PKCE; no se piden permisos de chat, moderación ni retransmisión." },
   { title: "Blog público de Blogger", description: "Se añadió una página exclusiva para las publicaciones públicas de RuitzoLIVE en Blogger, conservando el enlace original de cada entrada y un feed Atom compatible." },
   { title: "Registro público de Spotify", description: "Playlist by Ruitzo conserva el perfil exacto y registra únicamente playlists marcadas como públicas. Si Spotify falla temporalmente, usa el último registro público verificado sin mezclar datos privados o colaborativos." },
-  { title: "Avisos de Discord renovados", description: "Los avisos del sitio en Discord muestran un icono según el tipo de problema, textos más cortos y una mención a @ruitzolive para que la notificación llegue al momento." },
-  { title: "Avisos Discord estructurados", description: "Las alertas de Discord se separan en problemas, novedades y correcciones, con información fácil de leer." },
   { title: "Avatar Discord con decoración oficial", description: "La cuenta puede actualizar su foto desde Discord mediante una reautorización explícita. Si Discord entrega una decoración oficial verificable, se muestra junto al avatar; si no, se conserva la foto estándar." },
   { title: "Cuentas vinculadas más claras", description: "La configuración de cuenta ahora señala con texto e icono cuando Google, Discord o Twitch ya están vinculados, sin modificar las acciones para vincular o desvincular." },
   { title: "Acceso con Twitch", description: "Twitch se integra junto con Google y Discord como método público de inicio de sesión y vinculación de cuenta." },
@@ -43,7 +42,6 @@ export const siteNews = [
 ] as const;
 
 export const siteResolved = [
-  { title: "Entrega de avisos operativos", description: "Las actualizaciones publicadas se registran de forma idempotente y se revisan mediante una tarea programada, sin depender de un temporizador residente ni interrumpir el sitio si Discord falla." },
   { title: "Visitas sin inflación", description: "El contador fue reiniciado para comenzar un registro limpio; desde esta corrección, una recarga o repetición no se suma como una visita nueva." },
   { title: "Páginas y navegación consolidadas", description: "Archivo, Listening, Media, Redes, Estado, Cuenta y las páginas legales cuentan con rutas definidas, navegación de salida y adaptación para teléfonos." },
   { title: "Footer más conectado", description: "Se conservaron los accesos sociales, se destacó guns.lol y se mantuvo el contador retro en formato compacto." },
@@ -88,9 +86,9 @@ export type StatusReportItem = {
 };
 
 export const statusReportItems: readonly StatusReportItem[] = [
+  { id: "kick-auth", title: "Acceso y vinculación con Kick", description: "Kick está disponible como método público de inicio de sesión y como proveedor vinculable. Usa el flujo oficial con PKCE, solicita únicamente user:read, conserva el avatar disponible y rechaza identidades que ya pertenezcan a otra cuenta.", category: "accounts", state: "available" },
   { id: "blogger-archive", title: "Blog y feed Atom de Blogger", description: "La ruta /blog muestra únicamente publicaciones públicas del feed oficial de Blogger. /feeds/posts/default y /atom.xml mantienen compatibilidad con lectores Atom antiguos.", category: "media", state: "available" },
   { id: "spotify-playlists", title: "Playlists públicas de Spotify", description: "La página conserva el perfil objetivo y registra exclusivamente playlists con public=true. El catálogo se pagina y guarda un respaldo público verificado para degradaciones temporales de Spotify; no se muestran datos privados ni colaborativos.", category: "media", state: "limited" },
-  { id: "discord-alert-automation", title: "Alertas Discord estructuradas", description: "Problemas, novedades y correcciones llegan a Discord con su propio icono y una mención a @ruitzolive. Cada novedad se anuncia una sola vez, aunque el sitio se reinicie.", category: "reliability", state: "available" },
   { id: "responsive-navigation", title: "Navegación responsive", description: "El menú móvil, los objetivos táctiles, la búsqueda y la jerarquía del hero se ajustaron para teléfonos sin cortes ni desplazamiento horizontal.", category: "structure", state: "resolved" },
   { id: "routes-and-footer", title: "Rutas y footer consolidados", description: "Las rutas públicas, los textos legales, el footer global, los enlaces sociales y el contador retro quedaron integrados con salidas claras desde cada sección.", category: "structure", state: "available" },
   { id: "status-observability", title: "Estado y mapa de rutas", description: "La página Estado comprueba componentes y rutas públicas, conserva un historial de incidencias y muestra el resultado sin exponer datos de cuentas.", category: "reliability", state: "available" },
