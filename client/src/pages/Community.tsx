@@ -47,6 +47,7 @@ const QUICK_EMOJIS = ["😀", "😂", "😍", "🔥", "👏", "💚", "👀", "�
 
 function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: string; value: string; onChange: (value: string) => void; sevenTvEmotes: SevenTvEmote[] }) {
   const [open, setOpen] = useState<"emoji" | "7tv" | "bttv" | "ffz" | null>(null);
+  const [emoteSearch, setEmoteSearch] = useState("");
 
   const insertAtCursor = (text: string) => {
     const field = document.getElementById(fieldId) as HTMLTextAreaElement | null;
@@ -60,13 +61,17 @@ function ComposerTools({ fieldId, value, onChange, sevenTvEmotes }: { fieldId: s
     });
   };
 
+  const selectProvider = (provider: "7tv" | "bttv" | "ffz") => { setOpen(provider); setEmoteSearch(""); };
+  const activeProvider = open === "7tv" || open === "bttv" || open === "ffz" ? open : null;
+  const visibleEmotes = activeProvider ? sevenTvEmotes.filter(emote => (activeProvider === "7tv" ? !emote.provider || emote.provider === "7tv" : emote.provider === activeProvider) && emote.name.toLowerCase().includes(emoteSearch.trim().toLowerCase())) : [];
+
   return <div className="community-composer-tools">
     <div className="community-composer-tools__buttons">
       <button type="button" aria-expanded={open === "emoji"} onClick={() => setOpen(open === "emoji" ? null : "emoji")}>😀 Emojis</button>
       <button type="button" aria-expanded={open !== null && open !== "emoji"} onClick={() => setOpen(open && open !== "emoji" ? null : "7tv")} disabled={sevenTvEmotes.length === 0}>Emotes</button>
     </div>
     {open === "emoji" && <div className="community-composer-tools__panel" aria-label="Emojis disponibles">{QUICK_EMOJIS.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => insertAtCursor(emoji)}>{emoji}</button>)}</div>}
-    {open && open !== "emoji" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label={`Emotes disponibles de ${open === "7tv" ? "7TV" : open === "bttv" ? "BetterTTV" : "FrankerFaceZ"}`}><div className="community-emote-provider-tabs" role="tablist" aria-label="Proveedor de emotes">{([{ id: "7tv", name: "7TV", logo: "https://7tv.app/favicon.ico" }, { id: "bttv", name: "BetterTTV", logo: "https://betterttv.com/favicon.ico" }, { id: "ffz", name: "FrankerFaceZ", logo: "https://www.frankerfacez.com/favicon.ico" }] as const).map(provider => <button key={provider.id} type="button" role="tab" aria-selected={open === provider.id} className={open === provider.id ? "is-active" : ""} onClick={() => setOpen(provider.id)}><img src={provider.logo} alt="" /> <span>{provider.name}</span></button>)}</div><div className="community-emote-provider-list">{sevenTvEmotes.filter(emote => open === "7tv" ? !emote.provider || emote.provider === "7tv" : emote.provider === open).map(emote => <button key={`${emote.provider ?? "7tv"}-${emote.name}`} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>)}</div></div>}
+    {open && open !== "emoji" && <div className="community-composer-tools__panel community-composer-tools__panel--7tv" aria-label={`Emotes disponibles de ${open === "7tv" ? "7TV" : open === "bttv" ? "BetterTTV" : "FrankerFaceZ"}`}><div className="community-emote-provider-tabs" role="tablist" aria-label="Proveedor de emotes">{([{ id: "7tv", name: "7TV", logo: "https://7tv.app/favicon.ico" }, { id: "bttv", name: "BetterTTV", logo: "https://betterttv.com/favicon.ico" }, { id: "ffz", name: "FrankerFaceZ", logo: "https://www.frankerfacez.com/favicon.ico" }] as const).map(provider => <button key={provider.id} type="button" role="tab" aria-selected={open === provider.id} className={open === provider.id ? "is-active" : ""} onClick={() => selectProvider(provider.id)}><img src={provider.logo} alt="" /> <span>{provider.name}</span></button>)}</div><label className="community-emote-search"><span className="sr-only">Buscar emotes por nombre</span><input type="search" value={emoteSearch} onChange={event => setEmoteSearch(event.target.value)} placeholder="Buscar por nombre…" /></label><div className="community-emote-provider-list">{visibleEmotes.length ? visibleEmotes.map(emote => <button key={`${emote.provider ?? "7tv"}-${emote.name}`} type="button" title={`Insertar ${emote.name}`} aria-label={`Insertar emote ${emote.name}`} onClick={() => insertAtCursor(`:${emote.name}:`)}><img src={emote.url} alt={emote.name} /> <span>{emote.name}</span></button>) : <p className="community-emote-empty">No hay emotes que coincidan.</p>}</div></div>}
   </div>;
 }
 

@@ -1363,3 +1363,7 @@ button { cursor: pointer; }
 .community-channel-emote-fields input { min-width:0; padding:9px 10px; border:1px solid #b6b2a8; background:var(--paper); color:var(--ink); font:inherit; font-size:.78rem; }
 .community-channel-emote-fields input:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
 @media (max-width:600px) { .community-channel-emote-fields { grid-template-columns:1fr; } }
+.community-emote-search { display:block; width:100%; margin:2px 0 4px; }
+.community-emote-search input { width:100%; min-width:0; padding:8px 10px; border:1px solid #b6b2a8; background:var(--surface-light); color:var(--ink); font:inherit; font-size:.78rem; }
+.community-emote-search input:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+.community-emote-empty { width:100%; margin:8px 2px; color:#77746d; font-size:.78rem; }
