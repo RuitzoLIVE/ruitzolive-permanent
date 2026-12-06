@@ -11,7 +11,7 @@ import { getSpotifyPlaylists } from "./spotifyPlaylists";
 import { sdk } from "./_core/sdk";
 import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./providerHealth";
 import { getBloggerPosts } from "./bloggerFeed";
-import { getSevenTvEmotes } from "./sevenTv";
+import { getSevenTvEmotes, getSevenTvSetForPlatform } from "./sevenTv";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -302,6 +302,13 @@ const spotifyRouter = router({
 const communityRouter = router({
   comments: publicProcedure.query(({ ctx }) => getCommunityComments(ctx.user?.openId)),
   sevenTvEmotes: publicProcedure.input(z.object({ setIds: z.array(z.string().regex(/^[0-9A-Z]{20,30}$/)).max(5).default([]) }).default({ setIds: [] })).query(({ input }) => getSevenTvEmotes(input.setIds)),
+  importSevenTvSet: protectedProcedure.input(z.object({ provider: z.enum(["twitch", "kick"]) })).mutation(async ({ ctx, input }) => {
+    const identity = (await getAccountIdentities(ctx.user.openId)).find(item => item.provider === input.provider);
+    if (!identity) throw new Error(`NO_LINKED_${input.provider.toUpperCase()}`);
+    const imported = await getSevenTvSetForPlatform(input.provider, identity.providerAccountId);
+    if (!imported) throw new Error("SEVENTV_SET_NOT_FOUND");
+    return { provider: input.provider, ...imported };
+  }),
   addComment: protectedProcedure
     .input(z.object({ body: z.string().trim().min(1, "Escribe un comentario.").max(1000, "El comentario no puede superar 1000 caracteres."), parentId: z.number().int().positive().optional() }))
     .mutation(async ({ ctx, input }) => {

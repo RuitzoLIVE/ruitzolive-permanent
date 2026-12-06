@@ -61,7 +61,7 @@ function extractSevenTvSetId(value: string) {
   return /^[0-9A-Z]{20,30}$/.test(id) ? id : null;
 }
 
-function SevenTvSetManager({ setIds, onChange }: { setIds: string[]; onChange: (ids: string[]) => void }) {
+function SevenTvSetManager({ setIds, onChange, linkedProviders, onImport, importingProvider }: { setIds: string[]; onChange: (ids: string[]) => void; linkedProviders: string[]; onImport: (provider: "twitch" | "kick") => void; importingProvider: string | null }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
 
@@ -76,8 +76,9 @@ function SevenTvSetManager({ setIds, onChange }: { setIds: string[]; onChange: (
   };
 
   return <div className="community-7tv-sets">
-    <div><strong>Mis conjuntos 7TV</strong><p>Añade el ID o enlace de un conjunto público para usar sus emotes.</p></div>
+    <div><strong>Mis conjuntos 7TV</strong><p>Añade el ID o enlace de un conjunto público para usar sus emotes. También puedes importar el conjunto asociado a una cuenta vinculada.</p></div>
     <div className="community-7tv-sets__add"><label className="sr-only" htmlFor="community-7tv-set">ID o enlace del conjunto 7TV</label><input id="community-7tv-set" value={value} onChange={event => { setValue(event.target.value); setError(""); }} placeholder="ID o enlace de 7TV" /><button type="button" onClick={addSet}>Añadir</button></div>
+    {linkedProviders.length > 0 && <div className="community-7tv-sets__imports"><span>Importar desde</span>{(["twitch", "kick"] as const).filter(provider => linkedProviders.includes(provider)).map(provider => <button key={provider} type="button" onClick={() => onImport(provider)} disabled={importingProvider !== null}>{importingProvider === provider ? "Importando…" : provider === "twitch" ? "Twitch" : "Kick"}</button>)}</div>}
     {error && <p className="community-7tv-sets__error" role="alert">{error}</p>}
     {setIds.length > 0 && <ul>{setIds.map(id => <li key={id}><code>{id}</code><button type="button" aria-label={`Quitar conjunto ${id}`} onClick={() => onChange(setIds.filter(current => current !== id))}><X size={13} /> Quitar</button></li>)}</ul>}
   </div>;
@@ -89,6 +90,17 @@ export default function Community() {
   const [customSevenTvSetIds, setCustomSevenTvSetIds] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("ruitzo-community-7tv-sets") ?? "[]").filter((id: unknown): id is string => typeof id === "string"); }
     catch { return []; }
+  });
+  const identities = trpc.auth.identities.useQuery(undefined, { enabled: isAuthenticated, retry: false });
+  const [importingProvider, setImportingProvider] = useState<string | null>(null);
+  const importSevenTvSet = trpc.community.importSevenTvSet.useMutation({
+    onMutate: ({ provider }) => setImportingProvider(provider),
+    onSuccess: result => {
+      setCustomSevenTvSetIds(current => current.includes(result.setId) ? current : [...current, result.setId].slice(-5));
+      setImportingProvider(null);
+      setFeedback({ type: "success", text: `Conjunto 7TV${result.setName ? ` «${result.setName}»` : ""} importado.` });
+    },
+    onError: error => { setImportingProvider(null); setFeedback({ type: "error", text: error.message || "No se pudo importar el conjunto 7TV." }); },
   });
   const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds });
   const emoteCatalog = sevenTvEmotes.data ?? [];
@@ -134,6 +146,8 @@ export default function Community() {
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [collapsedThreadIds, setCollapsedThreadIds] = useState<Set<number>>(() => new Set());
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const importProviderSet = (provider: "twitch" | "kick") => importSevenTvSet.mutate({ provider });
 
   useEffect(() => {
     document.title = "Comunidad — RuitzoLIVE";
@@ -300,7 +314,7 @@ export default function Community() {
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
             <p>Tu comentario se publica con el nombre y avatar de tu perfil activo. No se permiten HTML ni scripts: el texto se muestra como texto plano.</p>
-            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} />
+            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} linkedProviders={(identities.data ?? []).map(identity => identity.provider)} onImport={importProviderSet} importingProvider={importingProvider} />
           </div>
           {authLoading ? <div className="community-state" role="status">Comprobando tu sesión…</div> : isAuthenticated ? (
             <form className="community-form" onSubmit={submitComment}>

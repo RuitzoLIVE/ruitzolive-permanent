@@ -8,6 +8,7 @@ vi.mock("@/const", () => ({ startLogin: vi.fn() }));
 const communityState = vi.hoisted(() => ({
   auth: { user: null as unknown, loading: false, isAuthenticated: false },
   comments: [] as Array<any>,
+  identities: [] as Array<any>,
 }));
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => communityState.auth,
@@ -19,11 +20,13 @@ vi.mock("@/lib/trpc", () => ({
     community: {
       comments: { useQuery: () => ({ data: communityState.comments, isLoading: false, isError: false }) },
       sevenTvEmotes: { useQuery: () => ({ data: [{ name: "KEKW", url: "https://cdn.7tv.app/emote/example/2x.webp", animated: false }], isLoading: false, isError: false }) },
+      importSevenTvSet: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       addComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       replyComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       updateComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       deleteComment: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
+    auth: { identities: { useQuery: () => ({ data: communityState.identities, isLoading: false }) } },
   },
 }));
 
@@ -35,6 +38,7 @@ describe("Community page", () => {
     localStorage.removeItem("ruitzo-community-7tv-sets");
     communityState.auth = { user: null, loading: false, isAuthenticated: false };
     communityState.comments = [];
+    communityState.identities = [];
   });
 
   it("renders a public conversation and asks visitors to authenticate before commenting", () => {
@@ -137,5 +141,14 @@ describe("Community page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: `Quitar conjunto ${setId}` }));
     expect(screen.queryByText(setId)).toBeNull();
+  });
+
+  it("shows automatic import options for linked Twitch and Kick accounts", () => {
+    communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
+    communityState.identities = [{ provider: "twitch" }, { provider: "kick" }];
+    render(<Community />);
+
+    expect(screen.getByRole("button", { name: "Twitch" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Kick" })).toBeTruthy();
   });
 });
