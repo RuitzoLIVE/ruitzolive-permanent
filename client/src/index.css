@@ -1358,3 +1358,8 @@ button { cursor: pointer; }
 .community-emote-provider-tabs button:hover, .community-emote-provider-tabs button:focus-visible, .community-emote-provider-tabs button.is-active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
 .community-emote-provider-tabs img { width:18px; height:18px; object-fit:contain; }
 .community-emote-provider-list { display:flex; flex-wrap:wrap; gap:5px; width:100%; }
+.community-channel-emote-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.community-channel-emote-fields label { display:grid; gap:5px; color:#77746d; font-size:.72rem; }
+.community-channel-emote-fields input { min-width:0; padding:9px 10px; border:1px solid #b6b2a8; background:var(--paper); color:var(--ink); font:inherit; font-size:.78rem; }
+.community-channel-emote-fields input:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+@media (max-width:600px) { .community-channel-emote-fields { grid-template-columns:1fr; } }

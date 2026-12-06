@@ -308,7 +308,7 @@ const communityRouter = router({
   report: protectedProcedure.input(z.object({ commentId: z.number().int().positive(), reason: z.enum(["spam", "harassment", "hate", "sexual", "copyright", "other"]), details: z.string().trim().max(1000).optional() })).mutation(({ ctx, input }) => createCommunityReport({ ...input, reporterOpenId: ctx.user.openId })),
   myReports: protectedProcedure.query(({ ctx }) => getCommunityReports(ctx.user.openId)),
   profile: publicProcedure.input(z.object({ userId: z.string().trim().min(1).max(191) })).query(({ input }) => getPublicCommunityProfile(input.userId)),
-  sevenTvEmotes: publicProcedure.input(z.object({ setIds: z.array(z.string().regex(/^[0-9A-Z]{20,30}$/)).max(5).default([]) }).default({ setIds: [] })).query(({ input }) => getSevenTvEmotes(input.setIds)),
+  sevenTvEmotes: publicProcedure.input(z.object({ setIds: z.array(z.string().regex(/^[0-9A-Z]{20,30}$/)).max(5).default([]), bttvChannelId: z.string().trim().max(32).optional(), ffzChannel: z.string().trim().max(100).optional() }).default({ setIds: [] })).query(({ input }) => getSevenTvEmotes(input)),
   importSevenTvSet: protectedProcedure.input(z.object({ provider: z.enum(["twitch", "kick"]) })).mutation(async ({ ctx, input }) => {
     const identity = (await getAccountIdentities(ctx.user.openId)).find(item => item.provider === input.provider);
     if (!identity) throw new Error(`NO_LINKED_${input.provider.toUpperCase()}`);

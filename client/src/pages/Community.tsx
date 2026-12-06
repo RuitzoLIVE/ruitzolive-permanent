@@ -77,7 +77,7 @@ function extractSevenTvSetId(value: string) {
   return /^[0-9A-Z]{20,30}$/.test(id) ? id : null;
 }
 
-function SevenTvSetManager({ setIds, onChange, linkedProviders, onImport, importingProvider }: { setIds: string[]; onChange: (ids: string[]) => void; linkedProviders: string[]; onImport: (provider: "twitch" | "kick") => void; importingProvider: string | null }) {
+function SevenTvSetManager({ setIds, onChange, bttvChannelId, onBttvChannelChange, ffzChannel, onFfzChannelChange, linkedProviders, onImport, importingProvider }: { setIds: string[]; onChange: (ids: string[]) => void; bttvChannelId: string; onBttvChannelChange: (value: string) => void; ffzChannel: string; onFfzChannelChange: (value: string) => void; linkedProviders: string[]; onImport: (provider: "twitch" | "kick") => void; importingProvider: string | null }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
 
@@ -92,8 +92,9 @@ function SevenTvSetManager({ setIds, onChange, linkedProviders, onImport, import
   };
 
   return <div className="community-7tv-sets">
-    <div><strong>Mis conjuntos 7TV</strong><p>Añade el ID o enlace de un conjunto público para usar sus emotes. También puedes importar el conjunto asociado a una cuenta vinculada.</p></div>
+    <div><strong>Fuentes personalizadas de emotes</strong><p>Añade conjuntos 7TV o carga los emotes de un canal específico. BTTV usa el ID numérico de Twitch; FFZ usa el nombre del canal.</p></div>
     <div className="community-7tv-sets__add"><label className="sr-only" htmlFor="community-7tv-set">ID o enlace del conjunto 7TV</label><input id="community-7tv-set" value={value} onChange={event => { setValue(event.target.value); setError(""); }} placeholder="ID o enlace de 7TV" /><button type="button" onClick={addSet}>Añadir</button></div>
+    <div className="community-channel-emote-fields"><label><span>BetterTTV — ID de Twitch</span><input value={bttvChannelId} onChange={event => onBttvChannelChange(event.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Ej. 123456789" /></label><label><span>FrankerFaceZ — canal</span><input value={ffzChannel} onChange={event => onFfzChannelChange(event.target.value.replace(/^@/, ""))} placeholder="Ej. ruitzolive" /></label></div>
     {linkedProviders.length > 0 && <div className="community-7tv-sets__imports"><span>Importar desde</span>{(["twitch", "kick"] as const).filter(provider => linkedProviders.includes(provider)).map(provider => <button key={provider} type="button" onClick={() => onImport(provider)} disabled={importingProvider !== null}>{importingProvider === provider ? "Importando…" : provider === "twitch" ? "Twitch" : "Kick"}</button>)}</div>}
     {error && <p className="community-7tv-sets__error" role="alert">{error}</p>}
     {setIds.length > 0 && <ul>{setIds.map(id => <li key={id}><code>{id}</code><button type="button" aria-label={`Quitar conjunto ${id}`} onClick={() => onChange(setIds.filter(current => current !== id))}><X size={13} /> Quitar</button></li>)}</ul>}
@@ -109,6 +110,8 @@ export default function Community() {
     try { return JSON.parse(localStorage.getItem("ruitzo-community-7tv-sets") ?? "[]").filter((id: unknown): id is string => typeof id === "string"); }
     catch { return []; }
   });
+  const [bttvChannelId, setBttvChannelId] = useState(() => localStorage.getItem("ruitzo-community-bttv-channel") ?? "");
+  const [ffzChannel, setFfzChannel] = useState(() => localStorage.getItem("ruitzo-community-ffz-channel") ?? "");
   const identities = trpc.auth.identities.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const [importingProvider, setImportingProvider] = useState<string | null>(null);
   const importSevenTvSet = trpc.community.importSevenTvSet.useMutation({
@@ -120,7 +123,7 @@ export default function Community() {
     },
     onError: error => { setImportingProvider(null); setFeedback({ type: "error", text: error.message || "No se pudo importar el conjunto 7TV." }); },
   });
-  const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds });
+  const sevenTvEmotes = trpc.community.sevenTvEmotes.useQuery({ setIds: customSevenTvSetIds, bttvChannelId: bttvChannelId || undefined, ffzChannel: ffzChannel || undefined });
   const emoteCatalog = sevenTvEmotes.data ?? [];
   const utils = trpc.useUtils();
   const reactComment = trpc.community.react.useMutation({ onSuccess: () => utils.community.comments.invalidate(), onError: error => setFeedback({ type: "error", text: error.message }) });
@@ -177,6 +180,8 @@ export default function Community() {
   useEffect(() => {
     localStorage.setItem("ruitzo-community-7tv-sets", JSON.stringify(customSevenTvSetIds));
   }, [customSevenTvSetIds]);
+  useEffect(() => { localStorage.setItem("ruitzo-community-bttv-channel", bttvChannelId); }, [bttvChannelId]);
+  useEffect(() => { localStorage.setItem("ruitzo-community-ffz-channel", ffzChannel); }, [ffzChannel]);
 
 
   const submitComment = (event: React.FormEvent<HTMLFormElement>) => {
@@ -351,7 +356,7 @@ export default function Community() {
             <p className="section-kicker"><span className="register-dot" /> PARTICIPA</p>
             <h2 id="community-compose-title">Deja tu marca.</h2>
             <p>Tu comentario se publica con el nombre y avatar de tu perfil activo. No se permiten HTML ni scripts: el texto se muestra como texto plano.</p>
-            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} linkedProviders={(identities.data ?? []).map(identity => identity.provider)} onImport={importProviderSet} importingProvider={importingProvider} />
+            <SevenTvSetManager setIds={customSevenTvSetIds} onChange={setCustomSevenTvSetIds} bttvChannelId={bttvChannelId} onBttvChannelChange={setBttvChannelId} ffzChannel={ffzChannel} onFfzChannelChange={setFfzChannel} linkedProviders={(identities.data ?? []).map(identity => identity.provider)} onImport={importProviderSet} importingProvider={importingProvider} />
           </div>
           {authLoading ? <div className="community-state" role="status">Comprobando tu sesión…</div> : isAuthenticated ? (
             <form className="community-form" onSubmit={submitComment}>
