@@ -38,6 +38,13 @@ describe("Home mobile navigation", () => {
     expect(screen.queryByText("CONTENIDO NUEVO")).toBeNull();
   });
 
+  it("muestra el botón del centro de notificaciones con una sesión activa", () => {
+    window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ signedIn: true }));
+    render(<ThemeProvider><Home /></ThemeProvider>);
+
+    expect(screen.getByRole("link", { name: "Abrir centro de notificaciones" }).getAttribute("href")).toBe("/notificaciones");
+  });
+
   it("updates the profile toggle immediately when the saved avatar and decoration change", () => {
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({
       avatarUrl: "https://gravatar.com/avatar/hash?v=1",

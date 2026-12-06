@@ -8,6 +8,7 @@ import AppearancePanel from "@/components/AppearancePanel";
 import AvatarWithDecoration from "@/components/AvatarWithDecoration";
 import {
   ArrowUpRight,
+  BellDot,
   Check,
   Copy,
   ExternalLink,
@@ -231,6 +232,7 @@ export default function Home() {
             <span>Ruitzo<span>LIVE</span></span>
           </a>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}><Menu size={20} /> Menú</button>
+          {sessionProfile?.signedIn && <div className="masthead__notifications"><Link className="notifications-toggle focus-ring" href="/notificaciones" aria-label="Abrir centro de notificaciones" title="Notificaciones"><BellDot size={19} aria-hidden="true" /></Link></div>}
           <Link className="profile-toggle focus-ring" href={sessionProfile?.signedIn ? "/cuenta" : "/login"} aria-label={sessionProfile?.signedIn ? "Abrir tu cuenta" : "Abrir inicio de sesión"}>{sessionProfile?.avatarUrl ? <AvatarWithDecoration className="profile-toggle__avatar" avatarUrl={sessionProfile.avatarUrl} decorationUrl={sessionProfile.avatarDecorationUrl} /> : <UserRound size={19} aria-hidden="true" />}</Link>
           <nav className={`masthead__nav ${menuOpen ? "is-open" : ""}`} aria-label="Navegación principal">
             {primaryNavLinks.map(({ label, href }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
