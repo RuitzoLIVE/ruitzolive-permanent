@@ -32,7 +32,8 @@ describe("Login interactions and accessible entry points", () => {
     expect(screen.getByRole("link", { name: /discord/i }).getAttribute("href")).toBe("/api/auth/discord/start");
     expect(screen.getByRole("link", { name: /twitch/i }).getAttribute("href")).toBe("/api/auth/twitch/start");
     expect(screen.getByRole("link", { name: /kick/i }).getAttribute("href")).toBe("/api/auth/kick/start");
-    expect(screen.getByRole("link", { name: /Cuenta de X/i }).getAttribute("href")).toBe("/api/auth/x/start");
+    expect(screen.getByRole("link", { name: /Cuenta de X/i }).getAttribute("href")).toBe("/api/auth/auth0/start");
+    expect(screen.getByRole("link", { name: /Cuenta de Spotify/i }).getAttribute("href")).toBe("/api/auth/auth0/start");
   });
 
   it("navigates through one profile entry to /login at desktop and mobile widths", async () => {

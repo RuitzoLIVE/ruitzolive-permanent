@@ -43,8 +43,7 @@ describe("Login page", () => {
     expect(html).toContain('href="/api/auth/google/start"');
     expect(html).toContain('href="/api/auth/discord/start"');
     expect(html).toContain('href="/api/auth/twitch/start"');
-    expect(html).toContain('href="/api/auth/x/start"');
-    expect(html).toContain('href="/api/auth/spotify/start?mode=login"');
+    expect(html).toContain('href="/api/auth/auth0/start"');
   });
 
   it("identifies Google and Twitch for their dedicated brand hover styles", () => {

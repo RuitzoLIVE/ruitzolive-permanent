@@ -1,7 +1,14 @@
-# Alcance de notificaciones de RuitzoLIVE
+# Notificaciones de RuitzoLIVE
 
-La entrega actual utiliza un **aviso editorial público de contenido nuevo** en la página principal. El aviso puede verlo cualquier visitante, tenga o no una sesión iniciada, toma como referencia la entrada más reciente del archivo y enlaza a su publicación original.
+La aplicación mantiene dos superficies de notificación:
 
-El cierre se conserva durante la sesión del navegador para evitar repetir el mismo aviso mientras la persona continúa navegando. El comportamiento es deliberadamente ligero y no crea una bandeja persistente ni perfiles de preferencias de notificación.
+- Un aviso editorial público en la página principal, basado en la entrada más reciente del archivo de Blogger. Puede verlo cualquier visitante y se puede cerrar durante la sesión del navegador.
+- El centro autenticado de `/notificaciones`, que permite consultar las notificaciones del usuario, abrir el destino correspondiente y marcar cada elemento individualmente como leído.
 
-Un centro persistente para usuarios autenticados, estados individuales de lectura, historial de avisos y sincronización entre dispositivos quedan fuera del alcance de esta entrega. Podrán añadirse en una fase posterior si se solicita expresamente y se define su modelo de datos, retención y controles de privacidad.
+El centro utiliza el sistema de usuarios y notificaciones persistentes del backend. Las operaciones que modifican el estado de lectura requieren una sesión autenticada; los visitantes no autenticados conservan únicamente el aviso editorial público.
+
+La documentación anterior que describía el centro persistente como "fuera de alcance" corresponde a una fase histórica y ya no debe usarse como referencia operativa. La fuente de verdad actual es la ruta `/notificaciones`, sus procedimientos tRPC y el esquema de `drizzle/`.
+
+## Fuera de alcance actual
+
+No se debe asumir que el sistema envía notificaciones por Discord ni que existe una sincronización entre dispositivos para avisos descartados del navegador. Cualquier automatización externa o nuevo canal de entrega requiere una decisión independiente, controles de privacidad y pruebas de deduplicación.

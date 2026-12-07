@@ -1,6 +1,6 @@
 # RuitzoLIVE — Plataforma web permanente
 
-Plataforma web de RuitzoLIVE para publicar y organizar artículos, reels, vídeos, música, enlaces de comunidad y contenido social en una experiencia responsive.
+Plataforma web de RuitzoLIVE para publicar y organizar entradas de blog, reels, vídeos, música, enlaces de comunidad y contenido social en una experiencia responsive.
 
 El proyecto combina una interfaz editorial con backend propio, autenticación OAuth multi-proveedor, base de datos MySQL/TiDB y herramientas de estado, cuenta y reproducción musical.
 
@@ -10,6 +10,7 @@ El proyecto combina una interfaz editorial con backend propio, autenticación OA
 - Blog público alimentado por el feed oficial de Blogger, con compatibilidad Atom.
 - Directorio de redes sociales, contadores y embeds de plataformas externas.
 - Secciones de media, listening, playlists y publicaciones destacadas.
+- Comunidad con comentarios propios, respuestas anidadas, reacciones, emotes y archivos multimedia.
 - Cuenta de usuario con inicio de sesión y vinculación de proveedores OAuth.
 - Proveedores OAuth compatibles según configuración: Manus, Google, Discord, Twitch, Kick, Spotify y X.
 - Perfil con selección de avatar cuando el proveedor ofrece imágenes compatibles.
@@ -18,6 +19,8 @@ El proyecto combina una interfaz editorial con backend propio, autenticación OA
 - Persistencia de visitas, sesiones y vinculaciones mediante Drizzle ORM.
 - Headers de seguridad, cookies HttpOnly, PKCE, state OAuth y expiración/revocación de sesiones.
 - Componentes de marca oficiales mediante `simple-icons` cuando están disponibles.
+
+El sitio utiliza actualmente el sistema de comentarios propio. Las integraciones externas de Disqus y Remark42 fueron retiradas del runtime y no deben configurarse ni reactivarse como opciones de producción sin una nueva decisión de arquitectura.
 
 ## Stack
 
@@ -123,7 +126,7 @@ Cada proveedor OAuth requiere que su callback registrada coincida exactamente co
 ```text
 client/
   src/
-    components/    Componentes reutilizables y de marca
+    components/    Componentes reutilizables, de comunidad y de marca
     contexts/      Contextos globales, incluido el tema
     pages/         Rutas y vistas de la aplicación
     App.tsx        Enrutamiento principal
@@ -137,6 +140,8 @@ shared/             Tipos y constantes compartidas
 drizzle/            Esquema y migraciones de base de datos
 docs/               Notas técnicas y documentación de integraciones
 ```
+
+Las notas de auditoría y los informes de checkpoints conservan decisiones históricas; no sustituyen la configuración operativa actual. Para cambios de autenticación, despliegue o base de datos, verifica primero el código activo, `package.json` y el esquema/migraciones de `drizzle/`.
 
 ## Seguridad
 
