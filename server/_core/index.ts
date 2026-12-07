@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
+import { auth } from "express-openid-connect";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerXOAuthRoutes } from "./xOAuth";
@@ -15,6 +16,7 @@ import { registerDomainVerificationRoutes } from "../domainVerification";
 import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
 import { COMMUNITY_MEDIA_LIMITS, uploadCommunityMedia } from "../communityMedia";
+import { ENV } from "./env";
 
 const remark42Origin = (() => {
   const configured = process.env.VITE_REMARK42_HOST?.trim();
@@ -26,6 +28,47 @@ const remark42Origin = (() => {
     return "";
   }
 })();
+
+function isAuth0Configured(): boolean {
+  return Boolean(
+    ENV.auth0Domain &&
+      ENV.auth0ClientId &&
+      ENV.auth0ClientSecret &&
+      ENV.auth0Secret &&
+      ENV.publicAppUrl,
+  );
+}
+
+function registerAuth0Middleware(app: express.Express): void {
+  if (!isAuth0Configured()) {
+    console.info(
+      "[Auth0] Auth0 no está configurado; las rutas Auth0 permanecerán desactivadas.",
+    );
+    return;
+  }
+
+  app.use(
+    auth({
+      authRequired: false,
+      auth0Logout: true,
+      secret: ENV.auth0Secret,
+      baseURL: ENV.publicAppUrl,
+      clientID: ENV.auth0ClientId,
+      clientSecret: ENV.auth0ClientSecret,
+      issuerBaseURL: `https://${ENV.auth0Domain}`,
+      routes: {
+        login: "/api/auth/auth0/start",
+        callback: "/api/auth/auth0/callback",
+        logout: "/api/auth/auth0/logout",
+        postLogoutRedirect: "/",
+      },
+    }),
+  );
+
+  console.info(
+    "[Auth0] Middleware habilitado con rutas /api/auth/auth0/{start,callback,logout}.",
+  );
+}
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -79,6 +122,9 @@ async function startServer() {
     }
     next();
   });
+  // Auth0 is optional during the migration. Its routes are isolated from the
+  // existing /login page and the direct provider OAuth routes below.
+  registerAuth0Middleware(app);
   // Community media is sent as raw bytes so videos do not pass through a base64 JSON body.
   // Authentication is checked before storagePut; the database receives only the CDN reference.
   app.post("/api/community/media", express.raw({ limit: `${COMMUNITY_MEDIA_LIMITS.request}b`, type: () => true }), async (req, res) => {
