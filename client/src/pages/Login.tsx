@@ -41,26 +41,54 @@ export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
   return "proveedor seleccionado";
 }
 
+function getAuthNotice(auth: string | null, authError: string | null): string | null {
+  if (auth === "auth0") return "Sesión iniciada correctamente con Auth0.";
+  if (auth === "google") return "Sesión iniciada con Google.";
+  if (auth === "discord") return "Sesión iniciada con Discord.";
+  if (auth === "twitch") return "Sesión iniciada con Twitch.";
+  if (auth === "kick") return "Sesión iniciada con Kick.";
+  if (auth === "x") return "Sesión iniciada con X.";
+  if (auth === "spotify") return "Sesión iniciada con Spotify.";
+  if (!authError) return null;
+  const provider = getAuthNoticeProvider(authError);
+  return authError.endsWith("access_denied")
+    ? `Cancelaste el acceso con ${provider}.`
+    : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`;
+}
+
+export function getAuthCallbackState(search: string) {
+  const params = new URLSearchParams(search);
+  const auth = params.get("auth");
+  const authError = params.get("authError");
+  return {
+    auth,
+    authError,
+    processing: params.get("authProcessing") === "1",
+    notice: getAuthNotice(auth, authError),
+  };
+}
+
 export default function Login() {
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [authProcessing, setAuthProcessing] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const auth = params.get("auth");
-    const authError = params.get("authError");
-    if (auth === "auth0") setAuthNotice("Sesión iniciada correctamente con Auth0.");
-    if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
-    if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
-    if (auth === "twitch") setAuthNotice("Sesión iniciada con Twitch.");
-    if (auth === "kick") setAuthNotice("Sesión iniciada con Kick.");
-    if (auth === "x") setAuthNotice("Sesión iniciada con X.");
-    if (auth === "spotify") setAuthNotice("Sesión iniciada con Spotify.");
-    if (authError) {
-      const provider = getAuthNoticeProvider(authError);
-      setAuthNotice(authError.endsWith("access_denied") ? `Cancelaste el acceso con ${provider}.` : `No se pudo completar el acceso con ${provider}. Inténtalo de nuevo.`);
+    const { auth, authError, processing, notice } = getAuthCallbackState(window.location.search);
+    const hasCallbackState = Boolean(auth || authError);
+    if (!hasCallbackState) return;
+    if (!processing) {
+      setAuthNotice(notice);
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
     }
-    if (auth || authError) window.history.replaceState({}, "", window.location.pathname);
+    setAuthProcessing(true);
+    const timer = window.setTimeout(() => {
+      setAuthProcessing(false);
+      setAuthNotice(notice);
+      window.history.replaceState({}, "", window.location.pathname);
+    }, 900);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const startSocialLogin = (provider: SocialProvider, event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -72,6 +100,15 @@ export default function Login() {
 
   return (
     <div className="site-shell login-page">
+      {authProcessing && <div className="auth-processing" role="status" aria-live="polite" aria-label="Procesando la respuesta de autenticación">
+        <div className="auth-processing__card">
+          <div className="auth-processing__signal" aria-hidden="true"><span /><span /><span /></div>
+          <LoaderCircle className="auth-processing__spinner" size={34} aria-hidden="true" />
+          <p className="auth-processing__eyebrow">RZ / AUTH RESPONSE</p>
+          <h2>Verificando<br /><em>acceso.</em></h2>
+          <p className="auth-processing__copy">Estamos confirmando tu sesión de forma segura.</p>
+        </div>
+      </div>}
       {authNotice && <div className="auth-notice" role="status">{authNotice}<button type="button" onClick={() => setAuthNotice(null)} aria-label="Cerrar aviso">×</button></div>}
       <header className="login-header">
         <a href="/" className="brand" aria-label="RuitzoLIVE inicio">

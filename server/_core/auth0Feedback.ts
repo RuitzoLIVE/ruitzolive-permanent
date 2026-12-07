@@ -1,7 +1,7 @@
-export const AUTH0_SUCCESS_RETURN_TO = "/login?auth=auth0";
+export const AUTH0_SUCCESS_RETURN_TO = "/login?auth=auth0&authProcessing=1";
 
-const AUTH0_CALLBACK_FAILED_REDIRECT = "/login?authError=auth0_callback_failed";
-const AUTH0_ACCESS_DENIED_REDIRECT = "/login?authError=auth0_access_denied";
+const AUTH0_CALLBACK_FAILED_REDIRECT = "/login?authError=auth0_callback_failed&authProcessing=1";
+const AUTH0_ACCESS_DENIED_REDIRECT = "/login?authError=auth0_access_denied&authProcessing=1";
 
 type Auth0ErrorShape = {
   error?: unknown;

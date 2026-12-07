@@ -6,7 +6,7 @@ import {
 
 describe("Auth0 callback public states", () => {
   it("uses the login success state as the callback return target", () => {
-    expect(AUTH0_SUCCESS_RETURN_TO).toBe("/login?auth=auth0");
+    expect(AUTH0_SUCCESS_RETURN_TO).toBe("/login?auth=auth0&authProcessing=1");
   });
 
   it("maps an Auth0 access denial to a cancellation state", () => {
@@ -15,7 +15,7 @@ describe("Auth0 callback public states", () => {
         error: "access_denied",
         error_description: "private provider detail must not be exposed",
       }),
-    ).toBe("/login?authError=auth0_access_denied");
+    ).toBe("/login?authError=auth0_access_denied&authProcessing=1");
   });
 
   it("maps any other callback failure to a generic safe state", () => {
@@ -25,6 +25,6 @@ describe("Auth0 callback public states", () => {
         error_description: "private provider detail must not be exposed",
         access_token: "never-copy-this-value",
       }),
-    ).toBe("/login?authError=auth0_callback_failed");
+    ).toBe("/login?authError=auth0_callback_failed&authProcessing=1");
   });
 });
