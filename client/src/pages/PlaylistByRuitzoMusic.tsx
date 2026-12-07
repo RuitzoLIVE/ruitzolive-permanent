@@ -62,13 +62,19 @@ export default function PlaylistByRuitzoMusic() {
   useEffect(() => {
     document.title = "Playlist by Ruitzo — RuitzoLIVE";
     const result = new URLSearchParams(window.location.search).get("spotify");
-    if (result === "connected") setSpotifyNotice("Spotify quedó conectado y el catálogo se actualizará automáticamente.");
+    if (result === "connected") {
+      setSpotifyNotice("Spotify quedó conectado. Actualizando el catálogo público…");
+      // El callback llega a esta misma página mientras la consulta puede tener
+      // en caché el estado anterior (sin autorización). Revalidar aquí evita
+      // que el usuario tenga que pulsar manualmente "Actualizar registro".
+      void playlistsQuery.refetch();
+    }
     if (result === "denied") setSpotifyNotice("Cancelaste la autorización de Spotify. El registro público no se modificó.");
     if (result === "state_error") setSpotifyNotice("No pudimos validar la autorización de Spotify. El registro público no se modificó.");
     if (result === "profile_mismatch") setSpotifyNotice("La cuenta autorizada no coincide con el perfil público configurado. No modificamos el catálogo.");
     if (result === "error") setSpotifyNotice("Spotify no pudo actualizar el registro. Conservamos el último catálogo verificado.");
     if (result) window.history.replaceState({}, "", window.location.pathname);
-  }, []);
+  }, [playlistsQuery.refetch]);
 
   return (
     <div className="site-shell spotify-playlist-page">
