@@ -31,6 +31,13 @@ function initials(value?: string | null) {
   return (value ?? "R").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "R";
 }
 
+export function formatConnectionSyncTime(value?: string | null): string {
+  if (!value) return "Sin sincronización registrada";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Sincronización no disponible";
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 export default function Account() {
   const [, navigate] = useLocation();
   const { user, loading, logout } = useAuth({ redirectOnUnauthenticated: true, redirectPath: "/login" });
@@ -282,7 +289,7 @@ export default function Account() {
               const sourceLabel = status?.source === "auth0" ? "Sesión actual con Auth0" : status?.source === "linked" ? "Vinculada al perfil" : "No conectada";
               return <article className={`account-social-card${isConnected ? " is-connected" : ""}`} key={provider} aria-label={`${label}: ${sourceLabel}`}>
                 <div className="account-social-card__top"><span className="account-social-card__brand">{brand && <OfficialBrandIcon brand={brand} size={22} decorative={false} />}<strong>{label}</strong></span><span className={`account-social-card__state${isConnected ? " is-connected" : ""}`}><span aria-hidden="true" />{isConnected ? "Conectada" : "No conectada"}</span></div>
-                <p>{description}</p><small>{connectionStatus.isLoading ? "Comprobando estado…" : sourceLabel}</small>
+                <p>{description}</p><small>{connectionStatus.isLoading ? "Comprobando estado…" : sourceLabel}</small><time className="account-social-card__sync" dateTime={status?.lastSyncedAt ?? undefined}>{status?.lastSyncedAt ? `Última sincronización: ${formatConnectionSyncTime(status.lastSyncedAt)}` : "Última sincronización: —"}</time>
                 {!isConnected && <a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={15} /> Vincular {label} <ArrowUpRight size={14} /></a>}
               </article>;
             })}

@@ -385,9 +385,10 @@ export const appRouter = router({
         ? getAuth0SocialProvider(ctx.req.oidc?.user ?? null)
         : null;
       const buildStatus = (provider: "x" | "spotify") => {
-        if (linkedProviders.has(provider)) return { connected: true, source: "linked" as const };
-        if (auth0Provider === provider) return { connected: true, source: "auth0" as const };
-        return { connected: false, source: "none" as const };
+        const identity = identities.find(item => item.provider === provider);
+        if (identity) return { connected: true, source: "linked" as const, lastSyncedAt: identity.updatedAt.toISOString() };
+        if (auth0Provider === provider) return { connected: true, source: "auth0" as const, lastSyncedAt: ctx.user.lastSignedIn.toISOString() };
+        return { connected: false, source: "none" as const, lastSyncedAt: null };
       };
       return { x: buildStatus("x"), spotify: buildStatus("spotify") };
     }),

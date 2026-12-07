@@ -901,6 +901,7 @@ html.is-login-transitioning::before { opacity:1; }
 .account-social-card__brand strong { font-size:15px; letter-spacing:.08em; text-transform:uppercase; }
 .account-social-card p { margin:0; color:var(--muted); font-size:11px; line-height:1.45; }
 .account-social-card small { color:var(--muted); font-size:10px; letter-spacing:.04em; text-transform:uppercase; }
+.account-social-card__sync { color:var(--paper-deep); font-size:10px; line-height:1.35; }
 .account-social-card__state { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
 .account-social-card__state > span { width:7px; height:7px; border-radius:50%; background:var(--muted); }
 .account-social-card__state.is-connected { color:var(--lime); }
