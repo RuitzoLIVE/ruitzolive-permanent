@@ -26,6 +26,30 @@ type Provider = (typeof providers)[number];
 type AvatarProvider = Exclude<Provider, "spotify" | "x">;
 type AvatarSource = AvatarProvider | "gravatar" | "custom";
 
+function ReconnectAction({ provider }: { provider: Provider }) {
+  return <AlertDialog>
+    <AlertDialogTrigger asChild>
+      <button type="button" className="account-action" aria-label={`Reconectar ${labels[provider]}`}>
+        <Link2 size={16} aria-hidden="true" /> Reconectar
+      </button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>¿Reconectar {labels[provider]}?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Se abrirá la autorización de {labels[provider]} para actualizar esta conexión. Tu cuenta principal y las demás vinculaciones permanecerán intactas.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+        <AlertDialogAction asChild>
+          <a href={auth0LinkHref(provider)}>Continuar reconexión</a>
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>;
+}
+
 function initials(value?: string | null) {
   return (value ?? "R").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "R";
 }
@@ -300,7 +324,7 @@ export default function Account() {
               const syncLabel = status?.lastSyncedAt ? `Última sincronización: ${formatConnectionSyncTime(status.lastSyncedAt)}` : "Última sincronización: —";
               return <article className={`account-identity${connected ? " account-identity--linked" : ""}`} key={provider} aria-label={`${labels[provider]}: ${sourceLabel}`}>
                 <div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong>{provider === primaryProvider && <span className="account-role account-role--primary">Principal</span>}<span className={`account-role${connected ? " account-role--connected" : ""}`}>{connected ? "Conectada" : "Disponible"}</span></div><small>{sourceLabel}</small><time className="account-social-card__sync" dateTime={status?.lastSyncedAt ?? undefined}>{syncLabel}</time></div></div>
-                <div className="account-identity__actions"><span className="account-status" role="status">{connected ? <>{linked ? <BadgeCheck size={15} aria-hidden="true" /> : null} {linked ? "Vinculada" : "Conectada"}</> : "No conectada"}</span>{provider === "discord" && linked && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}{connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Reconectar ${labels[provider]}`}><Link2 size={16} /> Reconectar</a>}{!connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Vincular ${labels[provider]}`}><Link2 size={16} /> Vincular</a>}{connected && <button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button>}</div>
+                <div className="account-identity__actions"><span className="account-status" role="status">{connected ? <>{linked ? <BadgeCheck size={15} aria-hidden="true" /> : null} {linked ? "Vinculada" : "Conectada"}</> : "No conectada"}</span>{provider === "discord" && linked && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}{connected && <ReconnectAction provider={provider} />}{!connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Vincular ${labels[provider]}`}><Link2 size={16} /> Vincular</a>}{connected && <button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button>}</div>
               </article>;
             })}
           </div>
