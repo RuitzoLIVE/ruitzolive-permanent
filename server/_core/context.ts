@@ -16,12 +16,16 @@ type Auth0Profile = {
   email?: unknown;
 };
 
-export type Auth0SocialProvider = "x" | "spotify";
+export type Auth0SocialProvider = "google" | "discord" | "twitch" | "kick" | "x" | "spotify";
 
 /** Returns only the public provider category encoded by Auth0's subject. */
 export function getAuth0SocialProvider(profile: Auth0Profile | null | undefined): Auth0SocialProvider | null {
   const subject = boundedString(profile?.sub, 255)?.toLowerCase();
   if (!subject) return null;
+  if (subject.startsWith("google-oauth2|")) return "google";
+  if (subject.startsWith("discord|")) return "discord";
+  if (subject.startsWith("twitch|")) return "twitch";
+  if (subject.startsWith("kick|")) return "kick";
   if (subject.startsWith("twitter|")) return "x";
   if (subject.startsWith("spotify|")) return "spotify";
   return null;

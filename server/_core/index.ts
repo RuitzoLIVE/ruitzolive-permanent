@@ -17,6 +17,8 @@ import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
 import { COMMUNITY_MEDIA_LIMITS, uploadCommunityMedia } from "../communityMedia";
 import { ENV } from "./env";
+import * as db from "../db";
+import { getAuth0SocialProvider } from "./context";
 import {
   AUTH0_SUCCESS_RETURN_TO,
   getAuth0CallbackUrl,
@@ -31,6 +33,32 @@ function isAuth0Configured(): boolean {
       ENV.auth0Secret &&
       ENV.publicAppUrl,
   );
+}
+
+type Auth0LinkProvider = "google" | "discord" | "twitch" | "kick" | "x" | "spotify";
+
+function auth0LinkProvider(value: unknown): Auth0LinkProvider | null {
+  return ["google", "discord", "twitch", "kick", "x", "spotify"].includes(String(value))
+    ? (String(value) as Auth0LinkProvider)
+    : null;
+}
+
+async function linkAuth0ProfileToLocalUser(
+  localUser: Awaited<ReturnType<typeof sdk.authenticateRequest>> | null,
+  profile: { sub?: unknown; name?: unknown; email?: unknown } | null | undefined,
+) {
+  if (!localUser || !profile || localUser.loginMethod === "manus") return;
+  const provider = getAuth0SocialProvider(profile);
+  const subject = typeof profile.sub === "string" ? profile.sub.trim() : "";
+  const accountId = subject.includes("|") ? subject.slice(subject.indexOf("|") + 1) : "";
+  if (!provider || !accountId) return;
+  await db.linkAccountIdentity({
+    userOpenId: localUser.openId,
+    provider,
+    providerAccountId: accountId.slice(0, 191),
+    providerUsername: typeof profile.name === "string" ? profile.name.slice(0, 191) : null,
+    providerEmail: typeof profile.email === "string" ? profile.email.slice(0, 320) : null,
+  });
 }
 
 function registerAuth0Middleware(app: express.Express): void {
@@ -63,13 +91,21 @@ function registerAuth0Middleware(app: express.Express): void {
 
   app.get("/api/auth/auth0/start", async (req, res, next) => {
     try {
+      const selectedProvider = auth0LinkProvider(req.query.provider);
+      const linkProvider = req.query.mode === "link" ? selectedProvider : null;
+      const localUser = linkProvider ? await sdk.authenticateRequest(req, res).catch(() => null) : null;
+      if (linkProvider && (!localUser || localUser.loginMethod === "manus")) {
+        res.redirect("/login?authError=auth0_link_requires_session");
+        return;
+      }
       await res.oidc.login({
-        returnTo: AUTH0_SUCCESS_RETURN_TO,
+        returnTo: linkProvider ? `/cuenta?linked=${linkProvider}` : AUTH0_SUCCESS_RETURN_TO,
         authorizationParams: {
           // The built-in callback route is intentionally disabled so this app
           // can safely handle GET and form_post errors itself. In that mode
           // express-openid-connect cannot infer redirect_uri automatically.
           redirect_uri: getAuth0CallbackUrl(ENV.publicAppUrl),
+          ...(selectedProvider ? { connection: selectedProvider === "x" ? "twitter" : selectedProvider } : {}),
         },
       });
     } catch (error) {
@@ -78,10 +114,12 @@ function registerAuth0Middleware(app: express.Express): void {
   });
 
   const handleAuth0Callback = async (req: express.Request, res: express.Response) => {
+    const localUser = await sdk.authenticateRequest(req, res).catch(() => null);
     try {
       await res.oidc.callback({
         redirectUri: getAuth0CallbackUrl(ENV.publicAppUrl),
       });
+      await linkAuth0ProfileToLocalUser(localUser, req.oidc?.user);
     } catch (error) {
       console.warn("[Auth0] Callback failed; redirecting to a public error state.");
       res.redirect(getAuth0CallbackErrorRedirect(error));

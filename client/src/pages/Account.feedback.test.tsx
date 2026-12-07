@@ -113,7 +113,7 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(screen.getByRole("article", { name: "Spotify: Sesión actual con Auth0" })).toBeTruthy();
     expect(screen.getByText("Sesión actual con Auth0")).toBeTruthy();
     expect(screen.getAllByText(/Última sincronización:/).some(node => node.textContent?.includes("Dec 7, 2026"))).toBe(true);
-    expect(screen.getAllByRole("link", { name: /Vincular X/ })[0]?.getAttribute("href")).toBe("/api/auth/x/start?mode=link");
+    expect(screen.getAllByRole("link", { name: /Vincular X/ })[0]?.getAttribute("href")).toBe("/api/auth/auth0/start?mode=link&provider=x");
   });
 
   it("muestra una alerta visual de éxito después de vincular Spotify", () => {
