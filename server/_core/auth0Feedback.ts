@@ -1,0 +1,24 @@
+export const AUTH0_SUCCESS_RETURN_TO = "/login?auth=auth0";
+
+const AUTH0_CALLBACK_FAILED_REDIRECT = "/login?authError=auth0_callback_failed";
+const AUTH0_ACCESS_DENIED_REDIRECT = "/login?authError=auth0_access_denied";
+
+type Auth0ErrorShape = {
+  error?: unknown;
+};
+
+function isAuth0ErrorShape(error: unknown): error is Auth0ErrorShape {
+  return typeof error === "object" && error !== null;
+}
+
+/**
+ * Converts an internal OIDC callback error into one of the two public states
+ * understood by Login.tsx. No provider message, description, token or stack is
+ * copied into the redirect URL.
+ */
+export function getAuth0CallbackErrorRedirect(error: unknown): string {
+  if (isAuth0ErrorShape(error) && error.error === "access_denied") {
+    return AUTH0_ACCESS_DENIED_REDIRECT;
+  }
+  return AUTH0_CALLBACK_FAILED_REDIRECT;
+}

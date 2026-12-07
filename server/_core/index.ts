@@ -17,6 +17,10 @@ import { nowPlayingRouter } from "../lastfmNowPlaying";
 import { registerBloggerFeedRoutes } from "../bloggerFeed";
 import { COMMUNITY_MEDIA_LIMITS, uploadCommunityMedia } from "../communityMedia";
 import { ENV } from "./env";
+import {
+  AUTH0_SUCCESS_RETURN_TO,
+  getAuth0CallbackErrorRedirect,
+} from "./auth0Feedback";
 
 const remark42Origin = (() => {
   const configured = process.env.VITE_REMARK42_HOST?.trim();
@@ -57,12 +61,59 @@ function registerAuth0Middleware(app: express.Express): void {
       clientSecret: ENV.auth0ClientSecret,
       issuerBaseURL: `https://${ENV.auth0Domain}`,
       routes: {
-        login: "/api/auth/auth0/start",
-        callback: "/api/auth/auth0/callback",
+        // These two routes are wrapped below so the UI receives a safe,
+        // provider-neutral result instead of raw OIDC errors.
+        login: false,
+        callback: false,
         logout: "/api/auth/auth0/logout",
         postLogoutRedirect: "/",
       },
     }),
+  );
+
+  app.get("/api/auth/auth0/start", async (req, res, next) => {
+    try {
+      await res.oidc.login({ returnTo: AUTH0_SUCCESS_RETURN_TO });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  const handleAuth0Callback = async (req: express.Request, res: express.Response) => {
+    try {
+      await res.oidc.callback();
+    } catch (error) {
+      console.warn("[Auth0] Callback failed; redirecting to a public error state.");
+      res.redirect(getAuth0CallbackErrorRedirect(error));
+    }
+  };
+
+  // Auth0 can return either query parameters (GET) or a form_post payload.
+  app.get("/api/auth/auth0/callback", handleAuth0Callback);
+  app.post(
+    "/api/auth/auth0/callback",
+    express.urlencoded({ extended: false }),
+    handleAuth0Callback,
+  );
+
+  // express-openid-connect forwards callback failures through next(error)
+  // rather than rejecting res.oidc.callback(). Keep this handler after the
+  // callback routes so Express can intercept those failures safely.
+  app.use(
+    "/api/auth/auth0/callback",
+    (
+      error: unknown,
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      if (res.headersSent) {
+        next(error);
+        return;
+      }
+      console.warn("[Auth0] Callback failed; redirecting to a public error state.");
+      res.redirect(getAuth0CallbackErrorRedirect(error));
+    },
   );
 
   console.info(

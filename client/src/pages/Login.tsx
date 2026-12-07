@@ -9,7 +9,7 @@ const asset = {
 };
 
 type SocialProvider = "google" | "discord" | "twitch" | "kick" | "x" | "spotify";
-type AuthNoticeProvider = "Manus" | "Google" | "Discord" | "Twitch" | "Kick" | "X" | "Spotify" | "proveedor seleccionado";
+type AuthNoticeProvider = "Auth0" | "Manus" | "Google" | "Discord" | "Twitch" | "Kick" | "X" | "Spotify" | "proveedor seleccionado";
 const providerIcon: Record<SocialProvider, OfficialBrand> = {
   google: "Google",
   discord: "Discord",
@@ -28,6 +28,7 @@ export function getProviderLoginHref(provider: SocialProvider): string {
 }
 
 export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
+  if (authError.startsWith("auth0_")) return "Auth0";
   if (authError.startsWith("manus_")) return "Manus";
   if (authError.startsWith("google_")) return "Google";
   if (authError.startsWith("discord_")) return "Discord";
@@ -48,6 +49,7 @@ export default function Login() {
     const params = new URLSearchParams(window.location.search);
     const auth = params.get("auth");
     const authError = params.get("authError");
+    if (auth === "auth0") setAuthNotice("Sesión iniciada correctamente con Auth0.");
     if (auth === "google") setAuthNotice("Sesión iniciada con Google.");
     if (auth === "discord") setAuthNotice("Sesión iniciada con Discord.");
     if (auth === "twitch") setAuthNotice("Sesión iniciada con Twitch.");
