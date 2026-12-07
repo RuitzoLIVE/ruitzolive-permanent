@@ -19,6 +19,14 @@ const providerIcon: Record<SocialProvider, OfficialBrand> = {
   spotify: "Spotify",
 };
 
+const auth0Providers = new Set<SocialProvider>(["x", "spotify"]);
+
+export function getProviderLoginHref(provider: SocialProvider): string {
+  return auth0Providers.has(provider)
+    ? "/api/auth/auth0/start"
+    : `/api/auth/${provider}/start`;
+}
+
 export function getAuthNoticeProvider(authError: string): AuthNoticeProvider {
   if (authError.startsWith("manus_")) return "Manus";
   if (authError.startsWith("google_")) return "Google";
@@ -57,7 +65,7 @@ export default function Login() {
     event.preventDefault();
     if (socialLoading) return;
     setSocialLoading(provider);
-    window.location.assign(`/api/auth/${provider}/start`);
+    window.location.assign(getProviderLoginHref(provider));
   };
 
   return (
@@ -92,10 +100,10 @@ export default function Login() {
             <a className={`login-method focus-ring login-method--kick ${socialLoading === "kick" ? "is-loading" : ""}`} href="/api/auth/kick/start" onClick={(event) => startSocialLogin("kick", event)} aria-disabled={socialLoading === "kick"}>
               <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.kick} size={22} className="login-method__icon" /><span><strong>{socialLoading === "kick" ? "Conectando..." : "Kick"}</strong><small>Cuenta de Kick</small></span></span>{socialLoading === "kick" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
-            <a className={`login-method focus-ring login-method--x ${socialLoading === "x" ? "is-loading" : ""}`} href="/api/auth/x/start" onClick={(event) => startSocialLogin("x", event)} aria-disabled={socialLoading === "x"}>
+            <a className={`login-method focus-ring login-method--x ${socialLoading === "x" ? "is-loading" : ""}`} href={getProviderLoginHref("x")} onClick={(event) => startSocialLogin("x", event)} aria-disabled={socialLoading === "x"}>
               <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.x} size={22} className="login-method__icon" /><span><strong>{socialLoading === "x" ? "Conectando..." : "X"}</strong><small>Cuenta de X</small></span></span>{socialLoading === "x" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
-            <a className={`login-method focus-ring login-method--spotify ${socialLoading === "spotify" ? "is-loading" : ""}`} href="/api/auth/spotify/start?mode=login" onClick={(event) => startSocialLogin("spotify", event)} aria-disabled={socialLoading === "spotify"}>
+            <a className={`login-method focus-ring login-method--spotify ${socialLoading === "spotify" ? "is-loading" : ""}`} href={getProviderLoginHref("spotify")} onClick={(event) => startSocialLogin("spotify", event)} aria-disabled={socialLoading === "spotify"}>
               <span className="login-method__label"><OfficialBrandIcon brand={providerIcon.spotify} size={22} className="login-method__icon" /><span><strong>{socialLoading === "spotify" ? "Conectando..." : "Spotify"}</strong><small>Cuenta de Spotify</small></span></span>{socialLoading === "spotify" ? <LoaderCircle className="login-spinner" size={19} /> : <ArrowUpRight size={19} />}
             </a>
           </div>
