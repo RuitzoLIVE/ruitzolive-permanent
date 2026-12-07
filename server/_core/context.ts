@@ -1,5 +1,7 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
+import { createHash } from "node:crypto";
 import type { User } from "../../drizzle/schema";
+import * as db from "../db";
 import { sdk } from "./sdk";
 
 export type TrpcContext = {
@@ -7,6 +9,54 @@ export type TrpcContext = {
   res: CreateExpressContextOptions["res"];
   user: User | null;
 };
+
+type Auth0Profile = {
+  sub?: unknown;
+  name?: unknown;
+  email?: unknown;
+};
+
+function boundedString(value: unknown, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim();
+  return normalized.length > 0 ? normalized.slice(0, maxLength) : null;
+}
+
+function auth0OpenId(subject: string): string {
+  // Auth0 subjects can contain a provider prefix and may exceed the local
+  // users.openId limit. A deterministic digest avoids storing the raw subject
+  // while keeping the local identity stable across requests.
+  return `auth0_${createHash("sha256").update(subject).digest("hex").slice(0, 58)}`;
+}
+
+async function syncAuth0User(profile: Auth0Profile): Promise<User | null> {
+  const subject = boundedString(profile.sub, 255);
+  if (!subject) return null;
+
+  const openId = auth0OpenId(subject);
+  await db.upsertUser({
+    openId,
+    name: boundedString(profile.name, 500),
+    email: boundedString(profile.email, 320),
+    loginMethod: "auth0",
+    lastSignedIn: new Date(),
+  });
+
+  return (await db.getUserByOpenId(openId)) ?? null;
+}
+
+async function getAuth0User(req: CreateExpressContextOptions["req"]): Promise<User | null> {
+  if (!req.oidc?.isAuthenticated()) return null;
+
+  try {
+    return await syncAuth0User(req.oidc.user ?? {});
+  } catch (error) {
+    console.error("[Auth0] Failed to sync local user", {
+      error: error instanceof Error ? error.message : "unknown_error",
+    });
+    return null;
+  }
+}
 
 export async function createContext(
   opts: CreateExpressContextOptions
@@ -18,6 +68,13 @@ export async function createContext(
   } catch (error) {
     // Authentication is optional for public procedures.
     user = null;
+  }
+
+  // Auth0 is a migration fallback. Existing RuitzoLIVE sessions keep
+  // priority; an Auth0 profile is synchronized only when no local session is
+  // available, so the two identity systems are never merged by email alone.
+  if (!user) {
+    user = await getAuth0User(opts.req);
   }
 
   return {
