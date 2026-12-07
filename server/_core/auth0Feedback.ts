@@ -1,4 +1,14 @@
 export const AUTH0_SUCCESS_RETURN_TO = "/login?auth=auth0&authProcessing=1";
+export const AUTH0_CALLBACK_PATH = "/api/auth/auth0/callback";
+
+/**
+ * Auth0 requires the callback URL in both the authorization request and the
+ * token/ID-token validation step. Keep construction in one place so a trailing
+ * slash in PUBLIC_APP_URL cannot produce a different registered URL.
+ */
+export function getAuth0CallbackUrl(publicAppUrl: string): string {
+  return new URL(AUTH0_CALLBACK_PATH, `${publicAppUrl.replace(/\/+$/, "")}/`).toString();
+}
 
 const AUTH0_CALLBACK_FAILED_REDIRECT = "/login?authError=auth0_callback_failed&authProcessing=1";
 const AUTH0_ACCESS_DENIED_REDIRECT = "/login?authError=auth0_access_denied&authProcessing=1";

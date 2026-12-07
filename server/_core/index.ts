@@ -19,6 +19,7 @@ import { COMMUNITY_MEDIA_LIMITS, uploadCommunityMedia } from "../communityMedia"
 import { ENV } from "./env";
 import {
   AUTH0_SUCCESS_RETURN_TO,
+  getAuth0CallbackUrl,
   getAuth0CallbackErrorRedirect,
 } from "./auth0Feedback";
 
@@ -62,7 +63,15 @@ function registerAuth0Middleware(app: express.Express): void {
 
   app.get("/api/auth/auth0/start", async (req, res, next) => {
     try {
-      await res.oidc.login({ returnTo: AUTH0_SUCCESS_RETURN_TO });
+      await res.oidc.login({
+        returnTo: AUTH0_SUCCESS_RETURN_TO,
+        authorizationParams: {
+          // The built-in callback route is intentionally disabled so this app
+          // can safely handle GET and form_post errors itself. In that mode
+          // express-openid-connect cannot infer redirect_uri automatically.
+          redirect_uri: getAuth0CallbackUrl(ENV.publicAppUrl),
+        },
+      });
     } catch (error) {
       next(error);
     }
@@ -70,7 +79,9 @@ function registerAuth0Middleware(app: express.Express): void {
 
   const handleAuth0Callback = async (req: express.Request, res: express.Response) => {
     try {
-      await res.oidc.callback();
+      await res.oidc.callback({
+        redirectUri: getAuth0CallbackUrl(ENV.publicAppUrl),
+      });
     } catch (error) {
       console.warn("[Auth0] Callback failed; redirecting to a public error state.");
       res.redirect(getAuth0CallbackErrorRedirect(error));
