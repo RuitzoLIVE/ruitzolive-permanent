@@ -36,6 +36,7 @@ vi.mock("@/lib/trpc", () => ({
     useUtils: () => ({ auth: { me: { invalidate: vi.fn() } } }),
     auth: {
       identities: { useQuery: () => ({ data: identitiesData, refetch: vi.fn() }) },
+      connectionStatus: { useQuery: () => ({ data: { x: { connected: false, source: "none" }, spotify: { connected: true, source: "auth0" } }, isLoading: false }) },
       profile: { useQuery: () => ({ data: profileData, isLoading: false, refetch: vi.fn() }) },
       unlinkIdentity: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       saveProfile: { useMutation: () => ({ mutateAsync: saveProfile, isPending: false }) },
@@ -102,7 +103,16 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(unlinkButton).toBeTruthy();
     expect(unlinkButton).toHaveProperty("disabled", true);
     expect(unlinkButton.getAttribute("title")).toBe("Conserva al menos un método de acceso");
-    expect(screen.getAllByText("Disponible")).toHaveLength(4);
+    expect(screen.getAllByText("Disponible")).toHaveLength(5);
+  });
+
+  it("muestra claramente el estado Auth0 de X y Spotify", () => {
+    render(<Account />);
+
+    expect(screen.getByRole("article", { name: "X: No conectada" })).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Spotify: Sesión actual con Auth0" })).toBeTruthy();
+    expect(screen.getByText("Sesión actual con Auth0")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /Vincular X/ })[0]?.getAttribute("href")).toBe("/api/auth/x/start?mode=link");
   });
 
   it("muestra una alerta visual de éxito después de vincular Spotify", () => {

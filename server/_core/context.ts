@@ -16,6 +16,17 @@ type Auth0Profile = {
   email?: unknown;
 };
 
+export type Auth0SocialProvider = "x" | "spotify";
+
+/** Returns only the public provider category encoded by Auth0's subject. */
+export function getAuth0SocialProvider(profile: Auth0Profile | null | undefined): Auth0SocialProvider | null {
+  const subject = boundedString(profile?.sub, 255)?.toLowerCase();
+  if (!subject) return null;
+  if (subject.startsWith("twitter|")) return "x";
+  if (subject.startsWith("spotify|")) return "spotify";
+  return null;
+}
+
 function boundedString(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim();

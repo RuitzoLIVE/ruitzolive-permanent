@@ -13,6 +13,7 @@ import { getProviderHealth, PROVIDER_HEALTH_MANUAL_MIN_AGE_MS } from "./provider
 import { getBloggerPosts } from "./bloggerFeed";
 import { getSevenTvEmotes, getSevenTvSetForPlatform } from "./sevenTv";
 import type { CommunityMediaInput } from "./communityMedia";
+import { getAuth0SocialProvider } from "./_core/context";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -377,6 +378,19 @@ export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     identities: protectedProcedure.query(({ ctx }) => getAccountIdentities(ctx.user.openId)),
+    connectionStatus: protectedProcedure.query(async ({ ctx }) => {
+      const identities = await getAccountIdentities(ctx.user.openId);
+      const linkedProviders = new Set(identities.map(identity => identity.provider));
+      const auth0Provider = ctx.user.loginMethod === "auth0"
+        ? getAuth0SocialProvider(ctx.req.oidc?.user ?? null)
+        : null;
+      const buildStatus = (provider: "x" | "spotify") => {
+        if (linkedProviders.has(provider)) return { connected: true, source: "linked" as const };
+        if (auth0Provider === provider) return { connected: true, source: "auth0" as const };
+        return { connected: false, source: "none" as const };
+      };
+      return { x: buildStatus("x"), spotify: buildStatus("spotify") };
+    }),
     profile: protectedProcedure.query(({ ctx }) => getAccountProfile(ctx.user.openId)),
     saveProfile: protectedProcedure.input(profileSaveInput).mutation(async ({ ctx, input }) => {
       const profile = await getAccountProfile(ctx.user.openId);
@@ -422,7 +436,7 @@ export const appRouter = router({
       await assertAvatarSourceAvailable(profile, input.source);
       return updateAccountProfile(ctx.user.openId, { avatarSource: input.source });
     }),
-    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch", "kick", "spotify"]) })).mutation(async ({ ctx, input }) => {
+    unlinkIdentity: protectedProcedure.input(z.object({ provider: z.enum(["google", "discord", "twitch", "kick", "x", "spotify"]) })).mutation(async ({ ctx, input }) => {
       await unlinkAccountIdentity(ctx.user.openId, input.provider);
       return { success: true } as const;
     }),

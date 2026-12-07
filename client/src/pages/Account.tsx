@@ -4,24 +4,27 @@ import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
 import AvatarWithDecoration from "@/components/AvatarWithDecoration";
+import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
-const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch", kick: "Kick", spotify: "Spotify" };
-const providers = ["google", "discord", "twitch", "kick", "spotify"] as const;
+const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch", kick: "Kick", x: "X", spotify: "Spotify" };
+const providerBrands: Partial<Record<string, OfficialBrand>> = { x: "X", spotify: "Spotify" };
+const providers = ["google", "discord", "twitch", "kick", "x", "spotify"] as const;
 const providerDescriptions: Record<(typeof providers)[number], string> = {
   google: "Acceso con tu cuenta de Google.",
   discord: "Acceso con tu cuenta de Discord.",
   twitch: "Acceso con tu cuenta de Twitch.",
   kick: "Acceso con tu cuenta de Kick.",
+  x: "Acceso con tu cuenta de X.",
   spotify: "Conexión musical para tu perfil.",
 };
 const DELETE_CONFIRMATION = "ELIMINAR MI CUENTA";
 export const PROFILE_SAVE_FEEDBACK_DURATION_MS = 5_000;
 type Provider = (typeof providers)[number];
-type AvatarProvider = Exclude<Provider, "spotify">;
+type AvatarProvider = Exclude<Provider, "spotify" | "x">;
 type AvatarSource = AvatarProvider | "gravatar" | "custom";
 
 function initials(value?: string | null) {
@@ -33,6 +36,7 @@ export default function Account() {
   const { user, loading, logout } = useAuth({ redirectOnUnauthenticated: true, redirectPath: "/login" });
   const utils = trpc.useUtils();
   const identities = trpc.auth.identities.useQuery(undefined, { enabled: Boolean(user), retry: false });
+  const connectionStatus = trpc.auth.connectionStatus.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const profile = trpc.auth.profile.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const unlink = trpc.auth.unlinkIdentity.useMutation({ onSuccess: () => { identities.refetch(); profile.refetch(); } });
   const saveProfile = trpc.auth.saveProfile.useMutation({ onSuccess: () => { profile.refetch(); utils.auth.me.invalidate(); } });
@@ -121,6 +125,10 @@ export default function Account() {
     || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null)
     || isDiscordAvatarDecorationEnabled !== (profile.data?.discordAvatarDecorationEnabled ?? true);
   const isUsingGravatar = selectedAvatarSource === "gravatar" || profile.data?.avatarSource === "gravatar";
+  const socialConnections = [
+    { provider: "x" as const, label: "X", description: "Inicio de sesión y acceso social mediante Auth0.", status: connectionStatus.data?.x },
+    { provider: "spotify" as const, label: "Spotify", description: "Inicio de sesión y conexión musical mediante Auth0.", status: connectionStatus.data?.spotify },
+  ];
 
   const syncProfileAvatar = (avatarUrl?: string | null, avatarDecorationUrl?: string | null) => {
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: avatarUrl ?? null, avatarDecorationUrl: avatarDecorationUrl ?? null, signedIn: true }));
@@ -263,6 +271,22 @@ export default function Account() {
             <span>{saveFeedback === "success" ? "Cambios de perfil guardados." : "No se pudieron guardar los cambios. Conservamos tu borrador."}</span>
             <small>Este aviso se cerrará automáticamente.</small>
           </div>}
+        </section>
+
+        <section className="account-section account-social-connections" aria-labelledby="social-connections-title">
+          <div className="account-section__heading"><div><p className="account-profile__label">ESTADO DE CONEXIÓN</p><h2 id="social-connections-title">Tus cuentas sociales</h2><p className="account-section__intro">Comprueba rápidamente si X y Spotify están disponibles en este perfil. Nunca mostramos tokens ni credenciales.</p></div><ShieldCheck size={22} aria-hidden="true" /></div>
+          <div className="account-social-grid">
+            {socialConnections.map(({ provider, label, description, status }) => {
+              const brand = providerBrands[provider];
+              const isConnected = status?.connected === true;
+              const sourceLabel = status?.source === "auth0" ? "Sesión actual con Auth0" : status?.source === "linked" ? "Vinculada al perfil" : "No conectada";
+              return <article className={`account-social-card${isConnected ? " is-connected" : ""}`} key={provider} aria-label={`${label}: ${sourceLabel}`}>
+                <div className="account-social-card__top"><span className="account-social-card__brand">{brand && <OfficialBrandIcon brand={brand} size={22} decorative={false} />}<strong>{label}</strong></span><span className={`account-social-card__state${isConnected ? " is-connected" : ""}`}><span aria-hidden="true" />{isConnected ? "Conectada" : "No conectada"}</span></div>
+                <p>{description}</p><small>{connectionStatus.isLoading ? "Comprobando estado…" : sourceLabel}</small>
+                {!isConnected && <a className="account-action" href={`/api/auth/${provider}/start?mode=link`}><Link2 size={15} /> Vincular {label} <ArrowUpRight size={14} /></a>}
+              </article>;
+            })}
+          </div>
         </section>
 
         <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2><p className="account-section__intro">Administra cómo entrar a tu cuenta. El primero que vinculaste es el método principal; los demás funcionan como accesos alternativos.</p></div><BadgeCheck size={22} aria-hidden="true" /></div>
