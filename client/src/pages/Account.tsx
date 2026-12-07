@@ -40,6 +40,7 @@ export function formatConnectionSyncTime(value?: string | null): string {
 export default function Account() {
   const [, navigate] = useLocation();
   const { user, loading, logout } = useAuth({ redirectOnUnauthenticated: true, redirectPath: "/login" });
+  const userSessionKey = user?.openId ?? user?.email ?? user?.name ?? null;
   const utils = trpc.useUtils();
   const identities = trpc.auth.identities.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const connectionStatus = trpc.auth.connectionStatus.useQuery(undefined, { enabled: Boolean(user), retry: false });
@@ -64,6 +65,11 @@ export default function Account() {
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   useEffect(() => {
+    // Después del callback Auth0, la página puede renderizar primero mientras
+    // useAuth todavía recupera la sesión principal. Si el efecto solo corre
+    // una vez, las consultas permanecen deshabilitadas y la identidad de
+    // Spotify recién vinculada no aparece hasta una recarga manual.
+    if (!userSessionKey) return;
     const params = new URLSearchParams(window.location.search);
     const linked = params.get("linked");
     if (linked === "discord") showNotice("Tu identidad de Discord quedó vinculada y sus datos de perfil se actualizaron.");
@@ -83,7 +89,7 @@ export default function Account() {
       void Promise.all([connectionStatus.refetch?.(), identities.refetch?.(), profile.refetch?.()]);
     }
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
-  }, []);
+  }, [userSessionKey]);
 
   useEffect(() => {
     if (!profile.data) return;
@@ -294,7 +300,7 @@ export default function Account() {
               const syncLabel = status?.lastSyncedAt ? `Última sincronización: ${formatConnectionSyncTime(status.lastSyncedAt)}` : "Última sincronización: —";
               return <article className={`account-identity${connected ? " account-identity--linked" : ""}`} key={provider} aria-label={`${labels[provider]}: ${sourceLabel}`}>
                 <div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong>{provider === primaryProvider && <span className="account-role account-role--primary">Principal</span>}<span className={`account-role${connected ? " account-role--connected" : ""}`}>{connected ? "Conectada" : "Disponible"}</span></div><small>{sourceLabel}</small><time className="account-social-card__sync" dateTime={status?.lastSyncedAt ?? undefined}>{syncLabel}</time></div></div>
-                <div className="account-identity__actions"><span className="account-status" role="status">{connected ? <>{linked ? <BadgeCheck size={15} aria-hidden="true" /> : null} {linked ? "Vinculada" : "Conectada"}</> : "No conectada"}</span>{provider === "discord" && linked && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}{!connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Vincular ${labels[provider]}`}><Link2 size={16} /> Vincular</a>}{connected && <button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button>}</div>
+                <div className="account-identity__actions"><span className="account-status" role="status">{connected ? <>{linked ? <BadgeCheck size={15} aria-hidden="true" /> : null} {linked ? "Vinculada" : "Conectada"}</> : "No conectada"}</span>{provider === "discord" && linked && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}{connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Reconectar ${labels[provider]}`}><Link2 size={16} /> Reconectar</a>}{!connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Vincular ${labels[provider]}`}><Link2 size={16} /> Vincular</a>}{connected && <button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button>}</div>
               </article>;
             })}
           </div>
