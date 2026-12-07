@@ -103,7 +103,7 @@ describe("confirmación temporal de guardado de perfil", () => {
     expect(unlinkButton).toBeTruthy();
     expect(unlinkButton).toHaveProperty("disabled", true);
     expect(unlinkButton.getAttribute("title")).toBe("Conserva al menos un método de acceso");
-    expect(screen.getAllByText("Disponible")).toHaveLength(5);
+    expect(screen.getAllByText("Disponible")).toHaveLength(4);
   });
 
   it("muestra claramente el estado Auth0 de X y Spotify", () => {

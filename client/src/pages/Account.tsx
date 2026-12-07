@@ -4,14 +4,12 @@ import { Link, useLocation } from "wouter";
 import SiteFooter from "@/components/SiteFooter";
 import BrandMark from "@/components/BrandMark";
 import AvatarWithDecoration from "@/components/AvatarWithDecoration";
-import OfficialBrandIcon, { type OfficialBrand } from "@/components/OfficialBrandIcon";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const asset = { texture: "/manus-storage/ruitzolive-card-texture_3a122d95.png" };
 const labels: Record<string, string> = { google: "Google", discord: "Discord", twitch: "Twitch", kick: "Kick", x: "X", spotify: "Spotify" };
-const providerBrands: Partial<Record<string, OfficialBrand>> = { x: "X", spotify: "Spotify" };
 const providers = ["google", "discord", "twitch", "kick", "x", "spotify"] as const;
 const providerDescriptions: Record<(typeof providers)[number], string> = {
   google: "Acceso con tu cuenta de Google.",
@@ -81,6 +79,9 @@ export default function Account() {
     if (error === "spotify_session_changed") showNotice("La sesión cambió mientras se autorizaba Spotify. Inicia la vinculación nuevamente desde esta cuenta.", "error");
     if (error === "spotify_spotify_profile_failed" || error === "spotify_spotify_token_exchange_failed" || error === "spotify_spotify_refresh_token_missing") showNotice("Spotify autorizó la solicitud, pero no entregó los datos necesarios para vincular la cuenta. Inténtalo nuevamente.", "error");
     if (error === "google_link_requires_session" || error === "discord_link_requires_session" || error === "twitch_link_requires_session" || error === "kick_link_requires_session" || error === "spotify_link_requires_session") showNotice("Debes mantener tu sesión activa para vincular una cuenta.");
+    if (linked || params.get("auth") === "auth0") {
+      void Promise.all([connectionStatus.refetch?.(), identities.refetch?.(), profile.refetch?.()]);
+    }
     if (params.has("linked") || params.has("authError")) window.history.replaceState({}, "", "/cuenta");
   }, []);
 
@@ -133,11 +134,6 @@ export default function Account() {
     || selectedAvatarSource !== ((profile.data?.avatarSource as AvatarSource | null) ?? null)
     || isDiscordAvatarDecorationEnabled !== (profile.data?.discordAvatarDecorationEnabled ?? true);
   const isUsingGravatar = selectedAvatarSource === "gravatar" || profile.data?.avatarSource === "gravatar";
-  const socialConnections = [
-    { provider: "x" as const, label: "X", description: "Inicio de sesión y acceso social mediante Auth0.", status: connectionStatus.data?.x },
-    { provider: "spotify" as const, label: "Spotify", description: "Inicio de sesión y conexión musical mediante Auth0.", status: connectionStatus.data?.spotify },
-  ];
-
   const syncProfileAvatar = (avatarUrl?: string | null, avatarDecorationUrl?: string | null) => {
     window.sessionStorage.setItem("ruitzolive-profile-toggle", JSON.stringify({ avatarUrl: avatarUrl ?? null, avatarDecorationUrl: avatarDecorationUrl ?? null, signedIn: true }));
     window.dispatchEvent(new Event("ruitzolive-profile-updated"));
@@ -281,23 +277,8 @@ export default function Account() {
           </div>}
         </section>
 
-        <section className="account-section account-social-connections" aria-labelledby="social-connections-title">
-          <div className="account-section__heading"><div><p className="account-profile__label">ESTADO DE CONEXIÓN</p><h2 id="social-connections-title">Tus cuentas sociales</h2><p className="account-section__intro">Comprueba rápidamente si X y Spotify están disponibles en este perfil. Nunca mostramos tokens ni credenciales.</p></div><ShieldCheck size={22} aria-hidden="true" /></div>
-          <div className="account-social-grid">
-            {socialConnections.map(({ provider, label, description, status }) => {
-              const brand = providerBrands[provider];
-              const isConnected = status?.connected === true;
-              const sourceLabel = status?.source === "auth0" ? "Sesión actual con Auth0" : status?.source === "linked" ? "Vinculada al perfil" : "No conectada";
-              return <article className={`account-social-card${isConnected ? " is-connected" : ""}`} key={provider} aria-label={`${label}: ${sourceLabel}`}>
-                <div className="account-social-card__top"><span className="account-social-card__brand">{brand && <OfficialBrandIcon brand={brand} size={22} decorative={false} />}<strong>{label}</strong></span><span className={`account-social-card__state${isConnected ? " is-connected" : ""}`}><span aria-hidden="true" />{isConnected ? "Conectada" : "No conectada"}</span></div>
-                <p>{description}</p><small>{connectionStatus.isLoading ? "Comprobando estado…" : sourceLabel}</small><time className="account-social-card__sync" dateTime={status?.lastSyncedAt ?? undefined}>{status?.lastSyncedAt ? `Última sincronización: ${formatConnectionSyncTime(status.lastSyncedAt)}` : "Última sincronización: —"}</time>
-                {!isConnected && <a className="account-action" href={auth0LinkHref(provider)}><Link2 size={15} /> Vincular {label} con Auth0 <ArrowUpRight size={14} /></a>}
-              </article>;
-            })}
-          </div>
-        </section>
-
-        <section className="account-section" aria-labelledby="identity-title"><div className="account-section__heading"><div><p className="account-profile__label">ACCESOS</p><h2 id="identity-title">Métodos vinculados</h2><p className="account-section__intro">Administra cómo entrar a tu cuenta. El primero que vinculaste es el método principal; los demás funcionan como accesos alternativos.</p></div><BadgeCheck size={22} aria-hidden="true" /></div>
+        <section className="account-section" aria-labelledby="identity-title">
+          <div className="account-section__heading"><div><p className="account-profile__label">ACCESOS Y CONEXIONES</p><h2 id="identity-title">Tus métodos de sesión</h2><p className="account-section__intro">Cada proveedor aparece una sola vez. Aquí puedes ver su estado, última sincronización y vincularlo o desvincularlo sin duplicar controles.</p></div><ShieldCheck size={22} aria-hidden="true" /></div>
           <div className="account-access-summary" aria-label="Resumen de vinculaciones">
             <div className="account-access-summary__count"><span>VINCULACIONES</span><strong>{linkedCount} <small>/ {providerCount}</small></strong><em>{linkedCount === 1 ? "método conectado" : "métodos conectados"}</em></div>
             <div className="account-access-summary__primary"><span>MÉTODO PRINCIPAL</span><strong>{primaryProvider ? labels[primaryProvider] : "Sin definir"}</strong><em>Se conserva mientras tengas un acceso activo.</em></div>
@@ -305,7 +286,17 @@ export default function Account() {
           </div>
           <div className="account-identity-list" aria-label="Identidades vinculadas">
             <div className="account-identity"><div><strong>Perfil actual</strong><small>{profileName}{user.email ? ` · ${user.email}` : ""}</small></div><span className="account-status"><Check size={14} /> Activo</span></div>
-            {providers.map((provider, index) => linkedProviders.has(provider) ? <div className="account-identity account-identity--linked" key={provider}><div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong>{provider === primaryProvider && <span className="account-role account-role--primary">Principal</span>}</div><small>{provider === primaryProvider ? "Método principal de acceso" : "Método secundario disponible"}</small></div></div><div className="account-identity__actions"><span className="account-status" role="status"><BadgeCheck size={15} aria-hidden="true" /> Vinculada</span>{provider === "discord" && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}<button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button></div></div> : <div className="account-identity" key={provider}><div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong><span className="account-role">Disponible</span></div><small>{providerDescriptions[provider]}</small></div></div><a className="account-action" href={auth0LinkHref(provider)}><Link2 size={16} /> Vincular {labels[provider]} con Auth0 <ArrowUpRight size={14} /></a></div>)}
+            {providers.map((provider, index) => {
+              const linked = linkedProviders.has(provider);
+              const status = provider === "x" || provider === "spotify" ? connectionStatus.data?.[provider] : null;
+              const connected = linked || status?.connected === true;
+              const sourceLabel = status?.source === "auth0" ? "Sesión actual con Auth0" : linked ? "Vinculada al perfil" : "No conectada";
+              const syncLabel = status?.lastSyncedAt ? `Última sincronización: ${formatConnectionSyncTime(status.lastSyncedAt)}` : "Última sincronización: —";
+              return <article className={`account-identity${connected ? " account-identity--linked" : ""}`} key={provider} aria-label={`${labels[provider]}: ${sourceLabel}`}>
+                <div className="account-identity__leading"><span className="account-identity__index">{String(index + 1).padStart(2, "0")}</span><div><div className="account-identity__title"><strong>{labels[provider]}</strong>{provider === primaryProvider && <span className="account-role account-role--primary">Principal</span>}<span className={`account-role${connected ? " account-role--connected" : ""}`}>{connected ? "Conectada" : "Disponible"}</span></div><small>{sourceLabel}</small><time className="account-social-card__sync" dateTime={status?.lastSyncedAt ?? undefined}>{syncLabel}</time></div></div>
+                <div className="account-identity__actions"><span className="account-status" role="status">{connected ? <>{linked ? <BadgeCheck size={15} aria-hidden="true" /> : null} {linked ? "Vinculada" : "Conectada"}</> : "No conectada"}</span>{provider === "discord" && linked && <a className="account-action" href="/api/auth/discord/start?mode=link"><ArrowUpRight size={16} /> Actualizar desde Discord</a>}{!connected && <a className="account-action" href={auth0LinkHref(provider)} aria-label={`Vincular ${labels[provider]}`}><Link2 size={16} /> Vincular</a>}{connected && <button type="button" className="account-action account-action--danger" aria-label={`Desvincular cuenta de ${labels[provider]}`} onClick={() => handleUnlink(provider)} disabled={unlink.isPending || linkedCount <= 1} title={linkedCount <= 1 ? "Conserva al menos un método de acceso" : undefined}><Unlink size={16} aria-hidden="true" /> {unlink.isPending ? "Desvinculando..." : linkedCount <= 1 ? "Método necesario" : "Desvincular"}</button>}</div>
+              </article>;
+            })}
           </div>
           <div className="account-access-note"><ShieldCheck size={16} aria-hidden="true" /><p>Conserva al menos un método para no perder el acceso. Si una cuenta ya pertenece a otro perfil, la vinculación se rechaza automáticamente sin modificar tus datos.</p></div>
         </section>
