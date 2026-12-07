@@ -19,6 +19,8 @@ const formatNumber = (value: number) => new Intl.NumberFormat("es-ES").format(va
 export default function Listening() {
   const [period, setPeriod] = useState<"7day" | "1month" | "12month">("7day");
   const stats = trpc.lastfm.stats.useQuery({ period });
+  const statsMetricLabel = stats.data?.source === "spotify" ? "afinidad Spotify" : "scrobbles";
+  const statsPlaycount = stats.data?.playcount;
 
   useEffect(() => {
     document.title = "Lo que Ruitzo Escucha Ahora Mismo — RuitzoLIVE";
@@ -86,7 +88,7 @@ export default function Listening() {
           {!stats.isLoading && stats.data?.available && (
             <>
               <div className="stats-summary" aria-label="Resumen de scrobbling">
-                <div className="stat-tile"><span>SCROBBLES TOTALES</span><strong>{formatNumber(stats.data.playcount)}</strong><small>historial acumulado</small></div>
+                <div className="stat-tile"><span>{stats.data.source === "spotify" ? "TOP SPOTIFY" : "SCROBBLES TOTALES"}</span><strong>{statsPlaycount == null ? "—" : formatNumber(statsPlaycount)}</strong><small>{stats.data.source === "spotify" ? "Spotify no entrega scrobbles" : "historial acumulado"}</small></div>
                 <div className="stat-tile"><span>ARTISTAS EN EL RADAR</span><strong>{stats.data.artists.length}</strong><small>top del periodo</small></div>
                 <div className="stat-tile"><span>ÁLBUMES EN ROTACIÓN</span><strong>{stats.data.albums.length}</strong><small>top del periodo</small></div>
               </div>
@@ -95,15 +97,15 @@ export default function Listening() {
                   <div className="stats-panel__heading"><span>01</span><h3>Artistas favoritos</h3></div>
                   <ol className="ranked-list">
                     {stats.data.artists.map((artist: { name: string; playcount: number; url: string }) => (
-                      <li key={artist.name}><span className="rank">{String(stats.data.artists.indexOf(artist) + 1).padStart(2, "0")}</span><div><a href={artist.url} target="_blank" rel="noreferrer">{artist.name}</a><small>{formatNumber(artist.playcount)} scrobbles</small></div></li>
+                      <li key={artist.name}><span className="rank">{String(stats.data.artists.indexOf(artist) + 1).padStart(2, "0")}</span><div><a href={artist.url} target="_blank" rel="noreferrer">{artist.name}</a><small>{formatNumber(artist.playcount)} {statsMetricLabel}</small></div></li>
                     ))}
                   </ol>
                 </div>
                 <div className="stats-panel">
                   <div className="stats-panel__heading"><span>02</span><h3>Álbumes escuchados</h3></div>
                   <ol className="ranked-list">
-                    {stats.data.albums.map((album: { name: string; artist: string; playcount: number; url: string }) => (
-                      <li key={`${album.artist}-${album.name}`}><span className="rank">{String(stats.data.albums.indexOf(album) + 1).padStart(2, "0")}</span><div><a href={album.url} target="_blank" rel="noreferrer">{album.name}</a><small>{album.artist} · {formatNumber(album.playcount)} scrobbles</small></div></li>
+                    {stats.data.albums.map((album: { name: string; artist: string; playcount: number; url: string; artworkUrl?: string }) => (
+                      <li key={`${album.artist}-${album.name}`}><span className="rank">{String(stats.data.albums.indexOf(album) + 1).padStart(2, "0")}</span>{album.artworkUrl ? <img className="ranked-list__artwork" src={album.artworkUrl} alt={`Portada del álbum ${album.name}`} loading="lazy" referrerPolicy="no-referrer" /> : null}<div><a href={album.url} target="_blank" rel="noreferrer">{album.name}</a><small>{album.artist} · {formatNumber(album.playcount)} {statsMetricLabel}</small></div></li>
                     ))}
                   </ol>
                 </div>
@@ -111,7 +113,7 @@ export default function Listening() {
                   <div className="stats-panel__heading"><span>03</span><h3>Canciones más escuchadas</h3></div>
                   <ol className="ranked-list">
                     {stats.data.tracks.map((track: { name: string; artist: string; playcount: number; url: string }) => (
-                      <li key={`${track.artist}-${track.name}`}><span className="rank">{String(stats.data.tracks.indexOf(track) + 1).padStart(2, "0")}</span><div><a href={track.url} target="_blank" rel="noreferrer">{track.name}</a><small>{track.artist} · {formatNumber(track.playcount)} scrobbles</small></div></li>
+                      <li key={`${track.artist}-${track.name}`}><span className="rank">{String(stats.data.tracks.indexOf(track) + 1).padStart(2, "0")}</span><div><a href={track.url} target="_blank" rel="noreferrer">{track.name}</a><small>{track.artist} · {formatNumber(track.playcount)} {statsMetricLabel}</small></div></li>
                     ))}
                   </ol>
                 </div>

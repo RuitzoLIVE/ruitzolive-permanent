@@ -14,6 +14,7 @@ import { getBloggerPosts } from "./bloggerFeed";
 import { getSevenTvEmotes, getSevenTvSetForPlatform } from "./sevenTv";
 import type { CommunityMediaInput } from "./communityMedia";
 import { getAuth0SocialProvider } from "./_core/context";
+import { getSpotifyListeningStats } from "./spotifyStats";
 
 const periodSchema = z.enum(["7day", "1month", "12month"]);
 
@@ -194,6 +195,8 @@ const lastfmRouter = router({
         ]);
         return {
           available: true as const,
+          source: "lastfm" as const,
+          metricLabel: "scrobbles" as const,
           period: input.period,
           playcount: Number(info.user?.playcount ?? 0),
           artists: (artists.topartists?.artist ?? []).map((artist: LastfmResponse) => ({
@@ -218,6 +221,12 @@ const lastfmRouter = router({
           })),
         };
       } catch (error) {
+        try {
+          const spotifyStats = await getSpotifyListeningStats(input.period);
+          if (spotifyStats) return spotifyStats;
+        } catch (spotifyError) {
+          console.warn("[Spotify] Stats fallback unavailable:", spotifyError instanceof Error ? spotifyError.message : "unknown_error");
+        }
         if (error instanceof LastfmRequestError) {
           console.warn("[Last.fm] Stats unavailable:", {
             method: error.method,

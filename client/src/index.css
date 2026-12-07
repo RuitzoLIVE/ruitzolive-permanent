@@ -250,6 +250,8 @@ html.is-login-transitioning::before { opacity:1; }
 .stats-panel__heading h3 { margin:0; font-size:1.35rem; text-transform:uppercase; }
 .ranked-list { list-style:none; padding:0; margin:0; }
 .ranked-list li { display:grid; grid-template-columns:2.2rem 1fr; gap:.7rem; align-items:start; padding:.85rem 0; border-bottom:1px solid color-mix(in srgb, var(--paper) 14%, transparent); }
+.ranked-list li:has(.ranked-list__artwork) { grid-template-columns:2.2rem 2.8rem 1fr; }
+.ranked-list__artwork { width:2.8rem; height:2.8rem; object-fit:cover; display:block; border-radius:2px; background:var(--ink); }
 .ranked-list .rank { color:var(--lime); font-weight:800; }
 .ranked-list a { color:var(--paper); font-weight:700; text-decoration:none; }
 .ranked-list a:hover, .ranked-list a:focus-visible { color:var(--lime); text-decoration:underline; }
