@@ -92,8 +92,8 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
             <p>[ ESCANEANDO EL ESPECTRO... ]</p>
           </section>
         ) : error ? (
-          <section className="lastfm-now-playing__state lastfm-now-playing__error" aria-label="Error al consultar Last.fm">
-            <WifiOff size={27} /><div><p>[ SEÑAL INTERRUMPIDA ]</p><h4>No se pudo leer Last.fm</h4><span>El panel volverá a intentarlo automáticamente.</span></div>
+          <section className="lastfm-now-playing__state lastfm-now-playing__error" aria-label="Error al consultar la señal musical">
+            <WifiOff size={27} /><div><p>[ SEÑAL INTERRUMPIDA ]</p><h4>No se pudo leer la señal musical</h4><span>Last.fm y Spotify no respondieron. El panel volverá a intentarlo automáticamente.</span></div>
             <button type="button" onClick={() => { setLoading(true); setRetryToken(value => value + 1); }}><RefreshCw size={14} /> REINTENTAR</button>
           </section>
         ) : track ? (
@@ -109,7 +109,7 @@ export default function LastFmNowPlaying({ endpoint = "/api/now-playing", userna
         )}
 
         <section className="lastfm-recent" aria-labelledby="lastfm-recent-title">
-          <div className="lastfm-recent__heading"><p><CalendarDays size={13} /> 02 / ARCHIVO RECIENTE</p><h4 id="lastfm-recent-title">Reproducciones recientes</h4><span>Las últimas pistas registradas públicamente por Last.fm.</span></div>
+          <div className="lastfm-recent__heading"><p><CalendarDays size={13} /> 02 / ARCHIVO RECIENTE</p><h4 id="lastfm-recent-title">Reproducciones recientes</h4><span>{sourceLabel === "SPOTIFY" ? "Las últimas pistas registradas por Spotify." : "Las últimas pistas registradas públicamente por Last.fm."}</span></div>
           {loading ? (
             <div className="lastfm-recent__loading" role="status" aria-label="Cargando reproducciones recientes"><span /><span /><span /></div>
           ) : recentTracks.length > 0 ? (

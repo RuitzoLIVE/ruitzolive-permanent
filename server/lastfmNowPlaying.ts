@@ -210,12 +210,25 @@ async function getSpotifyNowPlaying(): Promise<NowPlayingResult | null> {
   return normaliseSpotifyPayload(currentPayload, await recentResponse.json().catch(() => ({})));
 }
 
-async function getCombinedNowPlaying(): Promise<NowPlayingResult> {
+export async function getCombinedNowPlaying(): Promise<NowPlayingResult> {
+  let lastFmError: unknown;
+  try {
+    // Last.fm es la fuente principal de esta página; Spotify queda como
+    // alternativa server-side cuando Last.fm no puede entregar la señal.
+    return { ...(await getNowPlaying()), source: "lastfm" };
+  } catch (error) {
+    lastFmError = error;
+  }
+
   try {
     const spotify = await getSpotifyNowPlaying();
     if (spotify) return spotify;
-  } catch { /* Last.fm remains the public fallback when Spotify is unavailable. */ }
-  return { ...(await getNowPlaying()), source: "lastfm" };
+  } catch {
+    // Si ambas fuentes fallan, se conserva el error público y seguro de Last.fm.
+  }
+
+  if (lastFmError) throw lastFmError;
+  throw new LastFmNowPlayingError("La señal musical no está disponible.", "upstream");
 }
 
 export async function getNowPlaying(options: { apiKey?: string; username?: string } = {}): Promise<NowPlayingResult> {

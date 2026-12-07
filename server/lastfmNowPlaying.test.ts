@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { getNowPlaying, normaliseNowPlayingPayload, normaliseSpotifyPayload } from "./lastfmNowPlaying";
+vi.mock("./spotifyOAuth", () => ({
+  getSpotifyAccessToken: vi.fn().mockResolvedValue("spotify-test-access"),
+  invalidateSpotifyAccessToken: vi.fn(),
+}));
+import { getCombinedNowPlaying, getNowPlaying, normaliseNowPlayingPayload, normaliseSpotifyPayload } from "./lastfmNowPlaying";
 
 describe("Last.fm Now Playing", () => {
   it("normaliza una pista activa y conserva solo enlaces HTTPS", () => {
@@ -73,5 +77,18 @@ describe("Last.fm Now Playing", () => {
   it("rechaza enlaces que no sean del dominio público de Spotify", () => {
     const result = normaliseSpotifyPayload(null, { items: [{ track: { name: "Safe", artists: [{ name: "Artist" }], external_urls: { spotify: "https://evil.example/track" } } }] });
     expect(result.recentTracks[0]?.trackUrl).toBeUndefined();
+  });
+
+  it("usa Spotify como alternativa cuando Last.fm no responde", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce(new Response("upstream unavailable", { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ item: { name: "Fallback", artists: [{ name: "Artist" }], album: { name: "Album" }, external_urls: { spotify: "https://open.spotify.com/track/fallback" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] }), { status: 200 })) as typeof fetch;
+    try {
+      await expect(getCombinedNowPlaying()).resolves.toMatchObject({ source: "spotify", status: "playing", track: { title: "Fallback" } });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });
