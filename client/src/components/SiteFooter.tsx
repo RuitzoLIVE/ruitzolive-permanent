@@ -25,6 +25,11 @@ export const socialLinks = [
   { label: "Mastodon", href: "https://mastodon.social/@Ruitzo", rel: "me", brand: "Mastodon" as OfficialBrand, featured: false },
 ];
 
+export const sisterSites = [
+  { label: "RuitzoLIVE", href: "https://ruitzolive.blogspot.com" },
+  { label: "BrayantheClips", href: "https://brayantheclips2025.manus.space" },
+];
+
 const formatCounter = (value: number | null) => {
   if (value === null) return "----";
   return String(Math.max(0, value)).padStart(4, "0");
@@ -65,6 +70,20 @@ export default function SiteFooter({
             <a key={label} className={featured ? "is-featured" : undefined} href={href} target="_blank" rel={rel ?? "noreferrer"} aria-label={label} title={featured ? `${label} — recomendado` : label}>
               {gunsLogo ? <GunsLolLogo size={15} /> : brand ? <OfficialBrandIcon brand={brand} size={15} /> : null}
               <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div className="footer__sister-sites">
+        <div>
+          <span className="footer__connectivity-label">Páginas hermanas</span>
+          <p>Otros archivos de Ruitzo y su comunidad.</p>
+        </div>
+        <nav className="footer__sister-links" aria-label="Páginas hermanas">
+          {sisterSites.map(({ label, href }) => (
+            <a key={label} href={href} target="_blank" rel="noreferrer">
+              <span>{label}</span>
+              <span aria-hidden="true">↗</span>
             </a>
           ))}
         </nav>
