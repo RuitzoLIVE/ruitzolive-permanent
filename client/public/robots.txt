@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /cuenta
+Disallow: /login
+Disallow: /notificaciones
+Disallow: /api/
+
+Sitemap: https://ruitzolive-3udqnblu.manus.space/sitemap.xml
