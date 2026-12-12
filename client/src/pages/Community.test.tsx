@@ -98,6 +98,26 @@ describe("Community page", () => {
     expect(markup).toContain("Mi comentario");
   });
 
+  it("muestra el avatar sincronizado del autor y usa un fallback si la imagen falla", () => {
+    communityState.comments = [{
+      id: 9,
+      parentId: null,
+      body: "Comentario con avatar",
+      createdAt: new Date(),
+      isOwner: false,
+      author: { displayName: "Otra persona", nickname: null, name: null, avatarUrl: "https://cdn.example/avatar.png" },
+    }];
+    const { container } = render(<Community />);
+    const avatar = container.querySelector('.community-comment__avatar img[src="https://cdn.example/avatar.png"]');
+
+    expect(avatar).toBeTruthy();
+    expect(avatar?.getAttribute("alt")).toBe("Avatar de Otra persona");
+
+    fireEvent.error(avatar!);
+    expect(container.querySelector('.community-comment__avatar img')).toBeNull();
+    expect(container.querySelector('.community-comment__avatar svg')).toBeTruthy();
+  });
+
   it("opens the floating menu with reply and owner actions", () => {
     communityState.auth = { user: { openId: "user-1" }, loading: false, isAuthenticated: true };
     communityState.comments = [{ id: 7, parentId: null, body: "Mi comentario", createdAt: new Date(), isOwner: true, author: { displayName: "Ruitzo", nickname: null, name: null, avatarUrl: null } }];

@@ -131,6 +131,30 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+type AvatarUser = {
+  avatarUrl: string | null;
+  avatarSource: string | null;
+  email: string | null;
+  updatedAt: Date;
+};
+
+type AvatarIdentity = Pick<AccountIdentity, "provider" | "providerAvatarUrl">;
+
+/** Returns the same public avatar selected in /cuenta without exposing identity records. */
+export function resolveProfileAvatarUrl(user: AvatarUser, identities: AvatarIdentity[]): string | null {
+  const selectedProviderAvatar = user.avatarSource === "google" || user.avatarSource === "discord" || user.avatarSource === "twitch" || user.avatarSource === "kick"
+    ? identities.find(identity => identity.provider === user.avatarSource)?.providerAvatarUrl ?? null
+    : null;
+  const gravatarUrl = user.avatarSource === "gravatar" && user.email
+    ? getGravatarUrl(user.email, 256, user.updatedAt.getTime())
+    : null;
+  const linkedProviderAvatar = identities.find(identity => Boolean(identity.providerAvatarUrl))?.providerAvatarUrl ?? null;
+
+  return user.avatarSource === "custom"
+    ? user.avatarUrl
+    : selectedProviderAvatar ?? gravatarUrl ?? user.avatarUrl ?? linkedProviderAvatar;
+}
+
 export async function getCommunityComments(viewerOpenId?: string, sort: "recent" | "popular" | "replies" = "recent") {
   const db = await getDb();
   if (!db) return [];
@@ -154,10 +178,20 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
     createdAt: communityComments.createdAt,
     updatedAt: communityComments.updatedAt,
     authorId: users.id,
-    author: { displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl },
+    author: { displayName: users.displayName, nickname: users.nickname, name: users.name, avatarUrl: users.avatarUrl, avatarSource: users.avatarSource, email: users.email, updatedAt: users.updatedAt },
   }).from(communityComments).innerJoin(users, eq(users.openId, communityComments.authorOpenId)).limit(100);
   const ids = rows.map(row => row.id);
   if (!ids.length) return [];
+  const authorOpenIds = Array.from(new Set(rows.map(row => row.authorOpenId)));
+  const authorIdentities = await db.select({ userOpenId: accountIdentities.userOpenId, provider: accountIdentities.provider, providerAvatarUrl: accountIdentities.providerAvatarUrl })
+    .from(accountIdentities)
+    .where(inArray(accountIdentities.userOpenId, authorOpenIds));
+  const identitiesByAuthor = new Map<string, AvatarIdentity[]>();
+  for (const identity of authorIdentities) {
+    const current = identitiesByAuthor.get(identity.userOpenId) ?? [];
+    current.push({ provider: identity.provider, providerAvatarUrl: identity.providerAvatarUrl });
+    identitiesByAuthor.set(identity.userOpenId, current);
+  }
   const reactions = await db.select().from(communityCommentReactions).where(inArray(communityCommentReactions.commentId, ids));
   const votes = await db.select().from(communityCommentVotes).where(inArray(communityCommentVotes.commentId, ids));
   const replyCounts = new Map<number, number>();
@@ -183,7 +217,24 @@ export async function getCommunityComments(viewerOpenId?: string, sort: "recent"
       mimeType: comment.mediaMimeType,
       size: comment.mediaSize,
     } : null;
-    return { ...comment, gif, media, author: Object.assign({}, comment.author, { publicId: authorId }), isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId), replyCount: replyCounts.get(comment.id) ?? 0, voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0), myVote: ownVote, reactionCounts, myReactions };
+    return {
+      ...comment,
+      gif,
+      media,
+      author: {
+        displayName: comment.author.displayName,
+        nickname: comment.author.nickname,
+        name: comment.author.name,
+        avatarUrl: resolveProfileAvatarUrl(comment.author, identitiesByAuthor.get(authorOpenId) ?? []),
+        publicId: authorId,
+      },
+      isOwner: Boolean(viewerOpenId && authorOpenId === viewerOpenId),
+      replyCount: replyCounts.get(comment.id) ?? 0,
+      voteScore: commentVotes.reduce((sum, vote) => sum + vote.value, 0),
+      myVote: ownVote,
+      reactionCounts,
+      myReactions,
+    };
   });
   return result.sort((a, b) => sort === "popular" ? (b.voteScore + Object.values(b.reactionCounts).reduce((x, y) => x + y, 0)) - (a.voteScore + Object.values(a.reactionCounts).reduce((x, y) => x + y, 0)) || b.id - a.id : sort === "replies" ? b.replyCount - a.replyCount || b.id - a.id : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id);
 }

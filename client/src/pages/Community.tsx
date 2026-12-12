@@ -16,11 +16,13 @@ function formatCommentDate(value: Date | string) {
   return new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-function getAuthorName(author: { displayName: string | null; nickname: string | null; name: string | null }) {
+type CommunityAuthor = { publicId?: number; displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
+
+function getAuthorName(author: CommunityAuthor) {
   return author.nickname || author.displayName || author.name || "Miembro de la comunidad";
 }
 
-function getPublicHandle(author: { publicId?: number; nickname: string | null; displayName: string | null; name: string | null }) {
+function getPublicHandle(author: CommunityAuthor) {
   return author.nickname || author.publicId || author.displayName || author.name || "perfil";
 }
 
@@ -55,8 +57,22 @@ type CommunityComment = {
   myReactions: string[];
   gif: GifItem | null;
   media: CommunityMedia | null;
-  author: { publicId?: number; displayName: string | null; nickname: string | null; name: string | null; avatarUrl: string | null };
+  author: CommunityAuthor;
 };
+
+function CommentAvatar({ author }: { author: CommunityAuthor }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [author.avatarUrl]);
+
+  return <div className="community-comment__avatar">
+    {author.avatarUrl && !imageFailed
+      ? <img src={author.avatarUrl} alt={`Avatar de ${getAuthorName(author)}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />
+      : <UserRound size={20} aria-hidden="true" />}
+  </div>;
+}
 
 type SevenTvEmote = { name: string; url: string; animated: boolean; provider?: "7tv" | "bttv" | "ffz" };
 
@@ -403,9 +419,7 @@ export default function Community() {
                   return (
                     <React.Fragment key={current.id}>
                       <article id={`comment-${current.id}`} className={`community-comment${depth > 0 ? " community-comment--reply" : ""}`}>
-                        <div className="community-comment__avatar">
-                          {current.author.avatarUrl ? <img src={current.author.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}
-                        </div>
+                        <CommentAvatar author={current.author} />
                         <div className="community-comment__body">
                           <div className="community-comment__meta"><a className="community-comment__author-link" href={`/user/${encodeURIComponent(String(getPublicHandle(current.author)))}`}><strong>{getAuthorName(current.author)}</strong></a><time dateTime={new Date(current.createdAt).toISOString()}>{formatCommentDate(current.createdAt)}</time></div>
                           {isAuthenticated && <div className="community-comment__menu-wrap">
